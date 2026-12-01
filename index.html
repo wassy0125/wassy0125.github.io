@@ -489,7 +489,7 @@ const CHARS = {
       {kind:'slam', name:'대지 강타', icon:'slam', dmg:22, r:60, stun:1, slow:0.15, slowDur:3, lunge:40, lungeSpeed:240, cd:8, bar:'#ffd23f',
        short:'조준 방향으로 최대 {lunge} 이동(속도 {lungeSpeed}) 직후 반지름 {r}, {dmg} 피해, 기절 {stun}초, {slowDur}초간 이동속도 -{slow*100}%',
        desc:'조준 방향으로 최대 {lunge}만큼 속도 {lungeSpeed}로 뛰어든 직후 땅을 내리쳐 주변 반지름 {r} 안의 모든 적에게 {dmg}의 피해를 줘요. 맞은 적은 {stun}초 동안 기절하고, {slowDur}초 동안 이동속도가 {slow*100}% 줄어요.'},
-      {kind:'fortify', name:'수호', icon:'guard', reduce:0.8, dur:5, r:80, cd:12, bar:'#bfe6ff',
+      {kind:'fortify', name:'수호', icon:'guard', reduce:0.8, dur:5, r:80, cd:15, bar:'#bfe6ff',
        short:'{dur}초간 받는 피해 -{reduce*100}% (반지름 {r} 안 아군 피해 50% 대신 받기)',
        desc:'{dur}초 동안 보호막을 둘러 받는 피해를 {reduce*100}% 줄여요. 반지름 {r} 안 아군 피해의 50%를 대신 받는 효과는 팀전에서 쓰여요(1대1에서는 아군이 없어요).'}
     ]
@@ -826,10 +826,10 @@ const CHARS = {
       {kind:'gSmash', name:'내려찍기', icon:'gSmash', r:30, off:25, delay:0.4, dmg:14, cd:1, bar:SK1,
        short:'{delay}초 예고 뒤 앞쪽 반지름 {r} 원 안 모든 적 {dmg} 피해 (변신 중엔 예고·쿨타임 없음)',
        desc:'도끼를 들어 올려 {delay}초 뒤 앞쪽(나에게서 {off} 앞) 반지름 {r}의 원을 내려찍어 안의 모든 적에게 {dmg}의 피해를 줘요. 떨어질 자리에 예고 표시가 보여요. 변신 중에는 예고 없이 바로 내려찍고, 쿨타임도 없어요.'},
-      {kind:'gRock', name:'바위 던지기', icon:'gRock', range:130, speed:120, size:16, dmg:25, kbTime:0.6, kbBase:45, cd:8, bar:'#a0806a',
+      {kind:'gRock', name:'바위 던지기', icon:'gRock', range:80, speed:120, size:16, dmg:12, kbTime:0.6, kbBase:45, cd:8, bar:'#a0806a',
        short:'지름 {size} 바위를 {range}까지 던짐(속도 {speed}) · 처음 맞은 적 {dmg} 피해 + 큰 넉백',
        desc:'크고 느린 바위(지름 {size})를 조준 방향으로 속도 {speed}, 사거리 {range}로 던져요. 처음 맞은 적에게 {dmg}의 피해를 주고 크게 밀쳐내요.'},
-      {kind:'gRage', name:'변신', icon:'gRage', r:50, spin:1.5, tick:0.5, n:3, dmg:8, slow:0.2, slowDur:2, dur:6, hp:220, weight:200, speed:55, cd:20, bar:'#c0392b',
+      {kind:'gRage', name:'변신', icon:'gRage', r:50, spin:1.5, tick:0.5, n:3, dmg:5, slow:0.2, slowDur:2, dur:6, hp:200, weight:200, speed:55, cd:20, bar:'#c0392b',
        short:'{spin}초 동안 도끼를 휘둘러 반경 {r} 안 적에게 {tick}초마다 {dmg} 피해(3번) + {slowDur}초 둔화 {slow*100}% → {dur}초 변신(체력 {hp}, 무게 {weight}, 이동속도 {speed}, 내려찍기 쿨타임 없음)',
        desc:'{spin}초 동안 도끼를 휘둘러 나에게서 {r} 안의 모든 적에게 {tick}초마다 {dmg}의 피해를 주고(모두 3번) 맞을 때마다 {slowDur}초 동안 이동속도를 {slow*100}% 늦춰요. 휘두르기가 끝나면 {dur}초 동안 변신해요: 최대 체력 {hp}(늘어난 만큼 체력도 참), 무게 {weight}, 이동속도 {speed}, 내려찍기 쿨타임 없음. {dur}초 뒤 원래대로 돌아와요(체력은 원래 최대치를 넘지 않게).'}
     ]
