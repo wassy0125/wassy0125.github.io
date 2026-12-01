@@ -32,6 +32,31 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 #pvpBtn{background:var(--panel);color:var(--ink);border:2px solid var(--accent);border-radius:12px;font-size:22px;font-weight:800;padding:14px 30px}
 #select h2{text-align:center;margin:32px 0 22px;font-size:24px}
 .cards{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;padding:0 24px 24px;max-height:calc(100% - 100px);overflow:auto}
+#equipBtn{position:absolute;left:32px;bottom:calc(28px + env(safe-area-inset-bottom,0px));background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:10px 16px;display:flex;align-items:center;gap:12px;text-align:left}
+#equipBtn:hover{border-color:var(--accent)}
+#equipBtn .eqIcons{display:flex;gap:4px}
+#equipBtn .eqIcons span{width:34px;height:34px;border-radius:8px;border:2px dashed var(--line);display:flex;align-items:center;justify-content:center}
+#equipBtn .eqIcons span.on{border-style:solid;border-color:var(--accent);background:var(--bg)}
+#equipBtn .eqIcons svg{width:24px;height:24px}
+#equipBtn .eqT{font-size:18px;font-weight:800}
+#equipBtn .eqS{font-size:13px;color:var(--muted)}
+#lobbyEnergy{font-size:14px;color:var(--muted)}
+#equip h2{text-align:center;margin:28px 0 6px;font-size:24px}
+#equip .eqSum{text-align:center;color:var(--muted);font-size:15px;margin-bottom:18px}
+#equip .eqSum b{color:var(--ink)}
+.eqList{display:flex;flex-direction:column;gap:18px;padding:0 24px 110px;max-height:calc(100% - 100px);overflow:auto;align-items:center}
+.eqGroup{width:100%;max-width:640px}
+.eqGroup h3{margin:0 0 8px;font-size:15px;color:var(--muted);font-weight:700}
+.eqRow{display:flex;gap:12px;flex-wrap:wrap}
+.eqItem{flex:1 1 200px;min-width:0;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:14px;text-align:left;min-height:44px}
+.eqItem:hover{border-color:var(--accent)}
+.eqItem.sel{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.eqItem svg{width:40px;height:40px;flex:none}
+.eqItem .nm{font-size:18px;font-weight:800}
+.eqItem .ef{font-size:14px;color:var(--muted)}
+.eqItem .en{margin-left:auto;font-size:15px;font-weight:800;white-space:nowrap}
+.eqItem .grade{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:1px 7px;margin-left:6px;color:var(--muted);font-weight:700}
+#eqDone{position:absolute;right:32px;bottom:calc(28px + env(safe-area-inset-bottom,0px));background:var(--accent);color:var(--accentInk);border:0;border-radius:12px;font-size:20px;font-weight:800;padding:14px 40px}
 .card{width:300px;max-width:100%;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:20px;text-align:left}
 .card:hover{border-color:var(--accent)}
 .card.sel{border-color:var(--accent)}
@@ -118,6 +143,12 @@ body.mobile #rankBtn{left:calc(20px + env(safe-area-inset-left,0px))}
   #rankBtn{font-size:16px;padding:10px 18px}
   #trainBtn{font-size:18px;padding:10px 18px}
   #select h2{margin:14px 0 12px;font-size:20px}
+  #equipBtn{left:calc(20px + env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));padding:8px 12px}
+  #equipBtn .eqT{font-size:16px}
+  #equip h2{margin:12px 0 4px;font-size:20px}
+  #equip .eqSum{margin-bottom:10px}
+  .eqList{max-height:calc(100% - 140px);padding-bottom:12px}
+  #eqDone{right:calc(20px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));font-size:18px;padding:10px 30px}
   .modal .panel{max-height:calc(100% - 24px);overflow:auto;padding:18px 22px}
   #result .msg{font-size:42px}
 }
@@ -352,7 +383,9 @@ body.rot #rotate{display:none!important}
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
     <div class="hint">눌러서 캐릭터 변경</div>
+    <div id="lobbyEnergy"></div>
   </button>
+  <button id="equipBtn" aria-label="장비"><div class="eqIcons" id="eqIcons"></div><div><div class="eqT">장비</div><div class="eqS" id="eqSub"></div></div></button>
   <button id="settingsBtn">설정</button>
   <div class="btnrow">
     <button id="trainBtn">훈련장</button>
@@ -367,6 +400,13 @@ body.rot #rotate{display:none!important}
 <section id="select" class="screen">
   <h2>캐릭터 선택</h2>
   <div class="cards" id="cards"></div>
+</section>
+
+<section id="equip" class="screen">
+  <h2>장비</h2>
+  <div class="eqSum" id="eqSum"></div>
+  <div class="eqList" id="eqList"></div>
+  <button id="eqDone">완료</button>
 </section>
 
 <section id="setup" class="screen">
@@ -1008,7 +1048,44 @@ const $ = id => document.getElementById(id);
 let selected = 'assassin';
 try{ const v=localStorage.getItem('pat_char'); if(CHARS[v]) selected=v; }catch(e){}
 function showScreen(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id===id)); }
-function refreshLobby(){ if(!CHARS[selected]) selected='assassin'; const c=CHARS[selected]; $('lobbyAvatar').style.background=charBg(c); $('lobbyName').textContent=c.name; }
+// ---------- 장비 ----------
+// slot: 같은 부위는 하나만 낄 수 있음 · hp: 최대 체력 증가 · energy: 가격
+const EQUIP={
+  helm: {name:'투구', slot:'head', grade:'기본', hp:20, energy:30},
+  armor:{name:'갑옷', slot:'body', grade:'기본', hp:50, energy:70},
+};
+const EQ_SLOTS=[['head','머리'],['body','몸']];
+const EQ_ICON={
+  helm:'<svg viewBox="0 0 40 40"><path d="M7 26 C7 13 13 7 20 7 C27 7 33 13 33 26 L33 31 L24 31 L24 23 L16 23 L16 31 L7 31 Z" fill="#9aa6b5" stroke="#4a5463" stroke-width="2.2" stroke-linejoin="round"/><path d="M20 7 L20 21" stroke="#4a5463" stroke-width="2.2"/><path d="M11 16 C14 12 17 11 20 11" stroke="#dfe5ec" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+  armor:'<svg viewBox="0 0 40 40"><path d="M12 6 L16 9 L24 9 L28 6 L35 11 L31 19 L29 18 L29 34 L11 34 L11 18 L9 19 L5 11 Z" fill="#a8b2bf" stroke="#4a5463" stroke-width="2.2" stroke-linejoin="round"/><path d="M16 9 C17 13 23 13 24 9" fill="none" stroke="#4a5463" stroke-width="2"/><path d="M11 24 L29 24" stroke="#4a5463" stroke-width="2"/><path d="M15 14 L15 21" stroke="#e1e6ec" stroke-width="2" stroke-linecap="round"/></svg>',
+};
+const validEquip=l=>{ const out=[], used={}; for(const k of (Array.isArray(l)?l:[])){ const e=EQUIP[k]; if(!e || used[e.slot]) continue; used[e.slot]=1; out.push(k); } return out; };
+let myEquip=[]; try{ myEquip=validEquip(JSON.parse(localStorage.getItem('pat_equip')||'[]')); }catch(e){ myEquip=[]; }
+const saveEquip=()=>{ try{ localStorage.setItem('pat_equip',JSON.stringify(myEquip)); }catch(e){} };
+const equipEnergy=l=>validEquip(l).reduce((a,k)=>a+EQUIP[k].energy,0);
+const equipHp=l=>validEquip(l).reduce((a,k)=>a+(EQUIP[k].hp||0),0);
+// 전투 시작 때 캐릭터에 장비 효과 적용
+function applyEquip(f,l){ l=validEquip(l); f.equip=l; const hp=equipHp(l); f.hpBonus=hp; if(hp){ f.maxHp+=hp; f.hp+=hp; } return f; }
+function equipEffText(e){ const t=[]; if(e.hp) t.push('체력 +'+e.hp); return t.join(' · '); }
+function refreshEquipBtn(){ const box=$('eqIcons'); if(!box) return; box.innerHTML='';
+  for(const [slot] of EQ_SLOTS){ const k=myEquip.find(q=>EQUIP[q].slot===slot), sp=document.createElement('span'); if(k){ sp.className='on'; sp.innerHTML=EQ_ICON[k]||''; } box.appendChild(sp); }
+  const n=myEquip.length; $('eqSub').textContent = n ? myEquip.map(k=>EQUIP[k].name).join(', ')+' · '+equipEnergy(myEquip)+' 에너지' : '장착한 장비 없음'; }
+function buildEquip(){ const list=$('eqList'); list.innerHTML='';
+  const c=CHARS[selected], ce=c.energy||0, ee=equipEnergy(myEquip);
+  $('eqSum').innerHTML=''; const sum=$('eqSum'); sum.append(c.name+' '+ce+' + 장비 '+ee+' = '); const b=document.createElement('b'); b.textContent='총 '+(ce+ee)+' 에너지'; sum.appendChild(b);
+  for(const [slot,label] of EQ_SLOTS){ const keys=Object.keys(EQUIP).filter(k=>EQUIP[k].slot===slot); if(!keys.length) continue;
+    const g=document.createElement('div'); g.className='eqGroup'; const h=document.createElement('h3'); h.textContent=label+' (하나만 장착)'; g.appendChild(h);
+    const row=document.createElement('div'); row.className='eqRow';
+    for(const k of keys){ const e=EQUIP[k], on=myEquip.includes(k), bt=document.createElement('button'); bt.className='eqItem'+(on?' sel':''); bt.setAttribute('aria-pressed',on?'true':'false');
+      bt.innerHTML=(EQ_ICON[k]||'')+'<div><div class="nm"></div><div class="ef"></div></div><div class="en"></div>';
+      const nm=bt.querySelector('.nm'); nm.textContent=e.name; const gr=document.createElement('span'); gr.className='grade'; gr.textContent=e.grade; nm.appendChild(gr);
+      bt.querySelector('.ef').textContent=equipEffText(e); bt.querySelector('.en').textContent=e.energy+' 에너지';
+      bt.onclick=()=>{ if(myEquip.includes(k)) myEquip=myEquip.filter(q=>q!==k); else myEquip=validEquip([...myEquip.filter(q=>EQUIP[q].slot!==slot), k]); saveEquip(); buildEquip(); refreshLobby(); };
+      row.appendChild(bt); }
+    g.appendChild(row); list.appendChild(g); } }
+function refreshLobby(){ if(!CHARS[selected]) selected='assassin'; const c=CHARS[selected]; $('lobbyAvatar').style.background=charBg(c); $('lobbyName').textContent=c.name;
+  const le=$('lobbyEnergy'); if(le){ const ce=c.energy||0, ee=equipEnergy(myEquip); le.textContent = ee ? '에너지 '+ce+' + 장비 '+ee+' = '+(ce+ee) : '에너지 '+ce; }
+  refreshEquipBtn(); }
 function charInfo(c){
   const rows=[['에너지',c.energy!=null?c.energy:'-'],['체력',c.hp],['무게',c.weight],['크기',c.size],['이동속도',c.speed],['정지 재생','3초 멈추면 초당 '+c.regen]];
   c.skills.forEach((sk,i)=>rows.push([`${MOBILE?i+1:SK_LABEL[i]} ${sk.name}`, skShort(sk)+' · '+cdText(sk)]));
@@ -1054,6 +1131,8 @@ if(MOBILE){
 document.addEventListener('fullscreenchange', ()=>setTimeout(resize,50));
 document.addEventListener('webkitfullscreenchange', ()=>setTimeout(resize,50));
 $('charBtn').onclick=()=>{ buildCards(); showScreen('select'); };
+$('equipBtn').onclick=()=>{ buildEquip(); showScreen('equip'); };
+$('eqDone').onclick=()=>{ refreshLobby(); showScreen('lobby'); };
 $('playBtn').onclick=()=>{ goFullscreen(); openMatching(); };
 $('pvpBtn').onclick=()=>{ goFullscreen(); openWaiting(); };
 $('trainBtn').onclick=()=>{ goFullscreen(); openSetup(null, false, true); };
@@ -1667,7 +1746,7 @@ function morphTo(u,key){
   energyBurst(u.x,u.y,18,60); G.texts.push({x:u.x,y:u.y-u.r-10,label:tc.name+' 변신!',color:'#e2d9ff',t:1,max:1});
 }
 function morphStats(u){   // 변신·해제: 체력은 같은 비율로, 크기·무게는 바뀐 캐릭터 것 (버프·디버프·보호막은 그대로)
-  const ratio=u.maxHp>0?u.hp/u.maxHp:1; u.maxHp=u.c.hp; u.hp=Math.max(1,Math.min(u.maxHp,ratio*u.maxHp));
+  const ratio=u.maxHp>0?u.hp/u.maxHp:1; u.maxHp=u.c.hp+(u.hpBonus||0); u.hp=Math.max(1,Math.min(u.maxHp,ratio*u.maxHp));
   u.weight=u.c.weight; u.r=u.c.size/2; pushOut(u); }
 function unmorph(u){
   const m=u.morph; if(!m) return; u.morph=null;
@@ -2597,8 +2676,8 @@ function updateAxeSpin(u,dt){ const A=u.axeSpin, sk=A.sk; if(u.dead){ u.axeSpin=
     try{ for(const t of foesOf(u)) if(!t.dead && !t.air && Math.hypot(t.x-u.x,t.y-u.y)-t.r<=sk.r){ dealDamage(t,sk.dmg); if(auth(t) && !hollowOn(t) && !t.building) t.slowFx={t:sk.slowDur, amt:sk.slow}; } } finally{ CAST_MULT=o; }
     G.fx.push({type:'axeFx',x:u.x,y:u.y,r:sk.r,a0:A.n*2.1,t:0.3,max:0.3}); }
   if(A.t>=sk.spin){ u.axeSpin=null; startGiant(u,sk); } }
-function startGiant(u,sk){ if(u.giant) endGiant(u); const add=sk.hp-u.maxHp;
-  u.giant={t:sk.dur, speed:sk.speed, baseHp:u.maxHp, baseW:u.weight}; u.maxHp=sk.hp; if(add>0 && auth(u)) u.hp+=add; u.weight=sk.weight;
+function startGiant(u,sk){ if(u.giant) endGiant(u); const gh=sk.hp+(u.hpBonus||0), add=gh-u.maxHp;
+  u.giant={t:sk.dur, speed:sk.speed, baseHp:u.maxHp, baseW:u.weight}; u.maxHp=gh; if(add>0 && auth(u)) u.hp+=add; u.weight=sk.weight;
   G.fx.push({type:'novaFx',x:u.x,y:u.y,r:u.r,t:0.5,max:0.5,col:'192,57,43'}); G.texts.push({x:u.x,y:u.y-u.r-10,label:'변신!',color:'#ff7b6b',t:0.8,max:0.8}); }
 function endGiant(u){ const g=u.giant; if(!g) return; u.giant=null; u.maxHp=g.baseHp; u.weight=g.baseW; if(u.hp>u.maxHp) u.hp=u.maxHp; }
 // ===== 영 멜: 바다의 검 · 해일 =====
@@ -2899,6 +2978,7 @@ function startBattle(key,pat,oKey,oPat,opt={}){
   const a=PVP_SPAWNS[pvp&&!opt.host?1:0], b=PVP_SPAWNS[pvp&&!opt.host?0:1];
   const train=!!opt.training;
   const p=makeFighter('p',key,a[0],a[1],pat), o=makeFighter('o',train?'dummy':oKey,b[0],b[1],train?[0]:oPat);
+  applyEquip(p,myEquip); if(pvp) applyEquip(o,opt.oppEq);
   p.face=Math.atan2(b[1]-a[1],b[0]-a[0]); o.face=p.face+Math.PI;
   if(pvp){ Object.assign(o,{remote:true, rx:o.x, ry:o.y, lastN:0, goneT:0, nf:0, pull:0}); } else if(!train) o.ai=makeAI(o);
   let dummies=null;
@@ -4607,7 +4687,7 @@ function beginPvpSetup(host, oppPeer, mid, seed, oppCh){
 function pvpReady(pat){
   net.myPat=pat; net.st='ready'; net.waitT=Date.now();
   const c=pat.find(s=>s>=COPY_BASE); net.myCp = c==null ? -1 : c; // 스페이스가 복사한 스킬 (copyCode)
-  pres({st:'ready', opp:net.opp, mid:net.mid, ch:selected, cp:net.myCp});
+  pres({st:'ready', opp:net.opp, mid:net.mid, ch:selected, cp:net.myCp, eq:myEquip});
   $('waitMsg').innerHTML='상대를 기다리는 중이에요<span class="dots"><i></i><i></i><i></i></span>';
   $('waitSub').textContent='상대도 준비되면 바로 전투가 시작돼요.';
   $('p2pBox').classList.remove('on'); $('waitCancel').textContent='나가기'; $('waiting').classList.add('on');
@@ -4618,7 +4698,7 @@ function startPvpBattle(){
   net.st='play'; $('waiting').classList.remove('on');
   const op=oppPresence(), oPat=[0];
   if(CHARS[net.oppCh].copy && op && typeof op.cp==='number' && op.cp>=COPY_BASE) oPat.push(op.cp);
-  startBattle(selected, net.myPat, net.oppCh, oPat, {pvp:true, host:net.host, seed:net.seed, mid:net.mid, oppPeer:net.opp});
+  startBattle(selected, net.myPat, net.oppCh, oPat, {pvp:true, host:net.host, seed:net.seed, mid:net.mid, oppPeer:net.opp, oppEq:op&&op.eq});
 }
 function pvpAbort(msg){
   const inGame = G && G.mode==='pvp';
@@ -4750,7 +4830,7 @@ const MODE_NAME={ko3:'3:3 녹아웃', moba5:'5:5 협곡'};
 // ---------- 공통: 캐릭터 만들기 ----------
 function teamFighter(id,team,key,pat,x,y,human){
   const f=makeFighter(id,key,x,y,pat); f.team=team; f.patRaw=pat.slice(); f.human=!!human;
-  if(!human) f.ai=makeAI(f);
+  if(!human) f.ai=makeAI(f); else applyEquip(f,myEquip);
   return f;
 }
 function rebuildIdx(){ G.idx={}; for(const f of G.fighters) G.idx[f.id]=f; G.p=G.fighters.find(f=>f.id==='p'); G.o=G.fighters.find(f=>f.id==='o'); }
