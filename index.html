@@ -763,9 +763,9 @@ const CHARS = {
        hits:[{shape:'rect',w:20,h:30,dmg:10},{shape:'circle',r:30,dmg:12},{shape:'rect',w:20,h:45,dmg:15,kb:true}], bar:SK1,
        short:'3타 콤보: 1타 가로 20 × 세로 30 10 피해 → 2타 내 주위 반지름 30 12 피해 → 3타 가로 20 × 세로 45 15 피해 + 넉백 · {window}초 안에 이어야 함',
        desc:'쓸 때마다 다음 타로 이어지는 3타 콤보예요. 1타는 앞쪽 가로 20 × 세로 30 직사각형, 2타는 내 주위 반지름 30 원, 3타는 앞쪽 가로 20 × 세로 45 직사각형 안의 모든 적을 쳐요. 피해는 10 → 12 → 15이고, 3타는 넉백이 있어요. 앞 타격 뒤 {window}초 안에 이어 쓰지 않으면 1타부터 다시 시작해요.'},
-      {kind:'hParry', name:'간파', icon:'hParry', win:0.5, succCd:2, cr:40, cdmg:20, cstun:1, cd:9, bar:'#f2c14e',
-       short:'{win}초 받아치기 자세 · 그 사이 맞으면 피해 없음 + 반경 {cr} 안 가장 가까운 적 {cdmg} 피해·{cstun}초 기절 + 쿨타임이 {succCd}초로 줄어듦',
-       desc:'{win}초 동안 받아치기 자세를 잡아요(그동안은 움직이거나 다른 스킬을 쓸 수 없어요). 자세 중에 공격을 받으면 그 공격을 흘려 피해·기절·넉백을 받지 않고, 내 주위 {cr} 안의 가장 가까운 적에게 {cdmg}의 피해와 {cstun}초 기절을 줘요. 성공하면 간파의 쿨타임이 {succCd}초로 줄어 곧바로 다시 쓸 수 있어요. 실패하면 쿨타임 {cd}초.'},
+      {kind:'hParry', name:'간파', icon:'hParry', win:0.5, succCd:1, cd:9, bar:'#f2c14e',
+       short:'{win}초 받아치기 자세 · 그 사이 맞으면 피해 없음 + 쿨타임이 {succCd}초로 줄어듦',
+       desc:'{win}초 동안 받아치기 자세를 잡아요(그동안은 움직이거나 다른 스킬을 쓸 수 없어요). 자세 중에 공격을 받으면 그 공격을 흘려 피해·기절·넉백을 받지 않아요. 성공하면 간파의 쿨타임이 {succCd}초로 줄어 곧바로 다시 쓸 수 있어요. 실패하면 쿨타임 {cd}초.'},
       {kind:'hSlam', name:'혼격일살', icon:'hSlam', dist:40, speed:200, dmg:14, leapDist:50, leapT:0.6, lr:40, ldmg:24, cd:16, bar:'#e8e6df',
        short:'조준 방향 {dist} 돌진(속도 {speed}) · 처음 맞은 적 {dmg} 피해 후 그 적과 함께 {leapDist} 도약({leapT}초) · 착지 지점 반경 {lr} 안 모든 적 {ldmg} 피해',
        desc:'조준 방향으로 속도 {speed}로 {dist}만큼 돌진해요. 처음 맞은 적에게 {dmg}의 피해를 주고, 그 적을 붙잡아 함께 {leapDist}만큼 {leapT}초 동안 도약해요(도약 중엔 둘 다 공격받지 않아요). 착지하는 순간 착지 지점에서 {lr} 안의 모든 적(붙잡힌 적 포함)에게 {ldmg}의 피해를 줘요. 아무도 맞지 않으면 돌진만 하고 끝나요.'}
@@ -2660,8 +2660,6 @@ function parrySuccess(h){ const sk=h.parry.sk; h.parry=null; h.parryInv=0.3;
   const k=h.c.skills.indexOf(sk); if(k>=0){ h.cds[k]=sk.succCd; h.cdMax[k]=sk.succCd; }
   G.fx.push({type:'hParryFx',x:h.x,y:h.y,r:h.r,t:0.4,max:0.4});
   G.texts.push({x:h.x,y:h.y-h.r-10,label:'간파!',color:'#f2c14e',t:0.8,max:0.8});
-  let best=null, bd=1e9; for(const t of foeUnits(h)){ if(t.dead || t.air || t.building || t.decoy || !(t.c||t.dummy)) continue; const d=Math.hypot(t.x-h.x,t.y-h.y)-t.r; if(d<=sk.cr && d<bd){ bd=d; best=t; } }
-  if(best) counterHit(h,best,sk);
   if(G.mode==='pvp' && h===G.p && k>=0) logCast({k, x:+h.x.toFixed(2), y:+h.y.toFixed(2), a:0, d:0, h:0, pc:1}); }
 function startHCarry(u,t,sk,ang,mul){
   if(t.building || t.struct || t.decoy || t.leap || t.air || untouch(t)) return;
@@ -4654,7 +4652,7 @@ function sendMyState(){
 // 상대가 쓴 스킬을 내 화면에서 재현 (피해는 나와 내 신전에게만 들어감)
 function applyOppCast(ev){
   if(ev.cp){ copyPick(G.o,ev.cp[0],ev.cp[1],true); return; }   // 상대 스페이스 카피 (스킬 카드)
-  if(ev.pc){ const o=G.o, sk=o.c.skills[ev.k]; if(sk && !G.p.dead && Math.hypot(G.p.x-ev.x,G.p.y-ev.y)-G.p.r<=sk.cr) counterHit(o,G.p,sk); return; }   // 상대 호스티스 간파 성공: 반격
+  if(ev.pc){ return; }   // 상대 호스티스 간파 성공 (반격 없음)
   const o=G.o, base=o.c.skills[ev.k]; if(!base) return;
   const sk = (ev.wa && base.wind2) ? base.wind2 : (ev.ss && base.step) ? base.step : (ev.rt && base.ret) ? base.ret : ev.b && base.bare ? base.bare : (ev.zl && base.recast) ? base.recast : (ev.sw && base.swap) ? base.swap : (ev.en && base.enh) ? base.enh : base;
   if(ev.zl) o._zTarget = ev.tg==='opp' ? G.p : null;   // 좀비 음파 다시 쓰기: 날아갈 대상
