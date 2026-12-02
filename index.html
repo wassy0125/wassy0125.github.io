@@ -379,7 +379,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">패턴 전투<span id="buildVer">버전 12.02-i</span></div>
+  <div class="title">패턴 전투<span id="buildVer">버전 12.02-j</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -819,7 +819,7 @@ const CHARS = {
       {kind:'gnStaff', name:'봉 휘두르기', icon:'gnStaff', r:32, angle:160, dmg:11, ls:2, lsMax:6, cd:0.75, bar:SK1,
        short:'반지름 {r} {angle}° 부채꼴 안 모든 적 {dmg} 피해 · 맞힌 적 하나당 내가 {ls} 회복(최대 {lsMax})',
        desc:'봉을 크게 휘둘러 바라보는 방향 반지름 {r}, 중심각 {angle}°의 부채꼴 안의 모든 적에게 {dmg}의 피해를 줘요. 맞힌 적 하나당 내가 {ls}씩 회복해요(한 번에 최대 {lsMax}).'},
-      {kind:'gnVault', name:'봉 짚고 넘기', icon:'gnVault', dist:45, time:0.35, cd:8, bar:'#9be3b5',
+      {kind:'gnVault', name:'봉 짚고 넘기', icon:'gnVault', dist:80, time:0.35, cd:7, bar:'#9be3b5',
        short:'조준 방향으로 {dist}를 {time}초에 뛰어넘음 · 넘는 동안 공격받지 않고 벽도 넘음',
        desc:'봉을 땅에 짚고 조준 방향으로 {dist}만큼 {time}초 동안 뛰어넘어요. 넘는 동안은 공격받지 않고, 벽도 넘을 수 있어요(벽 위에 떨어지면 가장 가까운 빈자리로). 피해는 없어요.'},
       {kind:'gnBless', name:'기운 불어넣기', icon:'gnBless', range:70, pick:30, heal:20, red:0.15, dur:3, cd:12, bar:'#6dff7a',
@@ -1304,14 +1304,16 @@ function genPvpTerrain(seed){
   }
 }
 // 칸 종류: 0 빈칸, 1 벽(이동·투사체 막음), 2 강(걸어서 못 건넘, 투사체·도약·비행은 지나감), 3 수풀(숨음)
-const T_WALL=1, T_WATER=2, T_BUSH=3;
-function solid(cx,cy){ if(cx<0||cy<0||cx>=GN||cy>=GN) return true; const v=grid[cy*GN+cx]; return v===T_WALL||v===T_WATER; }
+const T_WALL=1, T_WATER=2, T_BUSH=3, T_BARRIER=4;
+// 지형 규칙 · 벽: 걷기·돌진·투사체 모두 막음 · 강: 걷기만 막음 (돌진·투사체 통과) · 결계: 걷기·돌진 막음 (투사체 통과) · 수풀: 안 보임
+function solid(cx,cy){ if(cx<0||cy<0||cx>=GN||cy>=GN) return true; const v=grid[cy*GN+cx]; return v===T_WALL||v===T_WATER||v===T_BARRIER; }
+function solidD(cx,cy){ if(cx<0||cy<0||cx>=GN||cy>=GN) return true; const v=grid[cy*GN+cx]; return v===T_WALL||v===T_BARRIER; }   // 돌진
 function solidP(cx,cy){ if(cx<0||cy<0||cx>=GN||cy>=GN) return true; return grid[cy*GN+cx]===T_WALL; }
 const cellAt=(x,y)=>{ const cx=Math.floor(x/CELL), cy=Math.floor(y/CELL); return (cx<0||cy<0||cx>=GN||cy>=GN)?T_WALL:grid[cy*GN+cx]; };
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
-function circleHitsTerrain(x,y,r,proj){   // proj: 투사체 판정 (벽만 막음)
+function circleHitsTerrain(x,y,r,proj){   // proj: true = 투사체 판정 (벽만 막음) · 'dash' = 돌진 판정 (벽·결계만 막음)
   const x0=Math.floor((x-r)/CELL), x1=Math.floor((x+r)/CELL), y0=Math.floor((y-r)/CELL), y1=Math.floor((y+r)/CELL);
-  const sol=proj?solidP:solid;
+  const sol=proj==='dash'?solidD:proj?solidP:solid;
   for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){
     if(!sol(cx,cy)) continue;
     const px=clamp(x,cx*CELL,cx*CELL+CELL), py=clamp(y,cy*CELL,cy*CELL+CELL);
@@ -3127,7 +3129,7 @@ function moveFighter(u,dt){
     const L=u.leap; L.t+=dt; const q=Math.min(1,L.t/L.T);
     const px=u.x, py=u.y;
     u.x=L.x0+(L.tx-L.x0)*q; u.y=L.y0+(L.ty-L.y0)*q; u.z=leapZ(L);
-    if(L.atk.kind==='eLeap' && circleHitsTerrain(u.x,u.y,u.r)){ u.x=px; u.y=py; L.tx=u.x; L.ty=u.y; landLeap(u); return; }   // 에너지 돌진: 벽에 막힘
+    if(L.atk.kind==='eLeap' && circleHitsTerrain(u.x,u.y,u.r,'dash')){ u.x=px; u.y=py; L.tx=u.x; L.ty=u.y; landLeap(u); return; }   // 에너지 돌진: 벽에 막힘
     if(L.atk.kind==='eLeap'){ // 스페이스 에너지 돌진: 가장 먼저 닿은 적 하나에만 피해
       if(!L.hitDone){ const t=nearestFoe(u,u.x,u.y,q=>!q.dead && !q.air && Math.hypot(q.x-u.x,q.y-u.y)<q.r+u.r);
         if(t){ L.hitDone=true; dealDamage(t,L.atk.dmg*(L.mult||1)); energyBurst(t.x,t.y,16,70); G.impactT=IMPACT_TIME*0.6; L.tx=u.x; L.ty=u.y; landLeap(u); return; } } // 처음 닿은 적에서 멈춤
@@ -3149,7 +3151,7 @@ function moveFighter(u,dt){
     if(d.homing){ const tg=d.homing; if(tg.dead){ d.remain=0; } else { const a=Math.atan2(tg.y-u.y,tg.x-u.x); d.dx=Math.cos(a); d.dy=Math.sin(a); } }
     for(let i=0;i<n;i++){ // 벽 통과 불가: 잘게 나눠 이동하며 벽에 닿으면 멈춤
       const st=total/n; u.x+=d.dx*st; u.y+=d.dy*st; d.remain-=st;
-      if(!((d.roll && u.flyT>0) || ghostPh(u) || d.fly) && circleHitsTerrain(u.x,u.y,u.r)){ pushOut(u); pushOut(u); blocked=true; }
+      if(!((d.roll && u.flyT>0) || ghostPh(u) || d.fly) && circleHitsTerrain(u.x,u.y,u.r,'dash')){ pushOut(u); pushOut(u); blocked=true; }   // 강은 돌진으로 건넘 (끝나면 뭍으로)
       if(!d.noHit) for(const t of foesOf(u)){
         if(d.hitSet.has(t) || t.dead || t.air || Math.hypot(t.x-u.x,t.y-u.y)>=t.r+d.hitR) continue;
         dealDamage(t,d.dmg); d.hitSet.add(t); if(!d.hitT) d.hitT=t; if(d.side){ const cr=d.dx*(t.y-u.y)-d.dy*(t.x-u.x), sa=Math.atan2(d.dy,d.dx); knock(t, sa+(cr>=0?Math.PI/2:-Math.PI/2)); } sparks(t.x,t.y,22,Math.atan2(d.dy,d.dx),1.3,70,220);
@@ -3529,6 +3531,9 @@ function render(){
     if(v===T_WALL){ ctx.fillStyle='#6b7280'; ctx.fillRect(sx(cx*CELL),sy(cy*CELL),CELL*S+0.5,CELL*S+0.5); }
     else if(v===T_WATER){ const w=0.5+0.5*Math.sin(tNow*1.6+cx*0.7+cy*0.5); ctx.fillStyle=`rgb(${74+w*10},${150+w*12},${214+w*8})`; ctx.fillRect(sx(cx*CELL),sy(cy*CELL),CELL*S+0.5,CELL*S+0.5);
       if((cx+cy)%3===0){ ctx.strokeStyle='rgba(255,255,255,0.22)'; ctx.lineWidth=1.2; ctx.beginPath(); ctx.moveTo(sx(cx*CELL+2),sy(cy*CELL+5+w*1.5)); ctx.lineTo(sx(cx*CELL+7),sy(cy*CELL+5+w*1.5)); ctx.stroke(); } }
+    else if(v===T_BARRIER){ const X=sx(cx*CELL), Y=sy(cy*CELL), C=CELL*S, w=0.5+0.5*Math.sin(tNow*2.4+(cx+cy)*0.6);   // 결계: 반투명 보랏빛 막
+      ctx.fillStyle=`rgba(150,110,230,${0.32+0.12*w})`; ctx.fillRect(X,Y,C+0.5,C+0.5);
+      ctx.strokeStyle=`rgba(225,210,255,${0.35+0.35*w})`; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(X,Y+C*((cx+cy)%2?0.3:0.7)); ctx.lineTo(X+C,Y+C*((cx+cy)%2?0.7:0.3)); ctx.stroke(); }
     else if(v===T_BUSH){ const X=sx(cx*CELL), Y=sy(cy*CELL), C=CELL*S; ctx.fillStyle='#5c9a48'; ctx.fillRect(X,Y,C+0.5,C+0.5);
       ctx.fillStyle='#4a843a'; const h=(cx*73+cy*151)%7; ctx.beginPath(); ctx.arc(X+C*(0.25+h*0.05),Y+C*0.35,C*0.22,0,Math.PI*2); ctx.arc(X+C*0.7,Y+C*(0.6+h*0.03),C*0.2,0,Math.PI*2); ctx.fill();
       ctx.fillStyle='#78b860'; ctx.beginPath(); ctx.arc(X+C*0.55,Y+C*0.25,C*0.12,0,Math.PI*2); ctx.arc(X+C*0.3,Y+C*0.75,C*0.1,0,Math.PI*2); ctx.fill(); }
@@ -4126,6 +4131,7 @@ function render(){
     const k=Math.min(1,G.banner/0.4);
     ctx.globalAlpha=k; ctx.font='900 44px "Pretendard","Noto Sans KR",system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
     ctx.lineWidth=6; ctx.strokeStyle='rgba(0,0,0,0.55)'; ctx.strokeText('전투 시작!',W/2,H*0.32); ctx.fillStyle='#fff'; ctx.fillText('전투 시작!',W/2,H*0.32);
+    if(G.ko && G.geo && G.geo.name){ ctx.font='800 20px "Pretendard","Noto Sans KR",system-ui,sans-serif'; ctx.lineWidth=4; const m='맵: '+G.geo.name+' · '+G.geo.sub; ctx.strokeText(m,W/2,H*0.32+40); ctx.fillText(m,W/2,H*0.32+40); }
     ctx.globalAlpha=1;
   }
 }
@@ -4983,29 +4989,29 @@ function koNextRound(pat){
 }
 
 // ---------- 3:3 맵: 점대칭 (가운데를 기준으로 뒤집으면 상대 쪽) ----------
-function genKoTerrain(seed){
-  for(let tries=0; tries<40; tries++){
-    MAP=KO.map; GN=MAP/CELL; grid=new Uint8Array(GN*GN);
-    const rnd=mulberry32(seed+tries*7919);
-    const set=(cx,cy,v)=>{ if(cx<0||cy<0||cx>=GN||cy>=GN) return; grid[cy*GN+cx]=v; grid[(GN-1-cy)*GN+(GN-1-cx)]=v; };
-    const free=(cx,cy)=>{ const x=cx*CELL+5, y=cy*CELL+5; for(const [sx,sy] of KO_SPAWN_A){ if(Math.hypot(x-sx,y-sy)<50 || Math.hypot(x-(MAP-sx),y-(MAP-sy))<50) return false; } return true; };
-    const rect=(cx,cy,w,h,v)=>{ for(let y=cy;y<cy+h;y++)for(let x=cx;x<cx+w;x++){ if(!free(x,y)) return false; } for(let y=cy;y<cy+h;y++)for(let x=cx;x<cx+w;x++) set(x,y,v); return true; };
-    // 벽 (일자·ㄱ자)
-    const AK=(KO.map/600)**2;   // 맵 넓이에 맞춰 지형 개수 늘림
-    for(let k=0,n=0;k<900 && n<Math.round(11*AK);k++){ const horiz=rnd()<0.5, len=2+Math.floor(rnd()*5), cx=2+Math.floor(rnd()*(GN-4)), cy=2+Math.floor(rnd()*(GN/2-2));
-      if(rect(cx,cy,horiz?len:1,horiz?1:len,T_WALL)){ n++; if(rnd()<0.35) rect(horiz?cx:cx+1, horiz?cy+1:cy+len-1, horiz?1:2, horiz?2:1, T_WALL); } }
-    // 강 (연못 두 개 + 가운데 개울)
-    for(let k=0,n=0;k<600 && n<Math.round(2*AK);k++){ const w=3+Math.floor(rnd()*4), h=2+Math.floor(rnd()*3), cx=8+Math.floor(rnd()*(GN-16)), cy=6+Math.floor(rnd()*(GN/2-10)); if(rect(cx,cy,w,h,T_WATER)) n++; }
-    { const cx=Math.floor(GN/2), len=Math.round((4+Math.floor(rnd()*4))*KO.map/600); for(let i=0;i<len;i++) set(cx-1+Math.round(Math.sin(i*0.9)*0.6), 3+i, T_WATER); }
-    // 수풀
-    for(let k=0,n=0;k<900 && n<Math.round(7*AK);k++){ const w=2+Math.floor(rnd()*4), h=2+Math.floor(rnd()*3), cx=2+Math.floor(rnd()*(GN-6)), cy=2+Math.floor(rnd()*(GN/2-4));
-      let ok=true; for(let y=cy;y<cy+h&&ok;y++)for(let x=cx;x<cx+w;x++) if(grid[y*GN+x]||!free(x,y)){ ok=false; break; }
-      if(ok){ rect(cx,cy,w,h,T_BUSH); n++; } }
-    if(koConnected()){ return {grid:grid.slice()}; }
-  }
-  return {grid:grid.slice()};
+// 3:3 녹아웃 맵 · 칸(10×10) 단위 [x, y, 너비, 높이, 종류] · 왼쪽 위 4분의 1만 적고 가로·세로로 뒤집어 채움 (상하·좌우 대칭)
+// 종류: W 벽 · R 강 · B 수풀 · X 결계 · 가로 기준(우리 팀 왼쪽), 세로 화면이면 90° 돌림
+const KO_MAPS=[
+  {id:'fort', name:'돌벽 요새', sub:'벽이 많아 가까이 붙기 좋은 맵', rects:[
+    [12,30,2,8,'W'], [20,40,2,7,'W'], [8,18,10,2,'W'], [14,4,2,6,'W'], [24,8,2,14,'W'], [30,26,8,2,'W'], [30,26,2,8,'W'],
+    [40,12,2,10,'W'], [36,40,2,6,'W'], [44,30,6,2,'W'], [46,44,2,2,'W'], [26,30,3,3,'B'], [42,4,4,3,'B'], [33,4,3,3,'W'],
+    [28,42,2,8,'W'], [16,24,2,4,'W'], [4,30,5,2,'W'], [44,20,2,5,'W'], [36,34,5,2,'W'], [20,14,3,2,'W']]},
+  {id:'plain', name:'트인 평원', sub:'벽이 적어 멀리서 쏘기 좋은 맵', rects:[
+    [28,20,3,3,'W'], [40,38,2,2,'W'], [34,44,2,6,'X'], [18,12,8,2,'X'], [44,18,2,8,'X'], [8,6,4,3,'B'], [22,32,2,2,'W']]},
+  {id:'river', name:'강가 수풀', sub:'강·수풀·결계로 변수가 많은 맵', rects:[
+    [47,0,3,8,'R'], [47,14,3,32,'R'], [28,40,4,3,'R'], [36,20,6,6,'B'], [20,8,5,4,'B'], [24,30,4,6,'B'], [40,40,4,4,'B'], [10,24,4,4,'B'],
+    [30,12,2,6,'W'], [18,42,2,4,'W'], [42,26,2,6,'X'], [34,4,2,4,'X']]},
+];
+const KO_TCODE={W:T_WALL, R:T_WATER, B:T_BUSH, X:T_BARRIER};
+function genKoTerrain(seed, mapId){
+  MAP=KO.map; GN=MAP/CELL; grid=new Uint8Array(GN*GN);
+  const def=KO_MAPS.find(m=>m.id===mapId) || KO_MAPS[Math.abs(seed|0)%KO_MAPS.length];
+  const put=(x,y,v)=>{ if(x<0||y<0||x>=GN||y>=GN) return; const X=PORTRAIT?y:x, Y=PORTRAIT?GN-1-x:y; grid[Y*GN+X]=v; };   // 세로 화면: 우리 팀이 아래로 오게 90° 돌림
+  for(const [rx,ry,w,h,k] of def.rects){ const v=KO_TCODE[k];
+    for(let y=ry;y<ry+h;y++)for(let x=rx;x<rx+w;x++){ put(x,y,v); put(GN-1-x,y,v); put(x,GN-1-y,v); put(GN-1-x,GN-1-y,v); } }
+  return {grid:grid.slice(), map:def.id, name:def.name, sub:def.sub};
 }
-function passGrid(){ const P=new Uint8Array(GN*GN); for(let i=0;i<GN*GN;i++) P[i]=(grid[i]===T_WALL||grid[i]===T_WATER)?0:1; return P; }
+function passGrid(){ const P=new Uint8Array(GN*GN); for(let i=0;i<GN*GN;i++) P[i]=(grid[i]===T_WALL||grid[i]===T_WATER||grid[i]===T_BARRIER)?0:1; return P; }
 function floodFrom(x,y){ const P=passGrid(), seen=new Uint8Array(GN*GN), q=[]; const s=Math.floor(y/CELL)*GN+Math.floor(x/CELL); if(!P[s]) return seen; seen[s]=1; q.push(s);
   while(q.length){ const i=q.pop(), cx=i%GN, cy=(i/GN)|0; for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx=cx+dx, ny=cy+dy; if(nx<0||ny<0||nx>=GN||ny>=GN) continue; const j=ny*GN+nx; if(!seen[j] && P[j]){ seen[j]=1; q.push(j); } } }
   return seen; }
@@ -5415,7 +5421,7 @@ function drawMinimap(){
   const sz=PORTRAIT?96:Math.min(160,Math.max(110,Math.min(W,H)*0.22)), x0=12, y0=PORTRAIT?60:12, k=sz/MAP;
   if(!G.mm || performance.now()-G.mm.t>2000){ // 지형은 2초마다 다시 그려 둠
     const c=document.createElement('canvas'); c.width=GN; c.height=GN; const g=c.getContext('2d'); const img=g.createImageData(GN,GN);
-    for(let i=0;i<GN*GN;i++){ const v=grid[i], o=i*4; const col=v===T_WALL?[95,101,112]:v===T_WATER?[80,150,210]:v===T_BUSH?[86,140,70]:[196,206,184]; img.data[o]=col[0]; img.data[o+1]=col[1]; img.data[o+2]=col[2]; img.data[o+3]=230; }
+    for(let i=0;i<GN*GN;i++){ const v=grid[i], o=i*4; const col=v===T_WALL?[95,101,112]:v===T_WATER?[80,150,210]:v===T_BUSH?[86,140,70]:v===T_BARRIER?[160,125,225]:[196,206,184]; img.data[o]=col[0]; img.data[o+1]=col[1]; img.data[o+2]=col[2]; img.data[o+3]=230; }
     g.putImageData(img,0,0); G.mm={c, t:performance.now()}; }
   ctx.fillStyle='rgba(18,22,30,0.7)'; ctx.fillRect(x0-3,y0-3,sz+6,sz+6);
   ctx.imageSmoothingEnabled=false; ctx.drawImage(G.mm.c,x0,y0,sz,sz); ctx.imageSmoothingEnabled=true;
