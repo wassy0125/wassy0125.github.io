@@ -379,7 +379,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">패턴 전투<span id="buildVer">버전 12.02-e</span></div>
+  <div class="title">패턴 전투<span id="buildVer">버전 12.02-f</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -773,9 +773,9 @@ const CHARS = {
       {kind:'possess', name:'빙의', icon:'possess', range:60, pick:30, dur:5, heal:6, dps:4, amp:0.1, cd:12, bar:'#b69cff',
        short:'최대 {range} 안, 포인터 {pick} 안 가장 가까운 아군·적에게 최대 {dur}초 빙의 · 아군: 초당 {heal} 회복, 이로운 효과 +{amp*100}% · 해로운 효과 -{amp*100}% · 적: 초당 {dps} 피해, 반대',
        desc:'떼는 순간 포인터에서 {pick} 안의 가장 가까운 아군이나 적(나에게서 {range} 안)에게 빙의해요. 빙의하는 동안 고스트는 대상 몸속에 들어가 보이지 않고 무적이에요. 아군에게 빙의하면 초당 {heal}씩 회복시키고, 대상이 받는 회복·보호막이 {amp*100}% 커지며 받는 피해·기절 시간이 {amp*100}% 줄어요. 적에게 빙의하면 초당 {dps}의 피해를 주고, 대상이 받는 회복·보호막이 {amp*100}% 줄며 받는 피해·기절 시간이 {amp*100}% 늘어요. 최대 {dur}초이고, 빙의 중에 이 버튼을 다시 누르면 바로 나와요. 대상이 쓰러져도 나와요.'},
-      {kind:'ghostForm', name:'유령 등장!', icon:'ghostForm', gauge:100, charge:10, drain:16, minOn:10, cd:0, bar:'#cfd8ff',
-       short:'게이지 {gauge}(초당 {charge} 충전) · 누르면 유령 상태: 적에게 안 보이고 무적, 초당 {drain} 소모 · 다시 누르면 해제',
-       desc:'게이지는 최대 {gauge}이고 초당 {charge}씩 차요. 누르면 유령 상태가 되어 적에게 보이지 않고 무적이 돼요(공격하는 순간에만 잠깐 반투명하게 보여요). 유령 상태에서는 게이지가 초당 {drain}씩 줄고, 다 쓰거나 다시 누르면 풀려요. 게이지가 {minOn} 이상일 때만 들어갈 수 있어요. 쿨타임은 없어요.'}
+      {kind:'ghostForm', name:'유령 등장!', icon:'ghostForm', gauge:100, charge:10, drain:16, minOn:10, inv:2, cd:0, bar:'#cfd8ff',
+       short:'게이지 {gauge}(초당 {charge} 충전) · 누르면 유령 상태: 적에게 안 보임, 처음 맞으면 {inv}초 무적, 초당 {drain} 소모 · 다시 누르면 해제',
+       desc:'게이지는 최대 {gauge}이고 초당 {charge}씩 차요. 누르면 유령 상태가 되어 적에게 보이지 않아요(공격하는 순간에만 잠깐 반투명하게 보여요). 무적은 아니지만, 유령 상태에서 처음 공격을 맞으면 그 뒤 {inv}초 동안 무적이 돼요(유령 상태에 들어갈 때마다 한 번). 유령 상태에서는 게이지가 초당 {drain}씩 줄고, 다 쓰거나 다시 누르면 풀려요. 게이지가 {minOn} 이상일 때만 들어갈 수 있어요. 쿨타임은 없어요.'}
     ]
   },
   sandream: {
@@ -1787,7 +1787,7 @@ const allyOf=(t,u)=>!!(t.bw && sameTeam(t.bw.by,u));
 // 고스트: 실체 없음(벽·몸 통과) · 무적(유령 상태·빙의 중)
 const ghostPh=u=>!!passiveOf(u,'incorporeal');
 const phase=u=>u.flyT>0 || ghostPh(u) || !!u.dive;   // 바다의 분노 이동 중도 몸·벽 통과
-const untouch=t=>!!(t.ghostOn || t.poss || t.parryInv>0 || t.dive || (t.remote && (t.nf&(2097152|4194304))));
+const untouch=t=>!!(t.gInvT>0 || t.poss || t.parryInv>0 || t.dive || (t.remote && (t.nf&(8388608|4194304))));
 function possMul(t,good){ const P=t.possBy; if(!P || !P.g || P.g.dead || !P.g.poss || P.g.poss.t!==t) return 1; const a=P.amp; return P.ally ? (good?1+a:1-a) : (good?1-a:1+a); }
 function foeUnits(u){
   if(u.bw && byId(u.bw.by)!==u) return foeUnits(byId(u.bw.by)).filter(t=>t!==u);   // 세뇌된 대상: 세뇌한 쪽의 적이 적
@@ -2272,7 +2272,7 @@ const auth=t=> G.mode!=='pvp' || t===G.p || ((t.building||t.minion||t.decoy) && 
 let QUIET=false;   // 미니언끼리 싸울 때는 피해 숫자 생략
 function dealDamage(t, v, noShare){
   if(G.ending || t.dead || t.air || !auth(t)) return;
-  if(untouch(t)) return;                      // 고스트 유령 상태·빙의 중: 무적
+  if(untouch(t)) return;                      // 고스트 유령 무적(첫 피격 뒤 2초)·빙의 중: 무적
   if(t.parry && t.parry.t>0){ parrySuccess(t); return; }   // 호스티스 간파: 흘림
   if(t.inv){ if(!QUIET && Math.random()<0.15) G.texts.push({x:t.x, y:t.y-t.r, label:'무적', color:'#cfd6e0', t:0.6, max:0.6}); return; }  // 앞 포탑이 남아 있으면 무적
   if(G.team && !noShare && t.c && !t.dummy){ // 설산전사 수호: 반지름 안 아군 피해의 50%를 대신 받음
@@ -2296,6 +2296,7 @@ function dealDamage(t, v, noShare){
   if(t.barrier>0){ const ab=Math.min(t.barrier,d); t.barrier-=ab; d-=ab; // 보호막이 먼저 막음
     G.texts.push({x:t.x-6, y:t.y-t.r, label:fmt(ab), color:'#cfe0ff', t:0.8, max:0.8}); if(d<=1e-9){ t.hit=HIT_TIME; return; } }
   t.hit=HIT_TIME; t.idleT=0; if(t.revealT!=null) t.revealT=1;
+  if(t.ghostOn && !t.gHitUsed){ const gs=ghostSk(t); t.gHitUsed=true; t.gInvT=gs&&gs.inv||2; G.texts.push({x:t.x, y:t.y-t.r-8, label:'무적', color:'#e6ecff', t:0.8, max:0.8}); G.fx.push({type:'ghostPuff',x:t.x,y:t.y,r:t.r,t:0.45,max:0.45}); }   // 고스트: 유령 상태에서 처음 맞으면 2초 무적
   if(!QUIET) G.texts.push({x:t.x, y:t.y-t.r, label:fmt(d), color:'#fff', t:0.8, max:0.8});
   if(t.spirit) endSpirit(t);                  // 영혼 세계로: 맞으면 은신 해제
   if(t.linked){ t.linked.hp-=d; if(t.linked.hp<=0){ t.linked=null; t.hp=0; } return; } // 마법 세계 연동 중: 추가 체력이 대신 깎임
@@ -2802,9 +2803,9 @@ function updatePossess(u,dt){ const P=u.poss; if(!P) return; const t=P.t;
   if(P.left<=0) endPossess(u); }
 const ghostSk=u=>u.c && u.c.skills.find(s=>s.kind==='ghostForm');
 function gGauge(u,sk){ if(u.gGauge==null) u.gGauge=sk.gauge*(1-START_CD); return u.gGauge; }
-function ghostOnF(u,sk){ if(gGauge(u,sk)<sk.minOn) return; u.ghostOn=true; u.gShowT=0; G.fx.push({type:'ghostPuff',x:u.x,y:u.y,r:u.r,t:0.45,max:0.45}); }
+function ghostOnF(u,sk){ if(gGauge(u,sk)<sk.minOn) return; u.ghostOn=true; u.gShowT=0; u.gHitUsed=false; G.fx.push({type:'ghostPuff',x:u.x,y:u.y,r:u.r,t:0.45,max:0.45}); }
 function ghostOff(u){ if(!u.ghostOn) return; u.ghostOn=false; u.gShowT=0; G.fx.push({type:'ghostPuff',x:u.x,y:u.y,r:u.r,t:0.45,max:0.45,out:true}); }
-function updateGhost(u,dt){ const gs=ghostSk(u);
+function updateGhost(u,dt){ if(u.gInvT>0) u.gInvT=Math.max(0,u.gInvT-dt); const gs=ghostSk(u);
   if(!gs){ if(u.ghostOn) ghostOff(u); return; }
   gGauge(u,gs);
   if(u.ghostOn){ u.gGauge-=gs.drain*dt; if(u.gGauge<=0){ u.gGauge=0; ghostOff(u); } }
@@ -4020,6 +4021,7 @@ function render(){
     if(u.rootT>0){ ctx.strokeStyle='rgba(95,168,79,0.95)'; ctx.lineWidth=2.5; for(let i=0;i<3;i++){ const a0=i*2.1+t; ctx.beginPath(); ctx.arc(X,Y+u.r*S*0.3,u.r*S+2+i,a0,a0+1.6); ctx.stroke(); } }   // 덩굴에 묶임
     if(rootedOn(u)){ ctx.strokeStyle='rgba(107,79,42,0.85)'; ctx.lineWidth=2; for(let i=0;i<6;i++){ const a=i*Math.PI/3+0.3; ctx.beginPath(); ctx.moveTo(X+Math.cos(a)*u.r*S*0.9,Y+Math.sin(a)*u.r*S*0.9+2); ctx.lineTo(X+Math.cos(a)*(u.r*S+7),Y+Math.sin(a)*(u.r*S+7)+3); ctx.stroke(); } }   // 뿌리내림
     if(u.bless){ ctx.strokeStyle='rgba(109,255,122,0.7)'; ctx.lineWidth=2; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.arc(X,Y,u.r*S+4,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]); }   // 가호
+    if(u.remote ? (u.nf&8388608) : u.gInvT>0){ ctx.strokeStyle=`rgba(230,236,255,${0.55+0.35*Math.sin(t*14)})`; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(X,Y,u.r*S+5,0,Math.PI*2); ctx.stroke(); }   // 고스트 유령 무적 (2초)
     if(u.parry){ const k=u.parry.t/u.parry.sk.win; ctx.strokeStyle=`rgba(242,193,78,${0.5+0.5*k})`; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(X,Y,u.r*S+5,0,Math.PI*2); ctx.stroke();   // 간파 자세
       ctx.strokeStyle='rgba(232,230,223,0.8)'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(X,Y,u.r*S+9,-Math.PI/2,-Math.PI/2+Math.PI*2*k); ctx.stroke(); }
     if(u.chill && u.chill.n>0){ ctx.strokeStyle=`rgba(190,225,255,${0.45+0.18*u.chill.n})`; ctx.lineWidth=1.5+u.chill.n; ctx.beginPath(); ctx.arc(X,Y,u.r*S+4,0,Math.PI*2); ctx.stroke(); }   // 고스트 한기
@@ -4714,7 +4716,7 @@ function pvpAbort(msg){
 // 내 상태 + 최근 스킬 사용 기록을 보내고, 상대 화면에서 그 스킬을 다시 재현해 상대가 맞았는지 판정
 function logCast(ev){ ev.n=++G.atkN; G.atkLog.push(ev); if(G.atkLog.length>6) G.atkLog.shift(); }
 function statusFlags(u){
-  return (u.stun>0?1:0)|(u.vuln?2:0)|(u.curse?4:0)|(u.shield?8:0)|(u.silenceT>0?16:0)|((u.stealthT>0||(u.ghostOn&&!(u.gShowT>0))||u.poss)?32:0)|(u.poisons.length?64:0)|(u.vAwakeT>0?128:0)|(u.awakeOn?256:0)|(u.empower?512:0)|(u.flyT>0?1024:0)|(u.hex?2048:0)|(u.bw?4096:0)|(u.mind?8192:0)|(u.research?16384:0)|(u.spirit&&u.spirit.clone&&!u.spirit.clone.dead?32768:0)|(u.slowFx?65536:0)|(u.zZone?131072:0)|(u.calm?262144:0)|(fluidOn(u)?524288:0)|(u.wake?1048576:0)|(u.ghostOn?2097152:0)|(u.poss?4194304:0);
+  return (u.stun>0?1:0)|(u.vuln?2:0)|(u.curse?4:0)|(u.shield?8:0)|(u.silenceT>0?16:0)|((u.stealthT>0||(u.ghostOn&&!(u.gShowT>0))||u.poss)?32:0)|(u.poisons.length?64:0)|(u.vAwakeT>0?128:0)|(u.awakeOn?256:0)|(u.empower?512:0)|(u.flyT>0?1024:0)|(u.hex?2048:0)|(u.bw?4096:0)|(u.mind?8192:0)|(u.research?16384:0)|(u.spirit&&u.spirit.clone&&!u.spirit.clone.dead?32768:0)|(u.slowFx?65536:0)|(u.zZone?131072:0)|(u.calm?262144:0)|(fluidOn(u)?524288:0)|(u.wake?1048576:0)|(u.ghostOn?2097152:0)|(u.poss?4194304:0)|(u.gInvT>0?8388608:0);
 }
 function sendMyState(){
   const p=G.p, sk=effSkill(p);
