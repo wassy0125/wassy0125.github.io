@@ -1049,17 +1049,16 @@ let selected = 'assassin';
 try{ const v=localStorage.getItem('pat_char'); if(CHARS[v]) selected=v; }catch(e){}
 function showScreen(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id===id)); }
 // ---------- 장비 ----------
-// slot: 같은 부위는 하나만 낄 수 있음 · hp: 최대 체력 증가 · energy: 가격
+// hp: 최대 체력 증가 · energy: 가격 · 부위 제한 없음 (각 장비는 하나씩)
 const EQUIP={
-  helm: {name:'투구', slot:'head', grade:'기본', hp:20, energy:30},
-  armor:{name:'갑옷', slot:'body', grade:'기본', hp:50, energy:70},
+  helm: {name:'투구', grade:'기본', hp:20, energy:30},
+  armor:{name:'갑옷', grade:'기본', hp:50, energy:70},
 };
-const EQ_SLOTS=[['head','머리'],['body','몸']];
 const EQ_ICON={
   helm:'<svg viewBox="0 0 40 40"><path d="M7 26 C7 13 13 7 20 7 C27 7 33 13 33 26 L33 31 L24 31 L24 23 L16 23 L16 31 L7 31 Z" fill="#9aa6b5" stroke="#4a5463" stroke-width="2.2" stroke-linejoin="round"/><path d="M20 7 L20 21" stroke="#4a5463" stroke-width="2.2"/><path d="M11 16 C14 12 17 11 20 11" stroke="#dfe5ec" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
   armor:'<svg viewBox="0 0 40 40"><path d="M12 6 L16 9 L24 9 L28 6 L35 11 L31 19 L29 18 L29 34 L11 34 L11 18 L9 19 L5 11 Z" fill="#a8b2bf" stroke="#4a5463" stroke-width="2.2" stroke-linejoin="round"/><path d="M16 9 C17 13 23 13 24 9" fill="none" stroke="#4a5463" stroke-width="2"/><path d="M11 24 L29 24" stroke="#4a5463" stroke-width="2"/><path d="M15 14 L15 21" stroke="#e1e6ec" stroke-width="2" stroke-linecap="round"/></svg>',
 };
-const validEquip=l=>{ const out=[], used={}; for(const k of (Array.isArray(l)?l:[])){ const e=EQUIP[k]; if(!e || used[e.slot]) continue; used[e.slot]=1; out.push(k); } return out; };
+const validEquip=l=>{ const out=[]; for(const k of (Array.isArray(l)?l:[])){ if(!EQUIP[k] || out.includes(k)) continue; out.push(k); } return out; };
 let myEquip=[]; try{ myEquip=validEquip(JSON.parse(localStorage.getItem('pat_equip')||'[]')); }catch(e){ myEquip=[]; }
 const saveEquip=()=>{ try{ localStorage.setItem('pat_equip',JSON.stringify(myEquip)); }catch(e){} };
 const equipEnergy=l=>validEquip(l).reduce((a,k)=>a+EQUIP[k].energy,0);
@@ -1068,19 +1067,20 @@ const equipHp=l=>validEquip(l).reduce((a,k)=>a+(EQUIP[k].hp||0),0);
 function applyEquip(f,l){ l=validEquip(l); f.equip=l; const hp=equipHp(l); f.hpBonus=hp; if(hp){ f.maxHp+=hp; f.hp+=hp; } return f; }
 function equipEffText(e){ const t=[]; if(e.hp) t.push('체력 +'+e.hp); return t.join(' · '); }
 function refreshEquipBtn(){ const box=$('eqIcons'); if(!box) return; box.innerHTML='';
-  for(const [slot] of EQ_SLOTS){ const k=myEquip.find(q=>EQUIP[q].slot===slot), sp=document.createElement('span'); if(k){ sp.className='on'; sp.innerHTML=EQ_ICON[k]||''; } box.appendChild(sp); }
+  if(!myEquip.length){ box.appendChild(document.createElement('span')); }
+  for(const k of myEquip){ const sp=document.createElement('span'); sp.className='on'; sp.innerHTML=EQ_ICON[k]||''; box.appendChild(sp); }
   const n=myEquip.length; $('eqSub').textContent = n ? myEquip.map(k=>EQUIP[k].name).join(', ')+' · '+equipEnergy(myEquip)+' 에너지' : '장착한 장비 없음'; }
 function buildEquip(){ const list=$('eqList'); list.innerHTML='';
   const c=CHARS[selected], ce=c.energy||0, ee=equipEnergy(myEquip);
   $('eqSum').innerHTML=''; const sum=$('eqSum'); sum.append(c.name+' '+ce+' + 장비 '+ee+' = '); const b=document.createElement('b'); b.textContent='총 '+(ce+ee)+' 에너지'; sum.appendChild(b);
-  for(const [slot,label] of EQ_SLOTS){ const keys=Object.keys(EQUIP).filter(k=>EQUIP[k].slot===slot); if(!keys.length) continue;
-    const g=document.createElement('div'); g.className='eqGroup'; const h=document.createElement('h3'); h.textContent=label+' (하나만 장착)'; g.appendChild(h);
+  { const keys=Object.keys(EQUIP);
+    const g=document.createElement('div'); g.className='eqGroup';
     const row=document.createElement('div'); row.className='eqRow';
     for(const k of keys){ const e=EQUIP[k], on=myEquip.includes(k), bt=document.createElement('button'); bt.className='eqItem'+(on?' sel':''); bt.setAttribute('aria-pressed',on?'true':'false');
       bt.innerHTML=(EQ_ICON[k]||'')+'<div><div class="nm"></div><div class="ef"></div></div><div class="en"></div>';
       const nm=bt.querySelector('.nm'); nm.textContent=e.name; const gr=document.createElement('span'); gr.className='grade'; gr.textContent=e.grade; nm.appendChild(gr);
       bt.querySelector('.ef').textContent=equipEffText(e); bt.querySelector('.en').textContent=e.energy+' 에너지';
-      bt.onclick=()=>{ if(myEquip.includes(k)) myEquip=myEquip.filter(q=>q!==k); else myEquip=validEquip([...myEquip.filter(q=>EQUIP[q].slot!==slot), k]); saveEquip(); buildEquip(); refreshLobby(); };
+      bt.onclick=()=>{ if(myEquip.includes(k)) myEquip=myEquip.filter(q=>q!==k); else myEquip=validEquip([...myEquip, k]); saveEquip(); buildEquip(); refreshLobby(); };
       row.appendChild(bt); }
     g.appendChild(row); list.appendChild(g); } }
 function refreshLobby(){ if(!CHARS[selected]) selected='assassin'; const c=CHARS[selected]; $('lobbyAvatar').style.background=charBg(c); $('lobbyName').textContent=c.name;
