@@ -378,7 +378,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">패턴 전투<span id="buildVer">버전 12.02-l</span></div>
+  <div class="title">패턴 전투<span id="buildVer">버전 12.02-m</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -4837,7 +4837,7 @@ function readOpponent(dt){
 }
 // ================= 팀전 (3:3 녹아웃) =================
 // 3:3 녹아웃: 3판 2선승, 라운드 중 부활 없음, 60초 뒤 독구름(초당 10)이 가장자리부터 좁혀 옴
-const KO={n:3, map:1200, w:700, poisonAt:60, poisonDps:10, poisonSpeed:7, poisonMin:45, wins:2, between:10, roundEnd:2.2};
+const KO={n:3, map:1000, w:600, poisonAt:60, poisonDps:10, poisonSpeed:7, poisonMin:45, wins:2, between:10, roundEnd:2.2};
 const isTeamMode=()=>!!(G&&G.team);
 const MODE_NAME={ko3:'3:3 녹아웃'};
 
@@ -4965,24 +4965,24 @@ function koNextRound(pat){
 }
 
 // ---------- 3:3 맵: 점대칭 (가운데를 기준으로 뒤집으면 상대 쪽) ----------
-// 3:3 녹아웃 맵 (세로로 긴 맵, 가로 70칸 × 세로 120칸, 1칸=10) · [x, y, 너비, 높이, 종류]는 왼쪽 위 4분의 1(x 0~34, y 0~59) 기준
+// 3:3 녹아웃 맵 (세로로 긴 맵, 가로 60칸 × 세로 100칸, 1칸=10) · [x, y, 너비, 높이, 종류]는 왼쪽 위 4분의 1(x 0~29, y 0~49) 기준
 // 가로·세로로 뒤집어 나머지를 채움 (상하·좌우 대칭) · 우리 팀은 아래, 상대는 위 · 종류: W 벽 · R 강 · B 수풀 · X 결계
 const KO_MAPS=[
   {id:'fort', name:'돌벽 요새', sub:'벽이 많아 가까이 붙기 좋은 맵', rects:[
-    [10,14,8,2,'W'], [24,14,2,6,'W'], [4,24,2,10,'W'], [14,26,2,8,'W'], [14,26,6,2,'W'], [26,30,2,8,'W'], [30,22,3,2,'W'],
-    [8,40,6,2,'W'], [20,42,2,8,'W'], [28,48,2,4,'W'], [32,56,3,2,'W'], [2,50,6,2,'W'], [12,52,2,4,'W'], [0,6,4,2,'W'], [30,38,2,2,'W'],
-    [6,8,4,3,'B'], [18,36,3,3,'B']]},
+    [9,12,6,1,'W'], [21,12,1,5,'W'], [3,20,2,8,'W'], [12,22,2,6,'W'], [12,22,5,1,'W'], [22,25,2,7,'W'], [26,18,2,2,'W'],
+    [7,33,5,2,'W'], [17,35,2,7,'W'], [24,40,2,3,'W'], [27,47,3,1,'W'], [2,42,5,1,'W'], [10,43,2,4,'W'], [0,5,3,2,'W'], [26,32,1,1,'W'],
+    [5,7,4,2,'B'], [15,30,3,2,'B']]},
   {id:'plain', name:'트인 평원', sub:'벽이 적어 멀리서 쏘기 좋은 맵', rects:[
-    [12,20,3,3,'W'], [28,34,2,2,'W'], [16,52,2,2,'W'], [20,26,8,2,'X'], [4,44,8,2,'X'], [31,50,2,6,'X'], [2,2,4,3,'B']]},
+    [10,17,3,2,'W'], [24,28,2,2,'W'], [14,43,1,2,'W'], [17,22,7,1,'X'], [3,37,7,1,'X'], [27,42,1,5,'X'], [2,2,3,2,'B']]},
   {id:'river', name:'강가 수풀', sub:'강·수풀·결계로 변수가 많은 맵', rects:[
-    [0,57,4,3,'R'], [9,57,22,3,'R'], [6,32,3,2,'R'],
-    [4,40,6,5,'B'], [16,46,5,4,'B'], [26,36,5,5,'B'], [10,26,4,4,'B'], [22,14,4,3,'B'], [2,10,4,4,'B'],
-    [18,30,2,5,'W'], [28,50,2,3,'W'], [12,52,6,2,'X'], [30,24,2,4,'X']]},
+    [0,48,3,2,'R'], [8,48,19,2,'R'], [5,27,3,1,'R'],
+    [3,33,6,5,'B'], [14,38,4,4,'B'], [22,30,5,4,'B'], [9,22,3,3,'B'], [19,12,3,2,'B'], [2,8,3,4,'B'],
+    [15,25,2,4,'W'], [24,42,2,2,'W'], [10,43,5,2,'X'], [26,20,1,3,'X']]},
 ];
 const KO_TCODE={W:T_WALL, R:T_WATER, B:T_BUSH, X:T_BARRIER};
 function genKoTerrain(seed, mapId){
   MAP=KO.map; GN=MAP/CELL; grid=new Uint8Array(GN*GN);
-  const x0=(MAP-KO.w)/2; setPlay(x0,0,x0+KO.w,MAP);   // 가로 700 × 세로 1200 (정사각형 격자 가운데)
+  const x0=(MAP-KO.w)/2; setPlay(x0,0,x0+KO.w,MAP);   // 가로 600 × 세로 1000 (정사각형 격자 가운데)
   const def=KO_MAPS.find(m=>m.id===mapId) || KO_MAPS[Math.abs(seed|0)%KO_MAPS.length];
   const cw=PC.x1-PC.x0, ch=PC.y1-PC.y0, put=(x,y,v)=>{ if(x<0||y<0||x>=cw||y>=ch) return; grid[(PC.y0+y)*GN+PC.x0+x]=v; };
   for(const [rx,ry,w,h,k] of def.rects){ const v=KO_TCODE[k];
