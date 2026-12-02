@@ -379,7 +379,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">패턴 전투<span id="buildVer">버전 12.02-g</span></div>
+  <div class="title">패턴 전투<span id="buildVer">버전 12.02-h</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -763,9 +763,9 @@ const CHARS = {
   ghost: {
     name:'고스트', color:'#dfe6f2', outline:'#7f8fb3', dot:'#3a4766', hp:40, weight:50, size:10, speed:55, regen:4,
     counts:[6,1,1],
-    passive:{kind:'incorporeal', name:'실체 없음', icon:'incorporeal', inv:2,
-     short:'벽·물을 통과해 움직이고 다른 캐릭터와 겹칠 수 있음 · 공격을 맞으면 그 뒤 {inv}초 무적 (끝나면 다시 반복)',
-     desc:'몸에 실체가 없어 벽과 물을 그대로 통과해 움직여요(돌진·넉백도). 다른 캐릭터와 부딪히지 않고 겹칠 수 있어요. 공격을 맞으면 그 피해는 받고, 그 뒤 {inv}초 동안 무적이 돼요. 무적이 끝나면 다음에 맞을 때 다시 {inv}초 무적이 돼요(횟수 제한 없음). 공허에게 봉인되면 그동안은 실체가 생기고 무적도 생기지 않아요.'},
+    passive:{kind:'incorporeal', name:'실체 없음', icon:'incorporeal', inv:2, invis:true, show:0.3,
+     short:'적에게 항상 안 보임(스킬을 쓰면 {show}초 보임) · 벽·물을 통과하고 다른 캐릭터와 겹칠 수 있음 · 공격을 맞으면 그 뒤 {inv}초 무적 (끝나면 다시 반복)',
+     desc:'적에게 항상 보이지 않아요. 스킬을 쓰면 {show}초 동안 모습이 드러나요. 몸에 실체가 없어 벽과 물을 그대로 통과해 움직여요(돌진·넉백도). 다른 캐릭터와 부딪히지 않고 겹칠 수 있어요. 공격을 맞으면 그 피해는 받고, 그 뒤 {inv}초 동안 무적이 돼요. 무적이 끝나면 다음에 맞을 때 다시 {inv}초 무적이 돼요(횟수 제한 없음). 공허에게 봉인되면 그동안은 실체가 생겨 모습이 보이고 무적도 생기지 않아요.'},
     skills:[
       {kind:'gTouch', name:'원혼의 손길', icon:'gTouch', r:32, angle:160, dmg:10, chillDur:3, slow:0.1, stacks:3, stun:1, cd:0.8, bar:SK1,
        short:'반지름 {r} {angle}° 부채꼴 안 모든 적 {dmg} 피해 + 한기 1겹(겹마다 이동속도 -{slow*100}%, {chillDur}초) · {stacks}겹이면 {stun}초 기절',
@@ -1922,9 +1922,9 @@ function castInner(u, sk, h){
   u.face=ang; u.idleT=0; u.sinceAtk=0;
   { const P=passiveOf(u,'fluid'); if(P) u.fluidT=P.dur; }   // 수중전사 유체화: 스킬을 쓰는 순간부터
   if(u.stealthT>0 && sk.kind!=='stealth' && sk.kind!=='spiritWorld') u.stealthT=0;   // 공격하면 은신 해제
-  u.revealT=1;   // 수풀: 공격하면 1초 동안 드러남
+  u.revealT=0.3;   // 수풀: 공격하면 0.3초 동안 드러남
   if(u.spirit && sk.kind!=='spiritWorld') endSpirit(u);
-  if(u.ghostOn && sk.kind!=='ghostForm') u.gShowT=0.5;   // 유령 상태: 공격하는 순간에만 잠깐 반투명하게 보임
+  { const ip=passiveOf(u,'incorporeal'); if(ip && ip.invis) u.gShowT=ip.show; }   // 고스트: 스킬을 쓰면 0.3초 보임
   const foes=foesOf(u);
   let adv=true;
   const K=sk.kind;
@@ -2533,7 +2533,8 @@ function bushHidden(t){ // 수풀 속: 공격하거나 맞은 뒤 1초 동안, �
   if(!t.c || t.revealT>0 || !inBush(t)) return false;
   const tm=teamOf(t); for(const f of G.fighters) if(!f.dead && f.team!==tm && Math.hypot(f.x-t.x,f.y-t.y)<=30) return false;
   return true; }
-const isHidden=t=>t.remote ? !!(t.nf&32) : (t.stealthT>0 || bushHidden(t) || (t.ghostOn && !(t.gShowT>0)) || !!t.poss);
+const ghostHid=t=>{ const ip=passiveOf(t,'incorporeal'); return !!(ip && ip.invis && !(t.gShowT>0)); };   // 고스트 실체 없음: 항상 투명 (스킬 직후만 보임)
+const isHidden=t=>t.remote ? !!(t.nf&32) : (t.stealthT>0 || bushHidden(t) || ghostHid(t) || !!t.poss);
 function missileBoom(m){
   m.dead=true; const A=m.sk, R=A.aoe/2;
   for(const t of foesOf(byId(m.owner))) if(!t.dead && !t.air && Math.hypot(t.x-m.x,t.y-m.y)-t.r<=R) dealDamage(t,A.dmg*(m.mult||1));
@@ -2811,12 +2812,12 @@ const ghostSk=u=>u.c && u.c.skills.find(s=>s.kind==='ghostForm');
 function gGauge(u,sk){ if(u.gGauge==null) u.gGauge=sk.gauge*(1-START_CD); return u.gGauge; }
 function ghostOnF(u,sk){ if(gGauge(u,sk)<sk.minOn) return; u.ghostOn=true; u.gShowT=0; u.gHitUsed=false; G.fx.push({type:'ghostPuff',x:u.x,y:u.y,r:u.r,t:0.45,max:0.45}); }
 function ghostOff(u){ if(!u.ghostOn) return; u.ghostOn=false; u.gShowT=0; G.fx.push({type:'ghostPuff',x:u.x,y:u.y,r:u.r,t:0.45,max:0.45,out:true}); }
-function updateGhost(u,dt){ if(u.gInvT>0) u.gInvT=Math.max(0,u.gInvT-dt); const gs=ghostSk(u);
+function updateGhost(u,dt){ if(u.gInvT>0) u.gInvT=Math.max(0,u.gInvT-dt); if(u.gShowT>0) u.gShowT=Math.max(0,u.gShowT-dt); const gs=ghostSk(u);
   if(!gs){ if(u.ghostOn) ghostOff(u); return; }
   gGauge(u,gs);
   if(u.ghostOn){ u.gGauge-=gs.drain*dt; if(u.gGauge<=0){ u.gGauge=0; ghostOff(u); } }
   else u.gGauge=Math.min(gs.gauge,u.gGauge+gs.charge*dt);
-  if(u.gShowT>0) u.gShowT=Math.max(0,u.gShowT-dt); }
+}
 // 라이토 표식: 쓴 사람(by)의 검무로만 터짐, until(게임 시각)까지 유지
 const lMarked=(t,by)=>!!(t.lMark && G.time<t.lMark.until && (by==null || t.lMark.by===by));
 function lMarkOn(u,t,dur){ if(t.dead || t.decoy) return; t.lMark={by:ownerOf(u), until:G.time+dur}; }
@@ -4281,7 +4282,7 @@ function unitOpts(u){
     return {ghost:!!(f&2097152), empower:!!(f&512), poison:!!(f&64), hasDagger:!u.dagger||u.dagger.state==='hand', awake:!!(f&256), pull:u.pull||0,
       windReady:false, weapon:u.c.weapon, shield:!!(f&8), stun:!!(f&1), vuln:!!(f&2), curse:!!(f&4), silenced:!!(f&16), vAwake:!!(f&128), stroke:u.c.outline, dot:u.c.dot}; }
   const sk=effSkill(u);
-  return {ghost:u.stealthT>0||!!u.ghostOn||!!u.poss||!!u.dive, empower:!!u.empower, poison:!!(u.poisons&&u.poisons.length), hasDagger:!u.dagger||u.dagger.state==='hand',
+  return {ghost:u.stealthT>0||ghostHid(u)||!!u.poss||!!u.dive, empower:!!u.empower, poison:!!(u.poisons&&u.poisons.length), hasDagger:!u.dagger||u.dagger.state==='hand',
     awake:!!u.awakeOn, pull: (sk.kind==='arrow' && u.held && u.holdT>0) ? Math.min(1,u.holdT/sk.maxT) : 0,
     windReady: sk.kind==='arrow' && !!sk.wind, weapon:u.c.weapon, shield:!!u.shield, stun:u.stun>0, vuln:!!u.vuln, curse:!!u.curse,
     silenced:u.silenceT>0, vAwake:u.vAwakeT>0, stroke:u.c.outline, dot:u.c.dot};
@@ -4731,7 +4732,7 @@ function pvpAbort(msg){
 // 내 상태 + 최근 스킬 사용 기록을 보내고, 상대 화면에서 그 스킬을 다시 재현해 상대가 맞았는지 판정
 function logCast(ev){ ev.n=++G.atkN; G.atkLog.push(ev); if(G.atkLog.length>6) G.atkLog.shift(); }
 function statusFlags(u){
-  return (u.stun>0?1:0)|(u.vuln?2:0)|(u.curse?4:0)|(u.shield?8:0)|(u.silenceT>0?16:0)|((u.stealthT>0||(u.ghostOn&&!(u.gShowT>0))||u.poss)?32:0)|(u.poisons.length?64:0)|(u.vAwakeT>0?128:0)|(u.awakeOn?256:0)|(u.empower?512:0)|(u.flyT>0?1024:0)|(u.hex?2048:0)|(u.bw?4096:0)|(u.mind?8192:0)|(u.research?16384:0)|(u.spirit&&u.spirit.clone&&!u.spirit.clone.dead?32768:0)|(u.slowFx?65536:0)|(u.zZone?131072:0)|(u.calm?262144:0)|(fluidOn(u)?524288:0)|(u.wake?1048576:0)|(u.ghostOn?2097152:0)|(u.poss?4194304:0)|(u.gInvT>0?8388608:0)|(u.fear?16777216:0);
+  return (u.stun>0?1:0)|(u.vuln?2:0)|(u.curse?4:0)|(u.shield?8:0)|(u.silenceT>0?16:0)|((u.stealthT>0||ghostHid(u)||u.poss)?32:0)|(u.poisons.length?64:0)|(u.vAwakeT>0?128:0)|(u.awakeOn?256:0)|(u.empower?512:0)|(u.flyT>0?1024:0)|(u.hex?2048:0)|(u.bw?4096:0)|(u.mind?8192:0)|(u.research?16384:0)|(u.spirit&&u.spirit.clone&&!u.spirit.clone.dead?32768:0)|(u.slowFx?65536:0)|(u.zZone?131072:0)|(u.calm?262144:0)|(fluidOn(u)?524288:0)|(u.wake?1048576:0)|(u.ghostOn?2097152:0)|(u.poss?4194304:0)|(u.gInvT>0?8388608:0)|(u.fear?16777216:0);
 }
 function sendMyState(){
   const p=G.p, sk=effSkill(p);
