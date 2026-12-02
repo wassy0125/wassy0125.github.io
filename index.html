@@ -926,7 +926,7 @@ const KB_TIME=0.6, KB_BASE=25;
 // 휴대폰(터치 전용 기기): 캐릭터 항상 화면 중앙, 1단위 = 2픽셀, 화면을 누른 채 이동하고 떼면 발사
 const MOBILE = !!(window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches);
 if(MOBILE) document.body.classList.add('mobile');
-const S = MOBILE ? (PORTRAIT ? 1.75 : 2) : 3;     // 1단위 = PC 3픽셀 / 휴대폰 2픽셀
+const S = MOBILE ? (PORTRAIT ? 1.75 : 2)/1.5 : 3;     // 1단위 = PC 3픽셀 / 휴대폰 약 1.33픽셀 (12/2: 1.5배 넓게 보이도록)
 const CELL = 10;
 const PVP_MAP = 500, PVP_SPAWNS = PORTRAIT ? [[250,330],[250,170]] : [[175,250],[325,250]];   // 세로 버전: 나(방장) 아래 · 상대 위
 let MAP = 500, GN = MAP/CELL, grid = null;
