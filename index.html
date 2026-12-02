@@ -379,7 +379,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">패턴 전투<span id="buildVer">버전 12.02-f</span></div>
+  <div class="title">패턴 전투<span id="buildVer">버전 12.02-g</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -763,19 +763,19 @@ const CHARS = {
   ghost: {
     name:'고스트', color:'#dfe6f2', outline:'#7f8fb3', dot:'#3a4766', hp:40, weight:50, size:10, speed:55, regen:4,
     counts:[6,1,1],
-    passive:{kind:'incorporeal', name:'실체 없음', icon:'incorporeal',
-     short:'벽·물을 통과해 움직이고, 다른 캐릭터와 겹칠 수 있음',
-     desc:'몸에 실체가 없어 벽과 물을 그대로 통과해 움직여요(돌진·넉백도). 다른 캐릭터와 부딪히지 않고 겹칠 수 있어요. 공허에게 봉인되면 그동안은 실체가 생겨요.'},
+    passive:{kind:'incorporeal', name:'실체 없음', icon:'incorporeal', inv:2,
+     short:'벽·물을 통과해 움직이고 다른 캐릭터와 겹칠 수 있음 · 공격을 맞으면 그 뒤 {inv}초 무적 (끝나면 다시 반복)',
+     desc:'몸에 실체가 없어 벽과 물을 그대로 통과해 움직여요(돌진·넉백도). 다른 캐릭터와 부딪히지 않고 겹칠 수 있어요. 공격을 맞으면 그 피해는 받고, 그 뒤 {inv}초 동안 무적이 돼요. 무적이 끝나면 다음에 맞을 때 다시 {inv}초 무적이 돼요(횟수 제한 없음). 공허에게 봉인되면 그동안은 실체가 생기고 무적도 생기지 않아요.'},
     skills:[
-      {kind:'gTouch', name:'원혼의 손길', icon:'gTouch', r:32, angle:160, dmg:5, chillDur:3, slow:0.1, stacks:3, stun:1, cd:0.8, bar:SK1,
+      {kind:'gTouch', name:'원혼의 손길', icon:'gTouch', r:32, angle:160, dmg:10, chillDur:3, slow:0.1, stacks:3, stun:1, cd:0.8, bar:SK1,
        short:'반지름 {r} {angle}° 부채꼴 안 모든 적 {dmg} 피해 + 한기 1겹(겹마다 이동속도 -{slow*100}%, {chillDur}초) · {stacks}겹이면 {stun}초 기절',
        desc:'바라보는 방향 반지름 {r}, 중심각 {angle}°의 부채꼴 안의 모든 적에게 {dmg}의 피해를 주고 한기를 1겹 쌓아요. 한기는 겹마다 이동속도를 {slow*100}% 늦추고, 마지막으로 쌓인 뒤 {chillDur}초 동안 유지돼요. {stacks}겹이 쌓이면 한기가 터지며 {stun}초 동안 기절해요.'},
       {kind:'possess', name:'빙의', icon:'possess', range:60, pick:30, dur:5, heal:6, dps:4, amp:0.1, cd:12, bar:'#b69cff',
        short:'최대 {range} 안, 포인터 {pick} 안 가장 가까운 아군·적에게 최대 {dur}초 빙의 · 아군: 초당 {heal} 회복, 이로운 효과 +{amp*100}% · 해로운 효과 -{amp*100}% · 적: 초당 {dps} 피해, 반대',
        desc:'떼는 순간 포인터에서 {pick} 안의 가장 가까운 아군이나 적(나에게서 {range} 안)에게 빙의해요. 빙의하는 동안 고스트는 대상 몸속에 들어가 보이지 않고 무적이에요. 아군에게 빙의하면 초당 {heal}씩 회복시키고, 대상이 받는 회복·보호막이 {amp*100}% 커지며 받는 피해·기절 시간이 {amp*100}% 줄어요. 적에게 빙의하면 초당 {dps}의 피해를 주고, 대상이 받는 회복·보호막이 {amp*100}% 줄며 받는 피해·기절 시간이 {amp*100}% 늘어요. 최대 {dur}초이고, 빙의 중에 이 버튼을 다시 누르면 바로 나와요. 대상이 쓰러져도 나와요.'},
-      {kind:'ghostForm', name:'유령 등장!', icon:'ghostForm', gauge:100, charge:10, drain:16, minOn:10, inv:2, cd:0, bar:'#cfd8ff',
-       short:'게이지 {gauge}(초당 {charge} 충전) · 누르면 유령 상태: 적에게 안 보임, 처음 맞으면 {inv}초 무적, 초당 {drain} 소모 · 다시 누르면 해제',
-       desc:'게이지는 최대 {gauge}이고 초당 {charge}씩 차요. 누르면 유령 상태가 되어 적에게 보이지 않아요(공격하는 순간에만 잠깐 반투명하게 보여요). 무적은 아니지만, 유령 상태에서 처음 공격을 맞으면 그 뒤 {inv}초 동안 무적이 돼요(유령 상태에 들어갈 때마다 한 번). 유령 상태에서는 게이지가 초당 {drain}씩 줄고, 다 쓰거나 다시 누르면 풀려요. 게이지가 {minOn} 이상일 때만 들어갈 수 있어요. 쿨타임은 없어요.'}
+      {kind:'gFear', name:'공포', icon:'gFear', r:50, dmg:6, dur:1.5, spd:0.6, cd:14, bar:'#8f7ad6',
+       short:'내 주위 반지름 {r} 안 모든 적 {dmg} 피해 + {dur}초 공포 (조종 불가·스킬 못 씀, 고스트 반대쪽으로 이동속도 {spd*100}%로 도망)',
+       desc:'내 주위 반지름 {r} 안의 모든 적에게 {dmg}의 피해를 주고 {dur}초 동안 공포에 빠뜨려요. 공포에 빠진 적은 조종할 수 없고 스킬도 못 쓰며, 고스트 반대쪽으로 평소 이동속도의 {spd*100}%로 도망쳐요. 호스티스(천여주박)는 공포에 걸리지 않아요.'}
     ]
   },
   sandream: {
@@ -1014,6 +1014,7 @@ ICONS.lDash='<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round"><path d
 ICONS.incorporeal='<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round"><rect x="6" y="10" width="8" height="20" fill="#6b7280"/><path d="M18 30 V17 a8 8 0 0 1 16 0 V30 l-3 -3 l-2.5 3 l-2.5 -3 l-2.5 3 l-2.5 -3 z" fill="rgba(223,230,242,.75)" stroke="#7f8fb3" stroke-width="1.8"/><circle cx="23" cy="18" r="1.6" fill="#3a4766"/><circle cx="29" cy="18" r="1.6" fill="#3a4766"/></svg>';
 ICONS.gTouch='<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round"><path d="M10 30 C12 22 14 18 14 12 M18 30 C19 22 20 16 20 9 M25 30 C25 22 26 17 27 11 M30 30 C30 25 31 21 33 18" stroke="#cfe3ff" stroke-width="2.6"/><path d="M8 32 H34" stroke="#7f8fb3" stroke-width="2"/><circle cx="31" cy="9" r="3" stroke="#9fd0ff" stroke-width="1.8"/></svg>';
 ICONS.possess='<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round"><circle cx="24" cy="22" r="10" fill="#b69cff" stroke="#5b3fa8" stroke-width="2"/><path d="M6 12 a5 5 0 0 1 10 0 V19 l-2 -2 l-1.5 2 l-1.5 -2 l-1.5 2 l-1.5 -2 l-2 2 z" fill="rgba(223,230,242,.9)" stroke="#7f8fb3" stroke-width="1.4"/><path d="M14 16 Q19 18 18 22" stroke="#e8e0ff" stroke-width="2" stroke-dasharray="2 2"/></svg>';
+ICONS.gFear='<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round"><path d="M11 33 V18 a9 9 0 0 1 18 0 V33 l-3 -3 l-3 3 l-3 -3 l-3 3 l-3 -3 z" fill="#5b4a8f" stroke="#b9a3ff" stroke-width="1.8"/><ellipse cx="16.5" cy="18" rx="2.2" ry="3" fill="#f3efff"/><ellipse cx="23.5" cy="18" rx="2.2" ry="3" fill="#f3efff"/><ellipse cx="20" cy="25.5" rx="2.6" ry="3.4" fill="#1d1530"/><path d="M5 12 l3 2 M35 12 l-3 2 M4 21 h3 M36 21 h-3" stroke="#b9a3ff" stroke-width="2"/></svg>';
 ICONS.ghostForm='<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round"><path d="M10 33 V18 a10 10 0 0 1 20 0 V33 l-3.3 -3 l-3.3 3 l-3.4 -3 l-3.3 3 l-3.4 -3 z" fill="rgba(223,230,242,.55)" stroke="#cfd8ff" stroke-width="2" stroke-dasharray="3 2"/><circle cx="16" cy="19" r="2" fill="#3a4766"/><circle cx="24" cy="19" r="2" fill="#3a4766"/><path d="M17 26 q3 2 6 0" stroke="#3a4766" stroke-width="1.6"/></svg>';
 ICONS.sSpear='<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round"><path d="M8 32 L30 10" stroke="#8a5a1f" stroke-width="2.6"/><path d="M30 10 l-7 2 l5 5 z" fill="#fff4d6" stroke="#e2b86b" stroke-width="1.4"/><path d="M14 34 L32 16" stroke="#e2b86b" stroke-width="2" stroke-dasharray="2 3"/></svg>';
 ICONS.sSoldier='<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round"><circle cx="18" cy="14" r="5" fill="#e2b86b" stroke="#8a5a1f" stroke-width="1.6"/><path d="M11 33 L13 21 h10 l2 12 z" fill="#e2b86b" stroke="#8a5a1f" stroke-width="1.6"/><path d="M28 34 V6" stroke="#8a5a1f" stroke-width="2.2"/><path d="M28 6 l-2.5 5 h5 z" fill="#fff4d6"/></svg>';
@@ -1858,7 +1859,7 @@ const fireReady=u=>cdReady(u) && u.holdT>=chargeNeed(u)-1e-6;
 function selectSkill(u,i){ if(!u || u.dead || i<0 || i>=u.pat.length) return; u.pi=i; }   // 장전 시간은 그대로 유지
 // 세뇌: 세뇌된 대상은 세뇌한 쪽이 조종할 때(CTL)만 행동, 세뇌한 쪽은 그동안 정지·공격 불가
 let CTL=false;
-const canAct=u=>!u.dead && !u.poss && !u.parry && !u.carried && !u.dive && !u.pulled && !u.axeSpin && !(u.stun>0) && !(u.silenceT>0) && !u.dash && !u.leap && !u.blink && !u.linked && !(u.bw && !CTL) && !G.ending && !isControlling(u);
+const canAct=u=>!u.dead && !u.poss && !u.parry && !u.fear && !u.carried && !u.dive && !u.pulled && !u.axeSpin && !(u.stun>0) && !(u.silenceT>0) && !u.dash && !u.leap && !u.blink && !u.linked && !(u.bw && !CTL) && !G.ending && !isControlling(u);
 function startHold(u){
   if(!CTL && u.bw) return;                                   // 세뇌된 쪽은 스스로 못 누름
   if(!CTL && isControlling(u) && effSkill(u).kind!=='copy'){ u.held=true; u.holdT=0;      // 세뇌한 쪽: 누르면 대상이 누름 (카피 버튼은 내 것)
@@ -2215,7 +2216,10 @@ function castInner(u, sk, h){
     G.fx.push({x:u.x,y:u.y,ang,r:sk.r,angle:sk.angle,t:0.25,max:0.25,color:'200,220,255',sweep:true});
   } else if(K==='possess'){ // 고스트 빙의
     const t=possTarget(u,sk); if(t) startPossess(u,t,sk);
-  } else if(K==='ghostForm'){ // 고스트 유령 등장!: 켜기/끄기
+  } else if(K==='gFear'){ // 고스트 공포: 주위 적 피해 + 공포
+    for(const t of foes){ if(t.dead || t.air || t.building || Math.hypot(t.x-u.x,t.y-u.y)-t.r>sk.r) continue; dealDamage(t,sk.dmg); applyFear(t,u,sk); }
+    G.fx.push({type:'fearWave',x:u.x,y:u.y,r:sk.r,t:0.5,max:0.5});
+  } else if(K==='ghostForm'){ // 고스트 유령 등장!: 켜기/끄기 (지금은 쓰지 않음)
     if(u.ghostOn) ghostOff(u); else ghostOnF(u,sk);
   } else if(K==='lSword'){ // 라이토 검무: 표식 없으면 작은 피해 + 표식, 있으면 터뜨려 큰 피해
     for(const t of foes) if(!t.air && fanHits(u.x,u.y,ang,sk.r,sk.angle,t)) lSlash(u,t,sk);
@@ -2272,7 +2276,7 @@ const auth=t=> G.mode!=='pvp' || t===G.p || ((t.building||t.minion||t.decoy) && 
 let QUIET=false;   // 미니언끼리 싸울 때는 피해 숫자 생략
 function dealDamage(t, v, noShare){
   if(G.ending || t.dead || t.air || !auth(t)) return;
-  if(untouch(t)) return;                      // 고스트 유령 무적(첫 피격 뒤 2초)·빙의 중: 무적
+  if(untouch(t)) return;                      // 고스트 무적(맞은 뒤 2초)·빙의 중: 무적
   if(t.parry && t.parry.t>0){ parrySuccess(t); return; }   // 호스티스 간파: 흘림
   if(t.inv){ if(!QUIET && Math.random()<0.15) G.texts.push({x:t.x, y:t.y-t.r, label:'무적', color:'#cfd6e0', t:0.6, max:0.6}); return; }  // 앞 포탑이 남아 있으면 무적
   if(G.team && !noShare && t.c && !t.dummy){ // 설산전사 수호: 반지름 안 아군 피해의 50%를 대신 받음
@@ -2296,7 +2300,7 @@ function dealDamage(t, v, noShare){
   if(t.barrier>0){ const ab=Math.min(t.barrier,d); t.barrier-=ab; d-=ab; // 보호막이 먼저 막음
     G.texts.push({x:t.x-6, y:t.y-t.r, label:fmt(ab), color:'#cfe0ff', t:0.8, max:0.8}); if(d<=1e-9){ t.hit=HIT_TIME; return; } }
   t.hit=HIT_TIME; t.idleT=0; if(t.revealT!=null) t.revealT=1;
-  if(t.ghostOn && !t.gHitUsed){ const gs=ghostSk(t); t.gHitUsed=true; t.gInvT=gs&&gs.inv||2; G.texts.push({x:t.x, y:t.y-t.r-8, label:'무적', color:'#e6ecff', t:0.8, max:0.8}); G.fx.push({type:'ghostPuff',x:t.x,y:t.y,r:t.r,t:0.45,max:0.45}); }   // 고스트: 유령 상태에서 처음 맞으면 2초 무적
+  { const ip=passiveOf(t,'incorporeal'); if(ip && ip.inv){ t.gInvT=ip.inv; G.texts.push({x:t.x, y:t.y-t.r-8, label:'무적', color:'#e6ecff', t:0.8, max:0.8}); G.fx.push({type:'ghostPuff',x:t.x,y:t.y,r:t.r,t:0.45,max:0.45}); } }   // 고스트 실체 없음: 맞으면 2초 무적 (반복)
   if(!QUIET) G.texts.push({x:t.x, y:t.y-t.r, label:fmt(d), color:'#fff', t:0.8, max:0.8});
   if(t.spirit) endSpirit(t);                  // 영혼 세계로: 맞으면 은신 해제
   if(t.linked){ t.linked.hp-=d; if(t.linked.hp<=0){ t.linked=null; t.hp=0; } return; } // 마법 세계 연동 중: 추가 체력이 대신 깎임
@@ -2655,6 +2659,8 @@ function smallDeath(u){
 // ================= 매드 매지션 =================
 // 정신 공격 대상: 포인터에서 pick 안의 가장 가까운 적
 function mindTarget(u,sk){ return nearestFoe(u,u.aimX,u.aimY,t=>!t.air && Math.hypot(t.x-u.aimX,t.y-u.aimY)-t.r<=sk.pick && Math.hypot(t.x-u.x,t.y-u.y)-t.r<=sk.range); } // 내게서 최대 사거리 안
+function applyFear(t,src,sk){ if(G.ending || t.dead || t.air || t.building || t.decoy || t.struct || t.minion || !t.c || !auth(t) || untouch(t) || t.parry || hollowOn(t)) return;
+  const dur=sk.dur*possMul(t,false); t.fear={x:src.x, y:src.y, t:Math.max(dur, t.fear?t.fear.t:0), spd:sk.spd}; t.dash=null; if(t.held!==undefined) cancelHold(t); }
 function applyStun(t,dur){ if(G.ending || t.dead || t.air || t.building || t.decoy || !auth(t) || untouch(t) || t.parry) return; dur*=possMul(t,false); { const gb=passiveOf(t,'giantBody'); if(gb) dur*=gb.stunMul; } t.stun=Math.max(t.stun||0,dur); t.dash=null; if(t.held!==undefined) cancelHold(t); }
 function updateVortex(dt){
   for(const v of G.vortex){
@@ -3107,6 +3113,9 @@ function moveFighter(u,dt){
     if(!c || c.dead || P.t<=0){ u.pulled=null; } else { const dx=c.x-u.x, dy=c.y-u.y, d=Math.hypot(dx,dy), stop=c.r+u.r+1;
       if(d<=stop){ u.pulled=null; } else { const st=Math.min(P.spd*dt,d-stop); u.x+=dx/d*st; u.y+=dy/d*st; if(!phase(u)) pushOut(u); } }
     return; }
+  if(u.fear && !u.remote){ const F=u.fear; F.t-=dt;   // 고스트 공포: 반대쪽으로 도망 (조종 불가)
+    if(F.t<=0 || u.dead){ u.fear=null; } else if(!(u.stun>0) && !u.kb && !u.leap){ let dx=u.x-F.x, dy=u.y-F.y, d=Math.hypot(dx,dy); if(d<1e-3){ dx=Math.cos(u.face); dy=Math.sin(u.face); d=1; }
+      const st=moveSpeed(u)*F.spd*dt; u.face=Math.atan2(dy,dx); u.x+=dx/d*st; u.y+=dy/d*st; if(!phase(u)) pushOut(u); return; } }
   if(u.blink) return;   // 강화 이동 자세 잡는 중: 멈춤
   if(u.remote && !u.leap && !u.dash){ const k=Math.min(1,dt*15); u.x+=(u.rx-u.x)*k; u.y+=(u.ry-u.y)*k; return; }
   if(u.leap){
@@ -3353,6 +3362,7 @@ function aiPlan(u, sk, d){
     case 'sTornado': return {lo:40, hi:100, fire:d<=sk.range+sk.r*0.6};
     case 'possess': return {lo:15, hi:45, fire:!!aiPossTarget(u,sk)};
     case 'ghostForm': return {lo:0, hi:40, fire:true};
+    case 'gFear': return {lo:0, hi:sk.r*0.6, fire:d<=sk.r+r-2};
     case 'lDash':  return {lo:35, hi:70, fire:d>=25 || u.holdT>0.8};   // 붙으러 들어갈 때 (붙어 있으면 잠깐 뒤 그냥 씀)
     case 'zPunch': { const H=zIn(u)?sk.zone.h:sk.h; return {lo:0, hi:H*0.6, fire:d<=H+r-1}; }
     case 'zSonic': return {lo:50, hi:130, fire:d<=sk.range-5, los:true, speed:sk.speed};
@@ -3460,7 +3470,7 @@ function aiUpdate(u,dt){
   if(!canAct(u) || !fireReady(u)) { A.delay=0; return; }
   if(sk.kind==='shadowStep' && !(u.dagger && u.dagger.state==='ground')) return;
   let ok=plan.fire && vis;
-  if(sk.kind==='aWake'||sk.kind==='windRoll'||sk.kind==='calm'||sk.kind==='fortify'||sk.kind==='stealth'||sk.kind==='voidAwake'||sk.kind==='shadowStep'||sk.kind==='rFly'||sk.kind==='spiritWorld'||sk.kind==='research'||sk.kind==='mindAttack'||sk.kind==='possess'||sk.kind==='ghostForm'||sk.kind==='sSpear'||sk.kind==='gnBless'||sk.kind==='gnVault'||sk.kind==='aPull'||sk.kind==='aRage'||sk.kind==='mSword'||sk.kind==='pNova'||sk.kind==='gRage') ok=plan.fire;
+  if(sk.kind==='aWake'||sk.kind==='windRoll'||sk.kind==='calm'||sk.kind==='fortify'||sk.kind==='stealth'||sk.kind==='voidAwake'||sk.kind==='shadowStep'||sk.kind==='rFly'||sk.kind==='spiritWorld'||sk.kind==='research'||sk.kind==='mindAttack'||sk.kind==='possess'||sk.kind==='ghostForm'||sk.kind==='gFear'||sk.kind==='sSpear'||sk.kind==='gnBless'||sk.kind==='gnVault'||sk.kind==='aPull'||sk.kind==='aRage'||sk.kind==='mSword'||sk.kind==='pNova'||sk.kind==='gRage') ok=plan.fire;
   if(sk.kind==='mindAttack') ok = ok && !!(t && !t.dead);
   if(ok && plan.los && !losClearP(u.x,u.y,tx,ty)) ok=false;
   if(!ok){ A.delay=0; return; }
@@ -3954,6 +3964,9 @@ function render(){
       ctx.strokeStyle=`rgba(190,225,255,${k})`; ctx.lineWidth=3; for(let i=0;i<6;i++){ const a=i*Math.PI/3, L=(f.r+4+(1-k)*12)*S; ctx.beginPath(); ctx.moveTo(X+Math.cos(a)*L*0.35,Y+Math.sin(a)*L*0.35); ctx.lineTo(X+Math.cos(a)*L,Y+Math.sin(a)*L); ctx.stroke(); } }
     else if(f.type==='possFx'){ const k=f.t/f.max, X=sx(f.x), Y=sy(f.y), R=(f.out?(f.r+(1-k)*16):(f.r+k*16))*S;   // 빙의 들어감/나옴
       ctx.strokeStyle=f.ally?`rgba(205,184,255,${k})`:`rgba(255,140,200,${k})`; ctx.lineWidth=3; ctx.setLineDash([4,4]); ctx.beginPath(); ctx.arc(X,Y,R,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]); }
+    else if(f.type==='fearWave'){ const k=f.t/f.max, X=sx(f.x), Y=sy(f.y), R=f.r*S*(1.05-0.55*k);   // 고스트 공포: 안쪽으로 조여드는 보랏빛 고리
+      ctx.fillStyle=`rgba(60,40,110,${0.22*k})`; ctx.beginPath(); ctx.arc(X,Y,f.r*S,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle=`rgba(185,163,255,${0.9*k})`; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(X,Y,R,0,Math.PI*2); ctx.stroke(); }
     else if(f.type==='ghostPuff'){ const k=f.t/f.max, X=sx(f.x), Y=sy(f.y);   // 유령 상태 들어감/나옴
       for(let i=0;i<8;i++){ const a=i*Math.PI/4, L=(f.r+(1-k)*14)*S; ctx.fillStyle=`rgba(223,230,242,${0.6*k})`; ctx.beginPath(); ctx.arc(X+Math.cos(a)*L,Y+Math.sin(a)*L,3*k+1,0,Math.PI*2); ctx.fill(); } }
     else if(f.type==='lPop'){ const k=f.t/f.max, X=sx(f.x), Y=sy(f.y);   // 라이토 표식 터짐
@@ -4021,6 +4034,7 @@ function render(){
     if(u.rootT>0){ ctx.strokeStyle='rgba(95,168,79,0.95)'; ctx.lineWidth=2.5; for(let i=0;i<3;i++){ const a0=i*2.1+t; ctx.beginPath(); ctx.arc(X,Y+u.r*S*0.3,u.r*S+2+i,a0,a0+1.6); ctx.stroke(); } }   // 덩굴에 묶임
     if(rootedOn(u)){ ctx.strokeStyle='rgba(107,79,42,0.85)'; ctx.lineWidth=2; for(let i=0;i<6;i++){ const a=i*Math.PI/3+0.3; ctx.beginPath(); ctx.moveTo(X+Math.cos(a)*u.r*S*0.9,Y+Math.sin(a)*u.r*S*0.9+2); ctx.lineTo(X+Math.cos(a)*(u.r*S+7),Y+Math.sin(a)*(u.r*S+7)+3); ctx.stroke(); } }   // 뿌리내림
     if(u.bless){ ctx.strokeStyle='rgba(109,255,122,0.7)'; ctx.lineWidth=2; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.arc(X,Y,u.r*S+4,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]); }   // 가호
+    if(u.remote ? (u.nf&16777216) : u.fear){ ctx.strokeStyle='rgba(185,163,255,0.9)'; ctx.lineWidth=2; for(let i=0;i<3;i++){ const a0=t*6+i*2.1; ctx.beginPath(); ctx.arc(X,Y-u.r*S-6,4+i*1.5,a0,a0+1.4); ctx.stroke(); } }   // 공포
     if(u.remote ? (u.nf&8388608) : u.gInvT>0){ ctx.strokeStyle=`rgba(230,236,255,${0.55+0.35*Math.sin(t*14)})`; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(X,Y,u.r*S+5,0,Math.PI*2); ctx.stroke(); }   // 고스트 유령 무적 (2초)
     if(u.parry){ const k=u.parry.t/u.parry.sk.win; ctx.strokeStyle=`rgba(242,193,78,${0.5+0.5*k})`; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(X,Y,u.r*S+5,0,Math.PI*2); ctx.stroke();   // 간파 자세
       ctx.strokeStyle='rgba(232,230,223,0.8)'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(X,Y,u.r*S+9,-Math.PI/2,-Math.PI/2+Math.PI*2*k); ctx.stroke(); }
@@ -4147,7 +4161,7 @@ function drawAimHint(p,PX,PY,sx,sy){
     ctx.beginPath(); ctx.arc(L,0,p.r*S,0,Math.PI*2); ctx.stroke();
   }
   else if(K==='slam'||(K==='drainWave' && p.dw)){ const L=Math.min(dist,atk.lunge)*S; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(L,0); ctx.stroke(); ctx.beginPath(); ctx.arc(L,0,atk.r*S,0,Math.PI*2); ctx.fill(); ctx.stroke(); }   // 뛰어든 자리 기준
-  else if(K==='drain'||K==='drainWave'||K==='silence'){ ctx.beginPath(); ctx.arc(0,0,atk.r*S,0,Math.PI*2); ctx.fill(); ctx.stroke(); }
+  else if(K==='drain'||K==='drainWave'||K==='silence'||K==='gFear'){ ctx.beginPath(); ctx.arc(0,0,atk.r*S,0,Math.PI*2); ctx.fill(); ctx.stroke(); }
   else if(K==='fortify'){ ctx.beginPath(); ctx.arc(0,0,p.r*S*1.8,0,Math.PI*2); ctx.fill(); ctx.stroke(); }
   else if(K==='beam'){
     if(p.vAwakeT>0){ const A=atk.awake; ctx.beginPath(); ctx.moveTo(0,-A.near/2*S); ctx.lineTo(A.h*S,-A.far/2*S); ctx.lineTo(A.h*S,A.far/2*S); ctx.lineTo(0,A.near/2*S); ctx.closePath(); ctx.fill(); ctx.stroke(); }
@@ -4301,6 +4315,7 @@ function drawMarks(u,X,Y){
   if((!u.remote&&fluidOn(u))||(f&524288)) tags.push(['유체화','#7cc6ea']);
   if((!u.remote&&u.wake)||(f&1048576)) tags.push(['각성','#ffcf4a']);
   if(u.stun>0 && !u.remote) tags.push(['기절','#ffd23f']);
+  if(u.remote ? (u.nf&16777216) : u.fear) tags.push(['공포','#b9a3ff']);
   if(u.slowFx||(f&65536)) tags.push(['둔화','#bfe6ff']);
   const bk=bkTier(u); if(bk) tags.push([bk.lv===2?'광폭 2':'광폭','#ff6a3d']);
   if(u.zMark) tags.push(['표식','#b6ff4a']);
@@ -4716,7 +4731,7 @@ function pvpAbort(msg){
 // 내 상태 + 최근 스킬 사용 기록을 보내고, 상대 화면에서 그 스킬을 다시 재현해 상대가 맞았는지 판정
 function logCast(ev){ ev.n=++G.atkN; G.atkLog.push(ev); if(G.atkLog.length>6) G.atkLog.shift(); }
 function statusFlags(u){
-  return (u.stun>0?1:0)|(u.vuln?2:0)|(u.curse?4:0)|(u.shield?8:0)|(u.silenceT>0?16:0)|((u.stealthT>0||(u.ghostOn&&!(u.gShowT>0))||u.poss)?32:0)|(u.poisons.length?64:0)|(u.vAwakeT>0?128:0)|(u.awakeOn?256:0)|(u.empower?512:0)|(u.flyT>0?1024:0)|(u.hex?2048:0)|(u.bw?4096:0)|(u.mind?8192:0)|(u.research?16384:0)|(u.spirit&&u.spirit.clone&&!u.spirit.clone.dead?32768:0)|(u.slowFx?65536:0)|(u.zZone?131072:0)|(u.calm?262144:0)|(fluidOn(u)?524288:0)|(u.wake?1048576:0)|(u.ghostOn?2097152:0)|(u.poss?4194304:0)|(u.gInvT>0?8388608:0);
+  return (u.stun>0?1:0)|(u.vuln?2:0)|(u.curse?4:0)|(u.shield?8:0)|(u.silenceT>0?16:0)|((u.stealthT>0||(u.ghostOn&&!(u.gShowT>0))||u.poss)?32:0)|(u.poisons.length?64:0)|(u.vAwakeT>0?128:0)|(u.awakeOn?256:0)|(u.empower?512:0)|(u.flyT>0?1024:0)|(u.hex?2048:0)|(u.bw?4096:0)|(u.mind?8192:0)|(u.research?16384:0)|(u.spirit&&u.spirit.clone&&!u.spirit.clone.dead?32768:0)|(u.slowFx?65536:0)|(u.zZone?131072:0)|(u.calm?262144:0)|(fluidOn(u)?524288:0)|(u.wake?1048576:0)|(u.ghostOn?2097152:0)|(u.poss?4194304:0)|(u.gInvT>0?8388608:0)|(u.fear?16777216:0);
 }
 function sendMyState(){
   const p=G.p, sk=effSkill(p);
