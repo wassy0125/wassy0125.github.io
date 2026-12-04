@@ -437,7 +437,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.05-c</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.05-d</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -1177,7 +1177,7 @@ function stickPortrait(key){
   try{ if(!STICK_KEYS[key]) return PORTRAITS[key]=null;
     const c=document.createElement('canvas'); c.width=c.height=200; const cx=c.getContext('2d');
     const u={key, x:0, y:0, r:10, face:Math.PI*0.3, _yaw:Math.PI*0.3, c:CHARS[key], poisons:[], hit:0, _walk:0, _wph:0, _st:performance.now()/1000};
-    const saved=ctx; ctx=cx; try{ drawStick(u,100,140,24,u.face,0); } finally{ ctx=saved; }
+    const saved=ctx; ctx=cx; try{ ((STICK_STYLE[key]||{}).ghostForm?drawGhostForm:drawStick)(u,100,140,24,u.face,0); } finally{ ctx=saved; }
     const im=cx.getImageData(0,0,200,200).data; let x0=200,y0=200,x1=0,y1=0;   // 그림이 있는 부분만 잘라 꽉 차게
     for(let yy=0;yy<200;yy++) for(let xx=0;xx<200;xx++) if(im[(yy*200+xx)*4+3]>20){ if(xx<x0)x0=xx; if(xx>x1)x1=xx; if(yy<y0)y0=yy; if(yy>y1)y1=yy; }
     if(x1<x0) return PORTRAITS[key]=c.toDataURL();
@@ -4766,10 +4766,11 @@ function drawTerrain(sx,sy){
     if(at(cx,cy-1)!==T_BUSH){ ctx.fillStyle='#5ea84a'; ctx.beginPath(); ctx.arc(X+C*0.3+sway,Y,C*0.22,Math.PI,0); ctx.arc(X+C*0.75+sway,Y,C*0.18,Math.PI,0); ctx.fill(); } }
 }
 // ===== 졸라맨 (시험: 스페이스만) · 머리:몸통:다리 = 1:1:1 · 머리는 흰색 =====
-const STICK_KEYS={space:true, aqua:true, snow:true, healer:true, archer:true, ninja:true, sand:true, void:true, soul:true, robot:true, magician:true, scientist:true, berserker:true, zombie:true, assassin:true, electro:true, raito:true};
+const STICK_KEYS={space:true, aqua:true, snow:true, healer:true, archer:true, ninja:true, sand:true, void:true, soul:true, robot:true, magician:true, scientist:true, berserker:true, zombie:true, assassin:true, electro:true, raito:true, ghost:true};
 // 캐릭터별 졸라맨 꾸밈 (표준 = 스페이스: 흰 머리 · 검은 선) · 규칙: 옷(소매)이 덮는 곳은 팔·몸 선을 그리지 않음
 const STICK_STYLE={
   snow:{hair:'#4b4f57', hairDk:'#2e3137', robe:'#f4f6f8', robeDk:'#9aa3ad', emb:'#ffffff', embDk:'#1b1d22', cape:'#23262c', capeDk:'#0e0f12', poses:{rect:1,slam:1,fortify:1}, animMax:{rect:0.24, slam:0.55, fortify:0.45}},
+  ghost:{ghostForm:true, fill:'#ece4ff', edge:'#9a8bd0', eye:'#4e3f80'},
   raito:{ink:'#cdd3db', inkEdge:'#5f6670', hair:'#8f959e', hairDk:'#555b64', glasses:'#2f6fd6', weapon:'crescent', swing:'lSword', trailCol:'140,200,255',
     noFist:{lSword:1, lMeteor:1, lDash:1}, poses:{lSword:1, lMeteor:1, lDash:1}, animMax:{lSword:0.28, lMeteor:1.15, lDash:0.3}},
   electro:{hair:'#ffd23a', hairDk:'#b8901a', hairLong:true, hairLen:0.35, shirt:'#f7f8fa', shirtDk:'#b9c0ca', sleeve:'#f7f8fa', sleeveDk:'#b9c0ca', shorts:'#f7f8fa', shortsDk:'#b9c0ca', sleeveFrac:2, legFrac:1.8, armW:1.9, legW:2.1, slim:1.0,
@@ -5342,6 +5343,31 @@ function drawStick(u,x,y,r,face,hit){
     else { ctx.fillStyle='rgba(225,248,255,0.85)'; for(let i=0;i<5;i++){ const a=i/5*Math.PI*2+dq*9; ctx.beginPath(); ctx.arc(x+Math.cos(a)*d*0.7, footY-Math.abs(Math.sin(a*1.7+dq*20))*d*0.6, lw*0.55, 0, Math.PI*2); ctx.fill(); } } }
   ctx.lineCap='butt';
 }
+function drawGhostForm(u,x,y,r,face,hit){   // 고스트: 졸라맨 대신 동그란 머리 + 일렁이는 유령 꼬리 (아주 연한 보라)
+  const ST=STICK_STYLE[u.key], now=performance.now()/1000, dt=Math.min(0.05,now-(u._st||now)); u._st=now;
+  const mvx=u._sx==null?0:u.x-u._sx, mvy=u._sx==null?0:u.y-u._sy, mv=Math.hypot(mvx,mvy); u._sx=u.x; u._sy=u.y;
+  const spd=dt>0?mv/dt:0; if(dt>0) u._walk=(u._walk||0)*0.85+Math.min(1,spd/25)*0.15; const w=u._walk||0, A=u.anim, k=A?A.t/A.max:0; if(A){ A.t+=dt; if(A.t>=A.max) u.anim=null; }
+  let tgt=u._yaw==null?face:u._yaw; if(A) tgt=A.face; else if(spd>8 && !u.kb) tgt=Math.atan2(mvy,mvx);
+  if(u._yaw==null||A) u._yaw=tgt; else { const df=Math.atan2(Math.sin(tgt-u._yaw),Math.cos(tgt-u._yaw)); u._yaw+=Math.sign(df)*Math.min(Math.abs(df),10*dt); }
+  const yaw=u._yaw, cf=Math.cos(yaw), sf=Math.sin(yaw), d=r*1.25, footY=y+r*0.95, bob=0.12*Math.sin(now*2.6), lunge=A?Math.sin(Math.min(1,k)*Math.PI)*0.35:0;
+  const P=(q)=>{ const gx=q.a*cf-q.b*sf, gy=q.a*sf+q.b*cf; return {x:x+gx*d, y:footY+gy*d*0.5-q.c*d*0.92, z:gy}; };
+  const fill=hit>0?'#ffb3b3':ST.fill, edge=hit>0?'#e02424':ST.edge, lw=Math.max(1.5,r*0.21);
+  const head={a:0.05+lunge, b:0, c:1.95+bob}, HR=d*0.62;
+  // 꼬리 척추: 머리 밑에서 뒤로 흘러내리며 끝으로 갈수록 가늘어짐 (움직일수록 더 뒤로 날림)
+  const spine=[]; for(let i=0;i<=12;i++){ const t=i/12, wav=Math.sin(now*4-t*6)*0.16*t;
+    spine.push({q:{a:head.a-0.05-(0.35+0.7*w)*Math.pow(t,1.15)-lunge*t*0.6, b:wav, c:head.c-0.35-(1.3-0.55*w)*t+0.1*Math.sin(now*3+t*4)*t}, wd:0.62*Math.pow(1-t,0.75)+0.02}); }
+  const pts=spine.map(o=>P(o.q)); const L=[], Rr=[];
+  for(let i=0;i<pts.length;i++){ const a0=pts[Math.max(0,i-1)], a1=pts[Math.min(pts.length-1,i+1)], dx=a1.x-a0.x, dy=a1.y-a0.y, ln=Math.hypot(dx,dy)||1, nx=-dy/ln, ny=dx/ln, wd=spine[i].wd*d*(1+0.08*Math.sin(now*6+i));
+    L.push({x:pts[i].x+nx*wd, y:pts[i].y+ny*wd}); Rr.push({x:pts[i].x-nx*wd, y:pts[i].y-ny*wd}); }
+  ctx.save(); ctx.lineJoin='round'; ctx.lineCap='round';
+  ctx.fillStyle='rgba(180,160,255,0.18)'; ctx.beginPath(); ctx.arc(P(head).x,P(head).y,HR*1.35,0,Math.PI*2); ctx.fill();   // 은은한 빛
+  ctx.fillStyle=fill; ctx.strokeStyle=edge; ctx.lineWidth=lw*0.8; ctx.beginPath(); ctx.moveTo(L[0].x,L[0].y);
+  for(let i=1;i<L.length;i++) ctx.lineTo(L[i].x,L[i].y); for(let i=Rr.length-1;i>=0;i--) ctx.lineTo(Rr[i].x,Rr[i].y); ctx.closePath(); ctx.fill(); ctx.stroke();   // 유령 꼬리
+  const hp=P(head); ctx.beginPath(); ctx.arc(hp.x,hp.y,HR,0,Math.PI*2); ctx.fill(); ctx.stroke();   // 동그란 머리
+  ctx.fillStyle=fill; ctx.beginPath(); ctx.arc(hp.x,hp.y,HR-lw*0.4,0,Math.PI*2); ctx.fill();   // 머리와 꼬리 이음새 지우기
+  const e1=P({a:head.a+0.5,b:-0.2,c:head.c+0.05}), e2=P({a:head.a+0.5,b:0.2,c:head.c+0.05});   // 눈: 앞을 볼 때만
+  if(Math.max(e1.z,e2.z)>hp.z+0.1){ ctx.fillStyle=ST.eye; for(const e of [e1,e2]) if(e.z>hp.z+0.05){ ctx.beginPath(); ctx.ellipse(e.x,e.y,d*0.07*Math.max(0.4,Math.min(1,(e.z-hp.z)*2)),d*0.12,0,0,Math.PI*2); ctx.fill(); } }
+  ctx.restore(); }
 function convexHull(ps){ const p2=ps.slice().sort((A,B)=>A.x-B.x||A.y-B.y), cr=(o,a,b)=>(a.x-o.x)*(b.y-o.y)-(a.y-o.y)*(b.x-o.x), lo=[], up=[];
   for(const q of p2){ while(lo.length>=2 && cr(lo[lo.length-2],lo[lo.length-1],q)<=0) lo.pop(); lo.push(q); }
   for(let i=p2.length-1;i>=0;i--){ const q=p2[i]; while(up.length>=2 && cr(up[up.length-2],up[up.length-1],q)<=0) up.pop(); up.push(q); }
@@ -5362,7 +5388,7 @@ function drawUnit(x,y,r,face,color,hit,opt={}){
   if(opt.weapon==='glaive' && !opt.stick) drawGlaive(x,y,r,face);
   const ga0=ctx.globalAlpha;   // 바깥에서 정한 투명도(수풀 등)에 곱함
   ctx.globalAlpha = ga0*(opt.ghost ? 0.3 : opt.fluid ? (opt.stick?0.75:0.55) : 1);   // 졸라맨 유체화: 살짝만 투명
-  if(opt.stick) drawStick(opt.stick,x,y,r,face,hit);
+  if(opt.stick) ((STICK_STYLE[opt.stick.key]||{}).ghostForm ? drawGhostForm : drawStick)(opt.stick,x,y,r,face,hit);
   else {
   ctx.fillStyle=color; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
   ctx.strokeStyle= opt.fluid ? 'rgba(200,240,255,0.9)' : (opt.stroke||'rgba(0,0,0,0.35)'); ctx.lineWidth=2; ctx.stroke();
