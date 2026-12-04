@@ -319,7 +319,7 @@ html:fullscreen,html:-webkit-full-screen{width:100%;height:100%;background:#1c20
 .btnrow{right:calc(32px + env(safe-area-inset-right,0px))}
 #settingsBtn{right:calc(28px + env(safe-area-inset-right,0px))}
 
-/* 스페이스 복사 */
+/* 카피 전사 복사 */
 .palHead{flex-basis:100%;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;color:var(--muted);margin-top:4px}
 .palHead .cdot{width:12px;height:12px;border-radius:50%;display:inline-block}
 .pal.copy{border-style:dashed}
@@ -437,7 +437,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.05-m</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.05-n</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -662,7 +662,7 @@ const CHARS = {
        short:'{spread}° 간격 {n}개, 개당 {hit} + {dotTicks}초간 초당 {dot} 독',
        desc:'독 단검 {n}개를 {spread}° 간격으로 동시에 던져요(사거리 {range}, 속도 {speed}). 맞으면 {hit}의 피해 후 {dotTicks}초 동안 1초마다 {dot}의 독 피해를 줘요.'},
       {kind:'stealth', name:'은신', icon:'stealth', dur:3, speed:60, mult:1.5, range:70, pick:30, cd:12, bar:'#c9a6ff',
-       copyNote:'스페이스가 복사하면: 은신 뒤 첫 공격(어떤 스킬이든) 피해 1.5배',
+       copyNote:'카피 전사가 복사하면: 은신 뒤 첫 공격(어떤 스킬이든) 피해 1.5배',
        short:'포인터 {pick} 안 가장 가까운 아군(나에게서 {range} 안, 없으면 나)을 {dur}초 은신(이동속도 {speed}, 공격 시 해제) · 나에게 쓰면 다음 모래 단검 피해 {mult}배',
        desc:'떼는 순간 포인터에서 {pick} 안의 가장 가까운 아군(나에게서 {range} 안)을 {dur}초 동안 은신시켜요. 해당하는 아군이 없으면 나에게 써요. 은신 중에는 이동속도가 {speed}까지 빨라지고 상대에게 보이지 않으며, 공격하면 풀려요. 나에게 쓴 경우에만 다음 모래 단검이 강화돼요(피해 {mult}배).'}
     ]
@@ -693,13 +693,13 @@ const CHARS = {
        short:'반지름 {r}, {angle}° 부채꼴, {dmg} 피해, 맞힌 적 하나당 보호막 {barrier} (사라지지 않고 쌓임)',
        desc:'앞쪽 반지름 {r}, 중심각 {angle}°의 좁은 부채꼴 안 모든 적에게 {dmg}의 피해를 주고, 맞힌 적 하나당 보호막 {barrier}을 얻어요. 보호막은 체력보다 먼저 피해를 대신 받고, 사라지지 않고 계속 쌓여요.'},
       {kind:'soulDomain', name:'영혼 영역', icon:'soulDomain', r:200, dur:8, speed:60, reduce:0.15, dps:2, cd:18, bar:'#f3dfe3',
-       copyNote:'스페이스가 복사하면: 영역 안에서 에너지 펀치가 영혼 검격 강화판(순간이동 + 주위 피해)으로 바뀜',
+       copyNote:'카피 전사가 복사하면: 영역 안에서 에너지 펀치가 영혼 검격 강화판(순간이동 + 주위 피해)으로 바뀜',
        short:'내 위치 중심 반지름 {r} 영역 {dur}초: 영역 안에서 스킬 1 강화 · 이동속도 {speed} · 받는 피해 -{reduce*100}%, 영역 안 적 초당 {dps} 피해',
        desc:'쓰는 순간 내 위치를 중심으로 반지름 {r}의 영혼 영역을 {dur}초 동안 만들어요(다시 쓰면 새 위치로 옮겨져요). 내가 영역 안에 있으면 영혼 검격이 강화되고, 이동속도가 {speed}이 되며, 받는 피해가 {reduce*100}% 줄어요. 영역 안의 적은 1초마다 {dps}의 피해를 받아요.'}
     ]
   },
   space: {
-    name:'스페이스', color:'#f7f5ff', rainbow:true, bg:'conic-gradient(from 20deg,#ffffff,#ffd3df,#ffe6c8,#fff7c4,#d6f7d6,#cfeeff,#e2d9ff,#ffffff)', outline:'#9d98c9', dot:'#5b5490', hp:100, weight:100, size:10, speed:50, regen:10,
+    name:'카피 전사', color:'#f7f5ff', rainbow:true, bg:'conic-gradient(from 20deg,#ffffff,#ffd3df,#ffe6c8,#fff7c4,#d6f7d6,#cfeeff,#e2d9ff,#ffffff)', outline:'#9d98c9', dot:'#5b5490', hp:100, weight:100, size:10, speed:50, regen:10,
     counts:[3,1,1],
     skills:[
       {kind:'ePunch', name:'에너지 펀치', icon:'ePunch', dmg:10, w:20, h:30, cd:0.5, bar:SK1,
@@ -813,7 +813,7 @@ const CHARS = {
     ]
   },
   raito: {
-    name:'라이토', color:'#2b6cb0', outline:'#ffd166', dot:'#ffffff', hp:120, weight:100, size:10, speed:55, regen:12,
+    name:'반월 검사', color:'#2b6cb0', outline:'#ffd166', dot:'#ffffff', hp:120, weight:100, size:10, speed:55, regen:12,
     counts:[6,1,1],
     skills:[
       {kind:'lSword', name:'검무', icon:'lSword', r:25, angle:150, dmg:6, pop:32, markDur:4, cd:0.7, bar:SK1,
@@ -842,11 +842,11 @@ const CHARS = {
        desc:'떼는 순간 포인터에서 {pick} 안의 가장 가까운 아군이나 적(나에게서 {range} 안)에게 빙의해요. 빙의하는 동안 고스트는 대상 몸속에 들어가 보이지 않고 무적이에요. 아군에게 빙의하면 초당 {heal}씩 회복시키고, 대상이 받는 회복·보호막이 {amp*100}% 커지며 받는 피해·기절 시간이 {amp*100}% 줄어요. 적에게 빙의하면 초당 {dps}의 피해를 주고, 대상이 받는 회복·보호막이 {amp*100}% 줄며 받는 피해·기절 시간이 {amp*100}% 늘어요. 최대 {dur}초이고, 빙의 중에 이 버튼을 다시 누르면 바로 나와요. 대상이 쓰러져도 나와요.'},
       {kind:'gFear', name:'공포', icon:'gFear', r:50, dmg:6, dur:1.5, spd:0.6, cd:14, bar:'#8f7ad6',
        short:'내 주위 반지름 {r} 안 모든 적 {dmg} 피해 + {dur}초 공포 (조종 불가·스킬 못 씀, 고스트 반대쪽으로 이동속도 {spd*100}%로 도망)',
-       desc:'내 주위 반지름 {r} 안의 모든 적에게 {dmg}의 피해를 주고 {dur}초 동안 공포에 빠뜨려요. 공포에 빠진 적은 조종할 수 없고 스킬도 못 쓰며, 고스트 반대쪽으로 평소 이동속도의 {spd*100}%로 도망쳐요. 저스티스(천여주박)는 공포에 걸리지 않아요.'}
+       desc:'내 주위 반지름 {r} 안의 모든 적에게 {dmg}의 피해를 주고 {dur}초 동안 공포에 빠뜨려요. 공포에 빠진 적은 조종할 수 없고 스킬도 못 쓰며, 고스트 반대쪽으로 평소 이동속도의 {spd*100}%로 도망쳐요. 무투가(천여주박)는 공포에 걸리지 않아요.'}
     ]
   },
   sandream: {
-    name:'샌드림', color:'#e2b86b', outline:'#8a5a1f', dot:'#fff4d6', hp:90, weight:90, size:10, speed:50, regen:9,
+    name:'모래 군주', color:'#e2b86b', outline:'#8a5a1f', dot:'#fff4d6', hp:90, weight:90, size:10, speed:50, regen:9,
     counts:[6,1,1],
     skills:[
       {kind:'sSpear', name:'모래창', icon:'sSpear', w:10, h:30, dmg:9, holdSpd:70, adv:10, advSpd:180, cd:1, bar:SK1,
@@ -861,7 +861,7 @@ const CHARS = {
     ]
   },
   hostess: {
-    name:'저스티스', color:'#3b3b46', outline:'#e8e6df', dot:'#f2c14e', hp:160, weight:140, size:10, speed:60, regen:18,
+    name:'무투가', color:'#3b3b46', outline:'#e8e6df', dot:'#f2c14e', hp:160, weight:140, size:10, speed:60, regen:18,
     counts:[6,1,1],
     passive:{kind:'hollow', name:'천여주박', icon:'hollow', healRed:0.5,
      short:'에너지 0: 봉인·둔화·저주·정신 공격·한기 같은 에너지 디버프에 면역 · 다른 이에게 받는 회복·보호막 -{healRed*100}%',
@@ -880,7 +880,7 @@ const CHARS = {
     ]
   },
   genova: {
-    name:'제노바', color:'#6fbf8e', outline:'#2f5d45', dot:'#ffffff', hp:95, weight:85, size:10, speed:55, regen:10,
+    name:'봉술사', color:'#6fbf8e', outline:'#2f5d45', dot:'#ffffff', hp:95, weight:85, size:10, speed:55, regen:10,
     counts:[6,1,1],
     skills:[
       {kind:'gnStaff', name:'봉 휘두르기', icon:'gnStaff', r:32, angle:160, dmg:11, ls:2, lsMax:6, cd:0.75, bar:SK1,
@@ -895,7 +895,7 @@ const CHARS = {
     ]
   },
   drongk: {
-    name:'드롱크', color:'#6b4f2a', outline:'#3f7a3a', dot:'#b8f28c', hp:150, weight:160, size:10, speed:50, regen:12,
+    name:'나무 정령', color:'#6b4f2a', outline:'#3f7a3a', dot:'#b8f28c', hp:150, weight:160, size:10, speed:50, regen:12,
     counts:[6,1,1],
     passive:{kind:'rooted', name:'뿌리내림', icon:'rooted', still:0.5, red:0.3,
      short:'{still}초 동안 움직이지 않으면 뿌리를 내림: 받는 피해 -{red*100}%, 넉백 면역 (움직이면 풀림)',
@@ -913,7 +913,7 @@ const CHARS = {
     ]
   },
   mel: {
-    name:'멜', color:'#3ea6c9', outline:'#f2d27a', dot:'#ffffff', hp:90, weight:80, size:10, speed:50, regen:10,
+    name:'바다 여왕', color:'#3ea6c9', outline:'#f2d27a', dot:'#ffffff', hp:90, weight:80, size:10, speed:50, regen:10,
     counts:[6,1,1],
     skills:[
       {kind:'mBubble', name:'물방울', icon:'mBubble', range:100, speed:160, size:7, dmg:12, splash:6, sr:15, cd:0.9, bar:SK1,
@@ -921,14 +921,14 @@ const CHARS = {
        desc:'물방울을 사거리 {range}, 속도 {speed}로 쏴요. 처음 맞은 적에게 {dmg}의 피해를 주고, 터지면서 반지름 {sr} 안의 다른 적에게도 {splash}의 피해가 튀어요.'},
       {kind:'mSword', name:'바다의 호위', icon:'mSword', range:60, pick:30, cdUp:0.1, red:0.1, cd:1, bar:'#f2d27a',
        short:'바다의 검을 나에게서 {range} 안의 지정한 아군(나 포함)에게 넘김 · 검을 가진 이는 쿨타임 -{cdUp*100}%, 받는 피해 -{red*100}%',
-       desc:'멜은 바다의 검을 가지고 시작해요. 검을 가진 이는 쿨타임이 {cdUp*100}% 짧아지고 받는 피해가 {red*100}% 줄어요. 떼는 순간 포인터에서 {pick} 안의 가장 가까운 아군(나 포함, 나에게서 {range} 안)에게 검을 넘겨요. 검을 가진 아군이 쓰러지면 검은 멜에게 돌아와요.'},
+       desc:'바다 여왕은 바다의 검을 가지고 시작해요. 검을 가진 이는 쿨타임이 {cdUp*100}% 짧아지고 받는 피해가 {red*100}% 줄어요. 떼는 순간 포인터에서 {pick} 안의 가장 가까운 아군(나 포함, 나에게서 {range} 안)에게 검을 넘겨요. 검을 가진 아군이 쓰러지면 검은 바다 여왕에게 돌아와요.'},
       {kind:'mTide', name:'해일', icon:'mTide', w:60, range:120, speed:120, dmg:16, cd:16, bar:'#2f7fd1',
        short:'조준 방향으로 너비 {w} 해일을 {range}까지 보냄(속도 {speed}) · 맞은 적 {dmg} 피해 + 파도와 함께 쓸려 감(벽에서 멈춤)',
        desc:'조준 방향으로 너비 {w}의 큰 파도를 속도 {speed}로 {range}만큼 밀어 보내요. 맞은 적은 {dmg}의 피해를 받고, 파도가 끝날 때까지 함께 쓸려 가요(벽에 막히면 멈춰요).'}
     ]
   },
   boil4: {
-    name:'자이온', color:'#7a5a3a', outline:'#c0392b', dot:'#ffcf8a', hp:160, weight:160, size:10, speed:50, regen:16,
+    name:'망치 거인', color:'#7a5a3a', outline:'#c0392b', dot:'#ffcf8a', hp:160, weight:160, size:10, speed:50, regen:16,
     counts:[6,1,1],
     skills:[
       {kind:'gSmash', name:'내려찍기', icon:'gSmash', r:30, off:25, delay:0.4, dmg:14, cd:1, giantCd:0.6, bar:SK1,
@@ -943,7 +943,7 @@ const CHARS = {
     ]
   },
   boil6: {
-    name:'호일드', color:'#1f3a93', outline:'#e74c3c', dot:'#ffd54f', hp:130, weight:110, size:10, speed:55, regen:10,
+    name:'광자인', color:'#1f3a93', outline:'#e74c3c', dot:'#ffd54f', hp:130, weight:110, size:10, speed:55, regen:10,
     counts:[6,1,1],
     skills:[
       {kind:'pShot', name:'광자탄', icon:'pShot', range:110, speed:220, size:5, dmg:10, cd:0.6, bar:SK1,
@@ -980,7 +980,7 @@ const charBg=c=>c.bg||c.color;
 const DUMMY={name:'더미 로봇', color:'#c3c8cf', outline:'#6b7280', dot:'#ff6b6b', hp:100, weight:100, size:10, speed:0, regen:0, counts:[1],
   skills:[{kind:'none', name:'없음', icon:'', cd:999, bar:'#888888'}]};
 const TRAIN={n:3, respawn:3, spots: PORTRAIT ? [[200,190],[250,165],[300,190]] : [[300,200],[330,250],[300,300]]};   // 세로: 더미는 위쪽
-// 스페이스 복사 칸 번호: COPY_BASE + (캐릭터 번호 × 10) + 스킬 번호
+// 카피 전사 복사 칸 번호: COPY_BASE + (캐릭터 번호 × 10) + 스킬 번호
 const SK_LABEL=['L','Q','E','R','F','G','7','8'];   // PC 스킬 키 (L = 좌클릭, Q는 우클릭도)
 const COPY_BASE=10, PASSIVE_J=9;   // 복사 코드의 스킬 번호 9 = 패시브
 const copyCode=(key,j)=>COPY_BASE+Object.keys(CHARS).indexOf(key)*10+j;
@@ -1295,7 +1295,7 @@ $('waitCancel').onclick=()=>{
 // 규칙 위반이면 이유를, 괜찮으면 '' 를 돌려줌 (패턴은 반복되므로 마지막 칸 다음은 첫 칸)
 function patternError(){ return ''; }   // 패턴 없음 (스킬 선택 방식)
 function completePattern(key){ const c=CHARS[key]||DUMMY; return c.skills.map((_,i)=>i); }
-// 스페이스가 복사할 수 있는 상대 스킬 번호 (닌자 그림자 이동은 제외)
+// 카피 전사가 복사할 수 있는 상대 스킬 번호 (닌자 그림자 이동은 제외)
 const copyable=oppKey=>CHARS[oppKey] ? CHARS[oppKey].skills.map((s,j)=>s.kind==='shadowStep'?-1:j).filter(j=>j>=0) : [];
 function randomPattern(key){ return completePattern(key); }
 const ownTotal=key=>CHARS[key].counts.reduce((a,b)=>a+b,0);
@@ -1647,7 +1647,7 @@ function updateCamera(dt){
 
 const slotEls=[]; let openInfo=null;
 function pickSkill(i){ const p=G&&G.p; if(!p || i>=p.pat.length) return; toggleSkillInfo(i); }   // PC 스킬 바를 누르면 설명
-// 스페이스 카피 고르기: 지정한 대상이 있으면 오른쪽 버튼이 그 대상의 스킬·패시브 + 해제 버튼으로 바뀜
+// 카피 전사 카피 고르기: 지정한 대상이 있으면 오른쪽 버튼이 그 대상의 스킬·패시브 + 해제 버튼으로 바뀜
 const pickMode=p=>!!(p && !p.dead && copyMarkOf(p) && p.c.skills.some(s=>s.kind==='copy'));
 function handlePick(i){ const p=G.p, mk=copyMarkOf(p); if(!mk) return; const ops=copyOptions(mk);
   if(i<ops.length) copyPick(p,mk.key,ops[i].j); else if(i===ops.length){ p.copyMark=null; }
@@ -1766,7 +1766,7 @@ function copyChar(key, pat){
     const cp=copySrc(code); if(cp.j===PASSIVE_J){ if(CHARS[cp.key] && CHARS[cp.key].passive) extra.passive=CHARS[cp.key].passive; continue; } // 패시브 복사: 칸 없음
     const cs=copySrc(code), src=CHARS[cs.key] && CHARS[cs.key].skills[cs.j]; if(!src) continue;
     map[code]=skills.length; skills.push(Object.assign(JSON.parse(JSON.stringify(src)),{copied:true, from:cs.key})); counts.push(1); }
-  // 다른 스킬을 강화하는 스킬을 복사하면 스페이스 스킬에 연결
+  // 다른 스킬을 강화하는 스킬을 복사하면 카피 전사 스킬에 연결
   const cl=o=>JSON.parse(JSON.stringify(o));
   for(const sk of skills.slice(base.skills.length)){
     const from=CHARS[sk.from];
@@ -1776,7 +1776,7 @@ function copyChar(key, pat){
   }
   return {c:Object.assign({},base,{skills, counts},extra), pat:pat.filter(s=>s<COPY_BASE || map[s]!=null).map(s=>s>=COPY_BASE?map[s]:s)};
 }
-// ===== 스페이스 카피: 1단계 대상 지정(쿨타임 무관) → 2단계 짧게 눌러 변신(쿨타임 필요) → 다시 누르면 해제(또는 dur초 뒤) =====
+// ===== 카피 전사 카피: 1단계 대상 지정(쿨타임 무관) → 2단계 짧게 눌러 변신(쿨타임 필요) → 다시 누르면 해제(또는 dur초 뒤) =====
 function copyTarget(u,sk){   // 적·아군 모두 지정 가능 (나 자신 제외)
   const pool=(G.fighters&&G.fighters.length)?G.fighters:[G.p,G.o]; let best=null, bd=1e9;
   for(const t of pool){ if(!t || t===u || t.dead || t.decoy || t.building || !t.c || !CHARS[t.key]) continue;
@@ -1801,7 +1801,7 @@ function researchRelease(u,sk,h){
   u.resMark=t; G.texts.push({x:t.x,y:t.y-t.r-10,label:'연구 지정',color:'#7fd8ff',t:0.8,max:0.8});
 }
 function copyMarkOf(u){ const m=u.copyMark; return m && !m.dead ? m : null; }
-// 스페이스 카피 (스킬 카드): 지정(쿨타임 없음) → 오른쪽 버튼이 대상의 스킬·패시브로 바뀜 → 하나 골라 카피
+// 카피 전사 카피 (스킬 카드): 지정(쿨타임 없음) → 오른쪽 버튼이 대상의 스킬·패시브로 바뀜 → 하나 골라 카피
 //   최대 maxCards개, 넘으면 가장 먼저 카피한 것이 사라짐. 카피한 스킬은 처음엔 쿨타임 0, 그 뒤로는 원래 쿨타임
 function copyRelease(u,sk,h){
   let t=copyTarget(u,sk);
@@ -1849,7 +1849,7 @@ function morphTo(u,key){
   const skills=tc.skills.filter(s=>s.kind!=='copy').map(s=>JSON.parse(JSON.stringify(s))); skills.push(copySk);
   const base={c:u.c, pat:u.pat, cds:u.cds, cdMax:u.cdMax||[], pi:u.pi, ci, dagger:u.dagger};
   const cdc=cdOf(u,copySk,ci); base.cds[ci]=cdc; base.cdMax[ci]=cdc;
-  u.c=Object.assign({},tc,{skills, name:tc.name+'(스페이스)', energy:u.c.energy, morphOf:key});   // 체력·크기·무게·재생·패시브까지 상대 것
+  u.c=Object.assign({},tc,{skills, name:tc.name+'(카피 전사)', energy:u.c.energy, morphOf:key});   // 체력·크기·무게·재생·패시브까지 상대 것
   morphStats(u);
   u.pat=skills.map((_,i)=>i); u.pi=0;
   u.cds=skills.map(s=>(s.pickCd!=null?s.pickCd:(s.cd||0))*copySk.firstMul); u.cds[skills.length-1]=cdc; u.cdMax=u.cds.slice();
@@ -1927,7 +1927,7 @@ function effSkill(u){ const sk=curSkill(u);
   if(sk.step && u.dagger && u.dagger.state==='ground') return (sk.ret && !u.ai && u.held && u.holdT>=RET_HOLD) ? sk.ret : sk.step;   // 닌자: 떨어진 단검 불러오기
   if(sk.bare && u.dagger && u.dagger.state!=='hand') return sk.bare;
   if(sk.wind2 && u.wake) return sk.wind2;   // 궁수 각성 중: 화살 → 바람 화살
-  if(sk.swap && u.vAwakeT>0) return sk.swap; // 스페이스(공허 각성 복사): 각성 중 에너지 펀치 → 각성 방출
+  if(sk.swap && u.vAwakeT>0) return sk.swap; // 카피 전사(공허 각성 복사): 각성 중 에너지 펀치 → 각성 방출
   if(sk.recast && xOn(u) && u.extra.recast) return sk.recast; // 좀비 음파: 표식 뒤 다시 쓰면 날아가기
   if(sk.enh && myZone(u)) return sk.enh;   // 영혼 검사: 내 영역 안이면 강화
   return sk; }
@@ -1942,7 +1942,7 @@ function soulBlinkDest(u){
 // 지금 칸의 쿨타임: 전 공격(전 칸 사용) 뒤 이만큼 지나야 발동 가능
 // 광전사 광폭화: 체력 비율에 따라 단계 (더해지지 않고 바뀜)
 const zIn=u=>!!(u.zZone && Math.hypot(u.x-(u.zZone.x??u.x),u.y-(u.zZone.y??u.y))-u.r<=u.zZone.sk.r);   // 좀비가 자기 영역 안에 있는지
-// 패시브: 캐릭터 패시브 + 스페이스가 카피한 패시브들(여러 개 동시에). 공허 봉인 중엔 모두 꺼짐
+// 패시브: 캐릭터 패시브 + 카피 전사가 카피한 패시브들(여러 개 동시에). 공허 봉인 중엔 모두 꺼짐
 function passiveOf(u,kind){ if(!u || !u.c || u.silenceT>0) return null; const c=u.c;
   if(c.passive && c.passive.kind===kind) return c.passive; if(c.passives) for(const p of c.passives) if(p.kind===kind) return p; return null; }
 const fluidOn=u=>u.fluidT>0 && !!passiveOf(u,'fluid');   // 수중전사 유체화 중
@@ -1958,8 +1958,8 @@ function cdOf(u,sk,k){   // 쓰고 난 뒤 그 스킬의 쿨타임
   if(sk.step) c = (u.dagger && u.dagger.state==='fly') ? sk.cd : (u.dagger && u.dagger.state==='hand') ? sk.pickCd : 0;   // 닌자: 던진 뒤 cd, 단검을 쥐면 pickCd (돌아오는 중엔 도착할 때 걸림)
   if(sk.swap && u.vAwakeT>0) c=sk.swap.cd;                        // 각성 방출로 바뀐 스킬: 방출 쿨타임
   else if(sk.enh && myZone(u)) c=sk.enh.cd;                       // 영혼 검격 강화: 강화 쿨타임
-  if(sk.kind==='gSmash' && u.giant) c=sk.giantCd??0.6;           // 자이온 변신: 내려찍기 예고 없음 + 쿨타임 0.6초
-  if(sk.kind==='pFly' && u.nova) c*=0.5;                          // 호일드 초신성: 비행 돌격 쿨타임 절반
+  if(sk.kind==='gSmash' && u.giant) c=sk.giantCd??0.6;           // 망치 거인 변신: 내려찍기 예고 없음 + 쿨타임 0.6초
+  if(sk.kind==='pFly' && u.nova) c*=0.5;                          // 광자인 초신성: 비행 돌격 쿨타임 절반
   return c*chargeMul(u); }
 function cdLeft(u){
   if(xOn(u)) return Math.max(0,u.extra.cd-u.sinceAtk);           // 처치 보너스·다시 쓰기
@@ -1994,7 +1994,7 @@ function onRelease(u){
   let sk=effSkill(u);
   if(sk.kind==='shadowStep' && curSkill(u).ret && (u.ai ? !!u.ai.wantRet : h>=RET_HOLD)) sk=curSkill(u).ret;   // 길게 눌렀다 떼면 돌아오는 단검
   if(sk.kind==='awaken'){ if(u.awakeUsed){ u.awakeOn=false; advance(u); } return; }
-  if(sk.kind==='copy'){ copyRelease(u,sk,h); return; }   // 스페이스 카피: 지정은 쿨타임과 상관없음
+  if(sk.kind==='copy'){ copyRelease(u,sk,h); return; }   // 카피 전사 카피: 지정은 쿨타임과 상관없음
   if(sk.kind==='research'){ if(canAct(u)) researchRelease(u,sk,h); return; }   // 연구: 지정은 쿨타임과 상관없음
   if(u.poss){ if(sk.kind==='possess') endPossess(u); return; }   // 빙의 중: 빙의 버튼을 다시 누르면 나옴 (다른 스킬은 못 씀)
   if(!canAct(u)) return;                      // 기절·봉인·돌진·도약 중엔 발사 안 됨
@@ -2011,7 +2011,7 @@ function onRelease(u){
   cast(u, sk, h);
 }
 
-// 스페이스(은신 복사): 은신 뒤 첫 공격은 어떤 스킬이든 피해 배수 (즉시 피해 + 이 공격으로 생긴 투사체·돌진·도약 등)
+// 카피 전사(은신 복사): 은신 뒤 첫 공격은 어떤 스킬이든 피해 배수 (즉시 피해 + 이 공격으로 생긴 투사체·돌진·도약 등)
 let CAST_MULT=1;
 function cast(u, sk, h){
   const emp=(u.empower && u.c.empowerAny && sk.kind!=='stealth' && sk.kind!=='knife') ? u.c.empowerAny : 1;
@@ -2228,17 +2228,17 @@ function castInner(u, sk, h){
       const st={type:'streak',x1:u.x,y1:u.y,x2:u.x,y2:u.y,w:8,t:0.3,max:0.3}; G.fx.push(st); u.dash.streak=st; if(tg.zMark) tg.zMark=null; }
   } else if(K==='zZone'){ // 좀비 영역: 쓴 자리에 고정 (안에 있을 때만 효과)
     u.zZone={t:sk.dur, sk, acc:0, x:u.x, y:u.y};
-  } else if(K==='ePunch'){ // 스페이스 에너지 펀치: 앞쪽 직사각형 안 모든 적
+  } else if(K==='ePunch'){ // 카피 전사 에너지 펀치: 앞쪽 직사각형 안 모든 적
     const cx=u.x+cs*sk.h/2, cy=u.y+sn*sk.h/2;
     for(const t of foes) if(!t.air && circleInRect(t,cx,cy,ang,sk.h/2,sk.w/2)) dealDamage(t,sk.dmg);
     G.fx.push({type:'ePunch',x:u.x,y:u.y,ang,w:sk.w,h:sk.h,t:0.22,max:0.22});
     for(let i=0;i<8;i++){ const q=sk.h*(0.4+Math.random()*0.6), v=(Math.random()-0.5)*sk.w; G.drops.push({x:u.x+cs*q-sn*v,y:u.y+sn*q+cs*v,vx:cs*50,vy:sn*50,r:0.8,t:0.25,max:0.25,col:'150,200,255'}); }
-  } else if(K==='eLeap'){ // 스페이스 에너지 도약
+  } else if(K==='eLeap'){ // 카피 전사 에너지 도약
     const D=Math.min(dist,sk.range);
     const tx=clamp(u.x+cs*D,u.r,MAP-u.r), ty=clamp(u.y+sn*D,u.r,MAP-u.r);
     u.leap=makeLeap(u.x,u.y,tx,ty,ang,D,sk,null); u.air=true; u.dash=null; u.kb=null;
     energyBurst(u.x,u.y,10,30);
-  } else if(K==='eShot'){ // 스페이스 에너지 구체
+  } else if(K==='eShot'){ // 카피 전사 에너지 구체
     spawnProj(u.id,u.x,u.y,ang,{speed:sk.speed,size:sk.size,range:sk.range,dmg:sk.dmg});
     G.projs[G.projs.length-1].energy=true;
   } else if(K==='rBurst'){ // 로봇 탄환 2연발 (두 번째는 gap초 뒤, 첫 번째와 같은 방향)
@@ -2247,27 +2247,27 @@ function castInner(u, sk, h){
   } else if(K==='aWake'){ // 궁수 각성: dur초 동안 바람 화살 + 비행 + 초당 회복
     u.wake={t:sk.dur, heal:sk.heal, acc:0}; u.flyT=Math.max(u.flyT||0,sk.dur); u.flyUp=0;
     windPuff(u.x,u.y,16); G.fx.push({type:'research',x:u.x,y:u.y,t:0.5,max:0.5,col:'255,207,74'});
-  } else if(K==='gSmash'){ // 자이온 내려찍기: 예고 뒤 앞쪽 원
+  } else if(K==='gSmash'){ // 망치 거인 내려찍기: 예고 뒤 앞쪽 원
     const bx=clamp(u.x+cs*sk.off,4,MAP-4), by=clamp(u.y+sn*sk.off,4,MAP-4);
     if(u.giant){ for(const t of foes) if(!t.air && Math.hypot(t.x-bx,t.y-by)-t.r<=sk.r) dealDamage(t,sk.dmg);   // 변신 중: 예고 없이 바로
       G.fx.push({type:'smashFx',x:bx,y:by,r:sk.r,t:0.4,max:0.4}); G.impactT=Math.max(G.impactT,0.06); }
     else G.bolts.push({owner:ownerOf(u), x:bx, y:by, t:sk.delay, max:sk.delay, sk, mul:CAST_MULT, smash:true});
-  } else if(K==='gRock'){ // 자이온 바위 던지기
+  } else if(K==='gRock'){ // 망치 거인 바위 던지기
     spawnProj(u.id,u.x,u.y,ang,{speed:sk.speed,size:sk.size,range:sk.range,dmg:sk.dmg}); const pr=G.projs[G.projs.length-1]; pr.rock=true; pr.rockKb={t:sk.kbTime,b:sk.kbBase};
-  } else if(K==='gRage'){ // 자이온 변신: 도끼 휘두르기 → 변신
+  } else if(K==='gRage'){ // 망치 거인 변신: 도끼 휘두르기 → 변신
     u.axeSpin={t:0, n:0, sk, mul:CAST_MULT};
-  } else if(K==='pShot'){ // 호일드 광자탄 (초신성: 관통 + 1.5배)
+  } else if(K==='pShot'){ // 광자인 광자탄 (초신성: 관통 + 1.5배)
     const nv=!!u.nova; spawnProj(u.id,u.x,u.y,ang,{speed:sk.speed,size:sk.size,range:sk.range,dmg:sk.dmg*(nv?1+u.nova.sk.dmgUp:1),pierce:nv}); const pr=G.projs[G.projs.length-1]; pr.photon=true; if(nv) pr.pierce=true;
-  } else if(K==='pFly'){ // 호일드 비행 돌격
+  } else if(K==='pFly'){ // 광자인 비행 돌격
     const st={type:'streak',x1:u.x,y1:u.y,x2:u.x,y2:u.y,w:u.r*1.4,t:0.3,max:0.3,col:'255,213,79'}; G.fx.push(st);
     u.dash={dx:cs,dy:sn,remain:sk.dist,speed:sk.speed,dmg:sk.dmg,hitR:u.r+3,hitSet:new Set(),fly:true,side:true,streak:st};
-  } else if(K==='pNova'){ // 호일드 초신성
+  } else if(K==='pNova'){ // 광자인 초신성
     u.nova={t:sk.dur, sk}; G.fx.push({type:'novaFx',x:u.x,y:u.y,r:u.r,t:0.5,max:0.5});
-  } else if(K==='mBubble'){ // 멜 물방울: 맞으면 주변에 튐
+  } else if(K==='mBubble'){ // 바다 여왕 물방울: 맞으면 주변에 튐
     spawnProj(u.id,u.x,u.y,ang,{speed:sk.speed,size:sk.size,range:sk.range,dmg:sk.dmg}); const pr=G.projs[G.projs.length-1]; pr.bubble=sk;
-  } else if(K==='mSword'){ // 멜 바다의 호위: 검 넘기기
+  } else if(K==='mSword'){ // 바다 여왕 바다의 호위: 검 넘기기
     const t=seaTarget(u,sk); if(t){ u.seaSword=t; G.fx.push({type:'swordPass',x:u.x,y:u.y,tg:t,t:0.4,max:0.4}); }
-  } else if(K==='mTide'){ // 멜 해일
+  } else if(K==='mTide'){ // 바다 여왕 해일
     (G.tides||(G.tides=[])).push({owner:ownerOf(u), x:u.x, y:u.y, ang, w:sk.w, range:sk.range, speed:sk.speed, dmg:sk.dmg, front:0, hit:new Set(), mul:CAST_MULT});
   } else if(K==='aChain'){ // 수중전사 사슬과 낫: 맞히면 다시 쓰기(끌어오기)
     spawnProj(u.id,u.x,u.y,ang,{speed:sk.speed,size:sk.size,range:sk.range,dmg:sk.dmg,laser:sk.len}); const pr=G.projs[G.projs.length-1]; pr.chain=sk; pr.ck=slotK;
@@ -2279,49 +2279,49 @@ function castInner(u, sk, h){
     const tx=clamp(u.x+cs*sk.dist,u.r,MAP-u.r), ty=clamp(u.y+sn*sk.dist,u.r,MAP-u.r), mx=(u.x+tx)/2, my=(u.y+ty)/2;
     u.dive={t:0, T:sk.T, x0:u.x, y0:u.y, tx, ty}; u.dash=null; u.kb=null;
     (G.whirls||(G.whirls=[])).push({owner:ownerOf(u), x:mx, y:my, t:0, sk, n:0, mul:CAST_MULT});
-  } else if(K==='dSlam'){ // 드롱크 가지 후려치기
+  } else if(K==='dSlam'){ // 나무 정령 가지 후려치기
     const cx=u.x+cs*sk.h/2, cy=u.y+sn*sk.h/2;
     for(const t of foes) if(!t.air && circleInRect(t,cx,cy,ang,sk.h/2,sk.w/2)) dealDamage(t,sk.dmg);
     G.fx.push({type:'dSlamFx',x:u.x,y:u.y,ang,w:sk.w,h:sk.h,t:0.25,max:0.25});
-  } else if(K==='dVine'){ // 드롱크 휘감는 덩굴: 지정 자리 범위 묶기
+  } else if(K==='dVine'){ // 나무 정령 휘감는 덩굴: 지정 자리 범위 묶기
     const D=Math.min(dist,sk.range), tx=clamp(u.x+cs*D,4,MAP-4), ty=clamp(u.y+sn*D,4,MAP-4);
     for(const t of foes) if(!t.air && !t.building && !t.struct && Math.hypot(t.x-tx,t.y-ty)-t.r<=sk.r) applyRoot(t,sk.dur);
     G.fx.push({type:'dVineFx',x:tx,y:ty,r:sk.r,t:0.6,max:0.6});
-  } else if(K==='dForest'){ // 드롱크 숲의 장막
+  } else if(K==='dForest'){ // 나무 정령 숲의 장막
     (G.forests||(G.forests=[])).push({owner:ownerOf(u), x:u.x, y:u.y, r:sk.r, t:sk.dur, max:sk.dur, heal:sk.heal, slow:sk.slow, acc:0});
-  } else if(K==='gnStaff'){ // 제노바 봉 휘두르기: 넓은 부채꼴 + 맞힌 수만큼 회복
+  } else if(K==='gnStaff'){ // 봉술사 봉 휘두르기: 넓은 부채꼴 + 맞힌 수만큼 회복
     let n=0; for(const t of foes) if(!t.air && fanHits(u.x,u.y,ang,sk.r,sk.angle,t)){ dealDamage(t,sk.dmg); n++; }
     if(n>0) heal(u,Math.min(sk.lsMax,n*sk.ls));
     G.fx.push({x:u.x,y:u.y,ang,r:sk.r,angle:sk.angle,t:0.24,max:0.24,color:'155,227,181',sweep:true});
-  } else if(K==='gnVault'){ // 제노바 봉 짚고 넘기: 벽도 넘는 짧은 도약
+  } else if(K==='gnVault'){ // 봉술사 봉 짚고 넘기: 벽도 넘는 짧은 도약
     const tx=clamp(u.x+cs*sk.dist,u.r,MAP-u.r), ty=clamp(u.y+sn*sk.dist,u.r,MAP-u.r), D=Math.hypot(tx-u.x,ty-u.y);
     u.leap=makeLeap(u.x,u.y,tx,ty,ang,Math.max(D,1),{kind:'gnVault',speed:Math.max(D,1)/sk.time,heightK:0.5},null); u.leap.T=sk.time; u.air=true; u.dash=null; u.kb=null;
-  } else if(K==='gnBless'){ // 제노바 기운 불어넣기
+  } else if(K==='gnBless'){ // 봉술사 기운 불어넣기
     const t=blessTarget(u,sk); heal(t,sk.heal); t.bless={t:sk.dur, red:sk.red};
     G.fx.push({type:'blessFx',x:t.x,y:t.y,r:t.r,t:0.5,max:0.5});
-  } else if(K==='hCombo'){ // 저스티스 연타: 1타 직사각형 → 2타 원 → 3타 긴 직사각형 + 넉백
+  } else if(K==='hCombo'){ // 무투가 연타: 1타 직사각형 → 2타 원 → 3타 긴 직사각형 + 넉백
     const st=(u._hcForce!=null)?u._hcForce:hcStage(u); u._hcForce=null; const H=sk.hits[st];
     const hit=t=> H.shape==='circle' ? Math.hypot(t.x-u.x,t.y-u.y)-t.r<=H.r : circleInRect(t,u.x+cs*H.h/2,u.y+sn*H.h/2,ang,H.h/2,H.w/2);
     for(const t of foes) if(!t.air && hit(t)){ dealDamage(t,H.dmg); if(H.kb) knock(t,ang); }
     u.hc={n:(st+1)%sk.hits.length, t:G.time, win:sk.window};
     G.fx.push({type:'hHit',x:u.x,y:u.y,ang,shape:H.shape,w:H.w,h:H.h,r:H.r,last:st===sk.hits.length-1,t:0.22,max:0.22});
-  } else if(K==='hParry'){ // 저스티스 간파: 받아치기 자세
+  } else if(K==='hParry'){ // 무투가 간파: 받아치기 자세
     u.parry={t:sk.win, sk}; u.dash=null;
-  } else if(K==='hSlam'){ // 저스티스 혼격일살: 돌진 → 처음 맞은 적과 함께 도약 → 착지 광역
+  } else if(K==='hSlam'){ // 무투가 혼격일살: 돌진 → 처음 맞은 적과 함께 도약 → 착지 광역
     const mul=CAST_MULT, st={type:'streak',x1:u.x,y1:u.y,x2:u.x,y2:u.y,w:u.r*1.2,t:0.25,max:0.25}; G.fx.push(st);
     const d={dx:cs,dy:sn,remain:sk.dist,speed:sk.speed,dmg:sk.dmg,hitR:u.r,hitSet:new Set(),stopOnHit:true,streak:st};
     d.then=()=>{ if(d.hitT && !d.hitT.dead && !u.dead) startHCarry(u,d.hitT,sk,Math.atan2(d.dy,d.dx),mul); };
     u.dash=d;
-  } else if(K==='sSpear'){ // 샌드림 모래창: 내 병사 모두가 조준 지점 쪽으로 찌름
+  } else if(K==='sSpear'){ // 모래 군주 모래창: 내 병사 모두가 조준 지점 쪽으로 찌름
     for(const so of mySoldiers(u)){ const t=soldierFoe(so,u), tx=t?t.x:u.aimX, ty=t?t.y:u.aimY, a0=Math.atan2(ty-so.y,tx-so.x);   // 떼는 순간: 가장 가까운 적 쪽으로 돌진하며 찌름
       so.face=a0; so.rush={ang:a0, remain:Math.min(sk.adv,Math.hypot(tx-so.x,ty-so.y)), spd:sk.advSpd, tx, ty, sk, mul:CAST_MULT}; }
-  } else if(K==='sSoldier'){ // 샌드림 모래 병사 + 모래바람
+  } else if(K==='sSoldier'){ // 모래 군주 모래 병사 + 모래바람
     const D=Math.min(dist,sk.range), tx=clamp(u.x+cs*D,4,MAP-4), ty=clamp(u.y+sn*D,4,MAP-4);
     const own=ownerOf(u), L=mySoldiers(u); if(L.length>=sk.max){ const old=L[0]; old.dead=true; G.fx.push({type:'sDust',x:old.x,y:old.y,t:0.4,max:0.4}); }
     { const sp=freeSpotNear(tx,ty,sk.size/2); (G.soldiers||(G.soldiers=[])).push({owner:own, x:sp.x, y:sp.y, r:sk.size/2, t:sk.dur, max:sk.dur, face:ang, stabT:0, born:G.time}); }
     G.waves.push({owner:u.id,x:u.x,y:u.y,ang,w:sk.gw,u0:0,u1:sk.range,speed:sk.gspeed,dmg:sk.gdmg,t:0,hit:new Set(),sand:true});
     G.fx.push({type:'sDust',x:tx,y:ty,t:0.4,max:0.4});
-  } else if(K==='sTornado'){ // 샌드림 토네이도: 피해 + 가운데로 끌어당김
+  } else if(K==='sTornado'){ // 모래 군주 토네이도: 피해 + 가운데로 끌어당김
     const D=Math.min(dist,sk.range), tx=clamp(u.x+cs*D,4,MAP-4), ty=clamp(u.y+sn*D,4,MAP-4), caught=[];
     for(const t of foes) if(!t.air && Math.hypot(t.x-tx,t.y-ty)-t.r<=sk.r){ dealDamage(t,sk.dmg); if(!t.building && !t.struct) caught.push(t); }
     (G.tornados||(G.tornados=[])).push({x:tx,y:ty,r:sk.r,t:sk.pull,max:sk.pull,spd:sk.pullSpd,caught});
@@ -2335,12 +2335,12 @@ function castInner(u, sk, h){
     G.fx.push({type:'fearWave',x:u.x,y:u.y,r:sk.r,t:0.5,max:0.5});
   } else if(K==='ghostForm'){ // 고스트 유령 등장!: 켜기/끄기 (지금은 쓰지 않음)
     if(u.ghostOn) ghostOff(u); else ghostOnF(u,sk);
-  } else if(K==='lSword'){ // 라이토 검무: 표식 없으면 작은 피해 + 표식, 있으면 터뜨려 큰 피해
+  } else if(K==='lSword'){ // 반월 검사 검무: 표식 없으면 작은 피해 + 표식, 있으면 터뜨려 큰 피해
     for(const t of foes) if(!t.air && fanHits(u.x,u.y,ang,sk.r,sk.angle,t)) lSlash(u,t,sk);
     G.fx.push({x:u.x,y:u.y,ang,r:sk.r,angle:sk.angle,t:0.2,max:0.2,color:'255,209,102',sweep:true});
-  } else if(K==='lMeteor'){ // 라이토 유성검무: delay초 뒤 (그때의) 내 주위에 피해 + 표식
+  } else if(K==='lMeteor'){ // 반월 검사 유성검무: delay초 뒤 (그때의) 내 주위에 피해 + 표식
     G.bolts.push({owner:ownerOf(u),x:u.x,y:u.y,t:sk.delay,max:sk.delay,sk,mul:1,follow:u,meteor:true});
-  } else if(K==='lDash'){ // 라이토 돌진검무: 짧은 돌진 (피해 없음)
+  } else if(K==='lDash'){ // 반월 검사 돌진검무: 짧은 돌진 (피해 없음)
     u.dash={dx:cs,dy:sn,remain:sk.dist,speed:sk.speed,dmg:0,hitR:0,hitSet:new Set(),noHit:true};
     const st={type:'streak',x1:u.x,y1:u.y,x2:u.x,y2:u.y,w:u.r*1.1,t:0.25,max:0.25}; G.fx.push(st); u.dash.streak=st;
   } else if(K==='windRoll'){ // 궁수 바람 구르기: 조준 방향으로 dist만큼 (피해 없음)
@@ -2391,7 +2391,7 @@ let QUIET=false;   // 미니언끼리 싸울 때는 피해 숫자 생략
 function dealDamage(t, v, noShare){
   if(G.ending || t.dead || t.air || !auth(t)) return;
   if(untouch(t)) return;                      // 고스트 무적(맞은 뒤 2초)·빙의 중: 무적
-  if(t.parry && t.parry.t>0){ parrySuccess(t); return; }   // 저스티스 간파: 흘림
+  if(t.parry && t.parry.t>0){ parrySuccess(t); return; }   // 무투가 간파: 흘림
   if(G.team && !noShare && t.c && !t.dummy){ // 설산전사 수호: 반지름 안 아군 피해의 50%를 대신 받음
     const g=G.fighters.find(f=>f!==t && !f.dead && f.shield && f.shield.share && f.team===t.team && Math.hypot(f.x-t.x,f.y-t.y)<=f.shield.r);
     if(g){ dealDamage(g, v*g.shield.share, true); v*=1-g.shield.share; } }
@@ -2404,10 +2404,10 @@ function dealDamage(t, v, noShare){
   if(t.curse) mult*=1+t.curse.dmgUp;        // 따끔한 훈육 +30%
   if(fluidOn(t)) mult*=1-passiveOf(t,'fluid').red;  // 유체화 -15%
   mult*=possMul(t,false);                     // 고스트 빙의: 아군 -10% / 적 +10%
-  if(t.bless) mult*=1-t.bless.red;            // 제노바 기운 불어넣기 -15%
-  { const ss=seaSwordOf(t); if(ss) mult*=1-ss.red; }   // 멜 바다의 검 -10%
-  if(t.nova) mult*=1-t.nova.sk.red;            // 호일드 초신성 -30%
-  if(rootedOn(t)) mult*=1-passiveOf(t,'rooted').red;   // 드롱크 뿌리내림 -30%
+  if(t.bless) mult*=1-t.bless.red;            // 봉술사 기운 불어넣기 -15%
+  { const ss=seaSwordOf(t); if(ss) mult*=1-ss.red; }   // 바다 여왕 바다의 검 -10%
+  if(t.nova) mult*=1-t.nova.sk.red;            // 광자인 초신성 -30%
+  if(rootedOn(t)) mult*=1-passiveOf(t,'rooted').red;   // 나무 정령 뿌리내림 -30%
   const z=!t.building && myZone(t); if(z) mult*=1-z.reduce;   // 영혼 영역 안 -15%
   let d=v*mult*CAST_MULT;
   if(t.barrier>0){ const ab=Math.min(t.barrier,d); t.barrier-=ab; d-=ab; // 보호막이 먼저 막음
@@ -2429,7 +2429,7 @@ function heal(t, v, silent, selfRegen){
   if(G.ending || t.building || t.dead || t.decoy || t.linked || !auth(t)) return 0; // 신전·연동 중은 회복 불가
   if(t.curse) v*=1-t.curse.healRed;              // 따끔한 훈육: 받는 회복 -20%
   v*=possMul(t,true);                            // 고스트 빙의: 아군 +10% / 적 -10%
-  if(!selfRegen && hollowOn(t)) v*=1-hollowOf(t).healRed;   // 저스티스 천여주박: 받는 회복 -50%
+  if(!selfRegen && hollowOn(t)) v*=1-hollowOf(t).healRed;   // 무투가 천여주박: 받는 회복 -50%
   const b=t.hp; t.hp=Math.min(t.maxHp,t.hp+v); const got=t.hp-b;
   if(!silent && got>0.05) G.texts.push({x:t.x+4, y:t.y-t.r, label:'+'+fmt(got), color:'#6dff7a', t:0.8, max:0.8});
   return got;
@@ -2579,7 +2579,7 @@ function updateDagger(u,dt){
     if(d.state==='ground') break;
   }
   if(d.state==='ground'){ d.landAng=d.spin; const f=freeSpotNear(d.x,d.y,1); d.x=f.x; d.y=f.y;
-    if(!A.step){ smoke(d.x,d.y); u.dagger={state:'hand',id:d.id}; } } // 스페이스가 복사한 단검: 떨어지면 사라짐
+    if(!A.step){ smoke(d.x,d.y); u.dagger={state:'hand',id:d.id}; } } // 카피 전사가 복사한 단검: 떨어지면 사라짐
 }
 
 // ================= 도약·물기둥 =================
@@ -2794,7 +2794,7 @@ function updateVortex(dt){
 }
 // 영혼 세계로: 은신 + 분신 (분신 = 시작 위치 중심으로 내 위치를 ±rot° 돌린 곳)
 function updateRegen(){ for(const r of G.regen){ if(G.time<r.at) continue; r.done=true; if(!r.u.dead && !(r.u.silenceT>0)) heal(r.u,r.amt,undefined,true); } /* 봉인 중에 돌아온 회복은 사라짐 */ G.regen=G.regen.filter(r=>!r.done); }
-// ===== 자이온: 도끼 휘두르기 · 변신 =====
+// ===== 망치 거인: 도끼 휘두르기 · 변신 =====
 function updateAxeSpin(u,dt){ const A=u.axeSpin, sk=A.sk; if(u.dead){ u.axeSpin=null; return; } A.t+=dt;
   while(A.n<sk.n && A.t>=sk.tick*(A.n+1)){ A.n++; const o=CAST_MULT; CAST_MULT=A.mul||1;
     try{ for(const t of foesOf(u)) if(!t.dead && !t.air && Math.hypot(t.x-u.x,t.y-u.y)-t.r<=sk.r){ dealDamage(t,sk.dmg); if(auth(t) && !hollowOn(t) && !t.building) t.slowFx={t:sk.slowDur, amt:sk.slow}; } } finally{ CAST_MULT=o; }
@@ -2804,7 +2804,7 @@ function startGiant(u,sk){ if(u.giant) endGiant(u); const gh=sk.hp+(u.hpBonus||0
   u.giant={t:sk.dur, speed:sk.speed, baseHp:u.maxHp, baseW:u.weight}; u.maxHp=gh; if(add>0 && auth(u)) u.hp+=add; u.weight=sk.weight;
   G.fx.push({type:'novaFx',x:u.x,y:u.y,r:u.r,t:0.5,max:0.5,col:'192,57,43'}); G.texts.push({x:u.x,y:u.y-u.r-10,label:'변신!',color:'#ff7b6b',t:0.8,max:0.8}); }
 function endGiant(u){ const g=u.giant; if(!g) return; u.giant=null; u.maxHp=g.baseHp; u.weight=g.baseW; if(u.hp>u.maxHp) u.hp=u.maxHp; }
-// ===== 멜: 바다의 검 · 해일 =====
+// ===== 바다 여왕: 바다의 검 · 해일 =====
 function seaTarget(u,sk){ let best=null, bd=1e9;
   for(const t of [u,...alliesOf(u)]){ if(!t || t.dead || t.building || t.decoy || !t.maxHp || untouch(t)) continue;
     if(t!==u && Math.hypot(t.x-u.x,t.y-u.y)-t.r>sk.range) continue; const d=Math.hypot(t.x-u.aimX,t.y-u.aimY); if(d-t.r>sk.pick) continue; if(d<bd){ bd=d; best=t; } }
@@ -2831,7 +2831,7 @@ function updateWhirls(dt){ if(!G.whirls) return;
       if(own){ const o=CAST_MULT; CAST_MULT=w.mul||1; try{ for(const t of foesOf(own)) if(!t.dead && !t.air && Math.hypot(t.x-w.x,t.y-w.y)-t.r<=A.br) dealDamage(t,A.bdmg); } finally{ CAST_MULT=o; } } }
     if(Math.random()<0.7){ const a=Math.random()*Math.PI*2, rr=A.wr*Math.sqrt(Math.random()); G.drops.push({x:w.x+Math.cos(a)*rr,y:w.y+Math.sin(a)*rr,vx:-Math.sin(a)*50,vy:Math.cos(a)*50,r:0.9,t:0.4,max:0.4,col:Math.random()<0.6?'79,179,255':'225,248,255'}); } }
   G.whirls=G.whirls.filter(w=>!w.done); }
-// ===== 드롱크 =====
+// ===== 나무 정령 =====
 const rootedOn=u=>{ const P=passiveOf(u,'rooted'); return !!(P && (u.stillT||0)>=P.still && !u.dead); };
 function applyRoot(t,dur){ if(G.ending || t.dead || t.building || t.decoy || !auth(t) || untouch(t) || hollowOn(t)) return;
   dur*=possMul(t,false); t.rootT=Math.max(t.rootT||0,dur); }
@@ -2842,7 +2842,7 @@ function updateForest(dt){ if(!G.forests) return;
     while(f.acc>=0.5){ f.acc-=0.5; if(!o) continue; for(const a of [o,...alliesOf(o)]) if(a && !a.dead && a.maxHp && !a.building && Math.hypot(a.x-f.x,a.y-f.y)-a.r<=f.r) heal(a,f.heal*0.5,true); }
     if(Math.random()<0.5){ const an=Math.random()*Math.PI*2, rr=f.r*Math.sqrt(Math.random()); G.drops.push({x:f.x+Math.cos(an)*rr,y:f.y+Math.sin(an)*rr,vx:0,vy:-12,r:1,t:0.6,max:0.6,col:Math.random()<0.5?'124,194,106':'184,242,140'}); } }
   G.forests=G.forests.filter(f=>f.t>0); }
-// ===== 제노바 =====
+// ===== 봉술사 =====
 function blessTarget(u,sk){ let best=null, bd=1e9;
   for(const t of alliesOf(u)){ if(!t || t.dead || t.building || t.decoy || !t.maxHp || untouch(t)) continue;
     if(Math.hypot(t.x-u.x,t.y-u.y)-t.r>sk.range) continue; const d=Math.hypot(t.x-u.aimX,t.y-u.aimY); if(d-t.r>sk.pick) continue; if(d<bd){ bd=d; best=t; } }
@@ -2852,7 +2852,7 @@ function aiSeaTarget(u,sk){ if(u.seaSword==null) u.seaSword=u; const cur=u.seaSw
   if(c) return c; if(cur!==u && (cur.dead || cur.hp>cur.maxHp*0.9)) return u; return null; }
 function aiBlessTarget(u,sk){ const c=[u,...alliesOf(u).filter(t=>t && !t.dead && t.maxHp && !t.building && !t.decoy && Math.hypot(t.x-u.x,t.y-u.y)-t.r<=sk.range)];
   return c.filter(t=>t.hp<t.maxHp*0.7).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0] || null; }
-// ===== 저스티스 =====
+// ===== 무투가 =====
 const hollowOf=u=>u && u.c && ((u.c.passive && u.c.passive.kind==='hollow') ? u.c.passive : (u.c.passives||[]).find(q=>q.kind==='hollow'));
 const hollowOn=u=>!!hollowOf(u);   // 봉인돼도 꺼지지 않음 (에너지가 0이라 봉인할 게 없음)
 function hcStage(u){ return (u.hc && G.time-u.hc.t<=u.hc.win) ? u.hc.n : 0; }
@@ -2874,7 +2874,7 @@ function hLand(u,L){ const sk=L.atk.sk, m=L.mult||1, t=u.carryT; u.carryT=null;
   if(t){ t.x=L.tx+Math.cos(L.ang)*(u.r+t.r); t.y=L.ty+Math.sin(L.ang)*(u.r+t.r); releaseCarry(t); }
   for(const e of foesOf(u)) if(!e.dead && !e.air && Math.hypot(e.x-L.tx,e.y-L.ty)-e.r<=sk.lr) dealDamage(e,sk.ldmg*m);
   G.fx.push({type:'hLandFx',x:L.tx,y:L.ty,r:sk.lr,t:0.45,max:0.45}); G.impactT=IMPACT_TIME; }
-// ===== 샌드림 =====
+// ===== 모래 군주 =====
 function soldierStab(so,R){ const own=byId(so.owner), sk=R.sk; if(!own || G.ending) return;
   const a2=Math.hypot(R.tx-so.x,R.ty-so.y)>4 ? Math.atan2(R.ty-so.y,R.tx-so.x) : R.ang, c2=Math.cos(a2), s2=Math.sin(a2), cx=so.x+c2*sk.h/2, cy=so.y+s2*sk.h/2;
   so.face=a2; so.stabT=0.25;
@@ -2944,14 +2944,14 @@ function updateGhost(u,dt){ if(u.gInvT>0) u.gInvT=Math.max(0,u.gInvT-dt); if(u.g
   if(u.ghostOn){ u.gGauge-=gs.drain*dt; if(u.gGauge<=0){ u.gGauge=0; ghostOff(u); } }
   else u.gGauge=Math.min(gs.gauge,u.gGauge+gs.charge*dt);
 }
-// 라이토 표식: 쓴 사람(by)의 검무로만 터짐, until(게임 시각)까지 유지
+// 반월 검사 표식: 쓴 사람(by)의 검무로만 터짐, until(게임 시각)까지 유지
 const lMarked=(t,by)=>!!(t.lMark && G.time<t.lMark.until && (by==null || t.lMark.by===by));
 function lMarkOn(u,t,dur){ if(t.dead || t.decoy) return; t.lMark={by:ownerOf(u), until:G.time+dur}; }
 function lMarkDur(u){ const s=u.c && u.c.skills.find(q=>q.kind==='lSword'); return s?s.markDur:4; }
 function lSlash(u,t,sk){
   if(lMarked(t,ownerOf(u))){ t.lMark=null; dealDamage(t,sk.pop); G.fx.push({type:'lPop',x:t.x,y:t.y,r:t.r,t:0.35,max:0.35}); sparks(t.x,t.y,12,0,Math.PI,40,140); }
   else { dealDamage(t,sk.dmg); lMarkOn(u,t,sk.markDur); } }
-function updateBolts(dt){ // 에너지 폭파: 예고 뒤 떨어짐 (라이토 유성검무: 쓴 사람을 따라다님)
+function updateBolts(dt){ // 에너지 폭파: 예고 뒤 떨어짐 (반월 검사 유성검무: 쓴 사람을 따라다님)
   for(const b of G.bolts){ if(b.follow){ if(b.follow.dead){ b.done=true; continue; } b.x=b.follow.x; b.y=b.follow.y; }
     b.t-=dt; if(b.t>0) continue; b.done=true; const A=b.sk, own=byId(b.owner);
     if(b.smash){ for(const t of foesOf(own)) if(!t.air && Math.hypot(t.x-b.x,t.y-b.y)-t.r<=A.r) dealDamage(t,A.dmg*b.mul);
@@ -3153,7 +3153,7 @@ function endGame(win, sub){
 
 // ================= 매 프레임 =================
 function moveSpeed(u){
-  let s=u.giant ? u.giant.speed : u.c.speed;   // 자이온 변신: 이동속도 55
+  let s=u.giant ? u.giant.speed : u.c.speed;   // 망치 거인 변신: 이동속도 55
   const sk=effSkill(u);
   if(sk.kind==='arrow' && u.held && canAct(u)){ const t=Math.min(sk.maxT,u.holdT); s=u.c.speed-(u.c.speed-sk.slowTo)*(t/sk.maxT); } // 충전할수록 느려짐
   if(u.awakeOn) s=sk.speed;                                                    // 궁수 각성 50
@@ -3171,7 +3171,7 @@ function moveSpeed(u){
   const bk=bkTier(u); if(bk) s*=1+bk.spd;                                      // 광폭화 +10% / +20%
   if(u.swRush) s*=1+u.swRush.up;                                               // 검 던진 뒤 +20%
   if(u.chill) s*=Math.max(0,1-u.chill.slow*u.chill.n);                          // 고스트 한기: 겹마다 -10%
-  { const f=inEnemyForest(u); if(f) s*=1-f.slow; }                               // 드롱크 숲의 장막 -30%
+  { const f=inEnemyForest(u); if(f) s*=1-f.slow; }                               // 나무 정령 숲의 장막 -30%
   s*=CFG.moveMul;                                                              // 모든 이동속도 배율
   return s;
 }
@@ -3191,7 +3191,7 @@ function tickFighter(u,dt){
   if(u.axeSpin) updateAxeSpin(u,dt);
   if(u.giant){ u.giant.t-=dt; if(u.giant.t<=0 || u.dead) endGiant(u); }
   if(!u.remote && !u.building && !u.struct){ u.x=clamp(u.x,PLAY.x0+u.r,PLAY.x1-u.r); u.y=clamp(u.y,PLAY.y0+u.r,PLAY.y1-u.r); }   // 맵 밖으로 못 나감
-  { const mv=u._lx==null || Math.hypot(u.x-u._lx,u.y-u._ly)>0.02 || u.dash || u.leap || u.kb; u.stillT=mv?0:(u.stillT||0)+dt; u._lx=u.x; u._ly=u.y; }   // 드롱크 뿌리내림: 멈춘 시간
+  { const mv=u._lx==null || Math.hypot(u.x-u._lx,u.y-u._ly)>0.02 || u.dash || u.leap || u.kb; u.stillT=mv?0:(u.stillT||0)+dt; u._lx=u.x; u._ly=u.y; }   // 나무 정령 뿌리내림: 멈춘 시간
   if(hollowOn(u)){ u.silenceT=0; u.curse=null; u.mind=null; u.hex=null; u.slowFx=null; u.chill=null; u.rootT=0; }   // 천여주박: 에너지 디버프 즉시 풀림
   if(u.poss) updatePossess(u,dt);
   { const ph=phase(u); if(u._ph && !ph && !u.remote && !u.leap && circleHitsTerrain(u.x,u.y,u.r)){ const f=freeSpotNear(u.x,u.y,u.r); u.x=f.x; u.y=f.y; } u._ph=ph; }   // 실체가 다시 생기면 벽 밖으로
@@ -3210,12 +3210,12 @@ function tickFighter(u,dt){
   if(u.held) u.holdT+=dt;
   updateGhost(u,dt);
   let cdRate=u.mind?1-u.mind.cdSlow:1;   // 정신 공격 디버프: 쿨타임이 느리게 참
-  { const ss=seaSwordOf(u); if(ss) cdRate/=1-ss.cdUp; }   // 멜 바다의 검: 쿨타임 -10%
+  { const ss=seaSwordOf(u); if(ss) cdRate/=1-ss.cdUp; }   // 바다 여왕 바다의 검: 쿨타임 -10%
   u.sinceAtk+=dt*cdRate;
   if(u.cds) for(let i=0;i<u.cds.length;i++) if(u.cds[i]>0) u.cds[i]=Math.max(0,u.cds[i]-dt*cdRate);
   if(u.cardCd) for(const k in u.cardCd){ u.cardCd[k]-=dt*cdRate; if(u.cardCd[k]<=0) delete u.cardCd[k]; }
   if(u.ammo) for(let i=0;i<u.ammo.length;i++){ const a=u.ammo[i], s=u.c.skills[i]; if(!a||!s||!s.ammo) continue;   // 탄환 충전
-    if(s.ammoAll){ if(a.n<=0){ a.t+=dt*cdRate; if(a.t>=s.reload){ a.n=s.ammo; a.t=0; } } else a.t=0; continue; }   // 라이토 돌진검무: 다 쓰면 reload초 뒤 한꺼번에
+    if(s.ammoAll){ if(a.n<=0){ a.t+=dt*cdRate; if(a.t>=s.reload){ a.n=s.ammo; a.t=0; } } else a.t=0; continue; }   // 반월 검사 돌진검무: 다 쓰면 reload초 뒤 한꺼번에
     if(a.n<s.ammo){ a.t+=dt*cdRate; while(a.t>=s.reload && a.n<s.ammo){ a.t-=s.reload; a.n++; } } if(a.n>=s.ammo) a.t=0; }
   if(u.morph){ const bc=u.morph.base.cds; for(let i=0;i<bc.length;i++) if(bc[i]>0) bc[i]=Math.max(0,bc[i]-dt*cdRate);   // 변신 중에도 원래 스킬 쿨타임은 돎
     u.morph.t-=dt; if(u.morph.t<=0 && !u.remote) unmorph(u); }
@@ -3251,7 +3251,7 @@ function moveFighter(u,dt){
     const px=u.x, py=u.y;
     u.x=L.x0+(L.tx-L.x0)*q; u.y=L.y0+(L.ty-L.y0)*q; u.z=leapZ(L);
     if(L.atk.kind==='eLeap' && circleHitsTerrain(u.x,u.y,u.r,'dash')){ u.x=px; u.y=py; L.tx=u.x; L.ty=u.y; landLeap(u); return; }   // 에너지 돌진: 벽에 막힘
-    if(L.atk.kind==='eLeap'){ // 스페이스 에너지 돌진: 가장 먼저 닿은 적 하나에만 피해
+    if(L.atk.kind==='eLeap'){ // 카피 전사 에너지 돌진: 가장 먼저 닿은 적 하나에만 피해
       if(!L.hitDone){ const t=nearestFoe(u,u.x,u.y,q=>!q.dead && !q.air && Math.hypot(q.x-u.x,q.y-u.y)<q.r+u.r);
         if(t){ L.hitDone=true; dealDamage(t,L.atk.dmg*(L.mult||1)); energyBurst(t.x,t.y,16,70); G.impactT=IMPACT_TIME*0.6; L.tx=u.x; L.ty=u.y; landLeap(u); return; } } // 처음 닿은 적에서 멈춤
       u.z=0;   // 땅 위로 돌진 (뜨지 않음): 잔상 + 뒤로 흩어지는 에너지
@@ -3287,7 +3287,7 @@ function moveFighter(u,dt){
     if(blocked || d.remain<=1e-6){ u.dash=null; if(!phase(u)){ const f=freeSpotNear(u.x,u.y,u.r); u.x=f.x; u.y=f.y; } else { u.x=clamp(u.x,u.r,MAP-u.r); u.y=clamp(u.y,u.r,MAP-u.r); } if(d.then && !u.dead && !G.ending) d.then(); }
     return;
   }
-  if(u.rootT>0) return;   // 드롱크 덩굴에 묶임: 걸을 수 없음
+  if(u.rootT>0) return;   // 나무 정령 덩굴에 묶임: 걸을 수 없음
   // 컴퓨터: 누르고 있는 동안 목표 쪽으로 이동 / 사람: 이동 입력(WASD·이동 스틱)으로 이동 (스킬 장전과 따로)
   const mv=u.mv, moving=!!(mv && (mv.x||mv.y));
   if(u.ai ? !u.held : !moving) return;
@@ -3517,7 +3517,7 @@ function aiUsable(u,i){ const s=u.c.skills[i]; if(!s || s.kind==='none') return 
   if(s.ammo && !ammoOk(u,i)) return false;
   if(s.kind==='sSpear' && !mySoldiers(u).length) return false;
   if(s.kind==='gnBless' && !aiBlessTarget(u,s)) return false;
-  if(s.kind==='mSword' && !aiSeaTarget(u,s)) return false;   // 멜: 검을 넘길 다친 아군이 있을 때만   // 제노바: 다친 아군(나 포함)이 있을 때만   // 샌드림: 병사가 있어야 창을 씀
+  if(s.kind==='mSword' && !aiSeaTarget(u,s)) return false;   // 바다 여왕: 검을 넘길 다친 아군이 있을 때만   // 봉술사: 다친 아군(나 포함)이 있을 때만   // 모래 군주: 병사가 있어야 창을 씀
   if(s.kind==='ghostForm' && (u.ghostOn || gGauge(u,s)<60)) return false;   // 고스트: 게이지가 넉넉할 때만 유령 상태로 (끄는 건 게이지가 알아서)
   if(s.kind==='possess' && !aiPossTarget(u,s)) return false;
   if(s.kind==='copy' && (u.cds[i]||0)>0) return false;   // 카피: 쿨타임이 돌면 카드 고르기
@@ -3532,7 +3532,7 @@ function aiPick(u,d,vis){
   for(let i=0;i<n;i++){ if(!aiUsable(u,i)) continue; const s=u.c.skills[i], left=u.cds[i]||0;
     if(left<sb){ sb=left; soon=i; }
     if(left>0.3) continue;
-    if((s.kind==='lDash'||s.kind==='gnVault') && d<30) continue;   // 라이토 돌진: 이미 붙어 있으면 안 고름
+    if((s.kind==='lDash'||s.kind==='gnVault') && d<30) continue;   // 반월 검사 돌진: 이미 붙어 있으면 안 고름
     const pl=aiPlan(u,s,d), inBand=d>=pl.lo && d<=pl.hi;
     const sc=(pl.fire&&vis?3:inBand?1.5:0) + (s.cd||0)/maxCd*2 + Math.random()*0.8 - left;
     if(sc>bs){ bs=sc; best=i; } }
@@ -3707,7 +3707,7 @@ function render(){
 
   // 물결
   for(const wv of G.waves){
-    if(wv.sand){ const front=Math.min(wv.u1,wv.speed*wv.t)*S, hw=wv.w/2*S;   // 샌드림 모래바람
+    if(wv.sand){ const front=Math.min(wv.u1,wv.speed*wv.t)*S, hw=wv.w/2*S;   // 모래 군주 모래바람
       ctx.save(); ctx.translate(sx(wv.x),sy(wv.y)); ctx.rotate(wv.ang);
       const g=ctx.createLinearGradient(Math.max(0,front-30*S),0,front,0); g.addColorStop(0,'rgba(226,184,107,0)'); g.addColorStop(1,'rgba(226,184,107,0.45)');
       ctx.fillStyle=g; ctx.fillRect(Math.max(0,front-30*S),-hw,Math.min(front,30*S),2*hw);
@@ -4030,7 +4030,7 @@ function render(){
     ctx.fillStyle = pr.owner==='b' ? '#e24a4a' : pr.owner==='m' ? '#2b1d0e' : (pr.pierce?'#ff9a2e':'#b98cff');
     ctx.beginPath(); ctx.arc(sx(pr.x),sy(pr.y),pr.r*S,0,Math.PI*2); ctx.fill();
   }
-  // 멜 해일
+  // 바다 여왕 해일
   for(const T of (G.tides||[])){ const c=Math.cos(T.ang), sn=Math.sin(T.ang), hw=T.w/2*S, F=T.front*S;
     ctx.save(); ctx.translate(sx(T.x),sy(T.y)); ctx.rotate(T.ang);
     const g=ctx.createLinearGradient(Math.max(0,F-36*S),0,F,0); g.addColorStop(0,'rgba(47,127,209,0)'); g.addColorStop(1,'rgba(47,127,209,0.55)');
@@ -4047,12 +4047,12 @@ function render(){
     ctx.restore(); ctx.lineCap='butt';
     ctx.strokeStyle='rgba(240,252,255,0.8)'; ctx.lineWidth=2; path(); ctx.stroke();   // 물거품 테두리
     ctx.strokeStyle='rgba(255,224,102,0.9)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(X,Y,R+4,-Math.PI/2,-Math.PI/2+Math.PI*2*k); ctx.stroke(); }
-  // 드롱크 숲의 장막
+  // 나무 정령 숲의 장막
   for(const f of (G.forests||[])){ const k=Math.min(1,f.t/0.4), X=sx(f.x), Y=sy(f.y), R=f.r*S;
     ctx.fillStyle=`rgba(124,194,106,${0.16*k})`; ctx.beginPath(); ctx.arc(X,Y,R,0,Math.PI*2); ctx.fill();
     ctx.strokeStyle=`rgba(63,122,58,${0.7*k})`; ctx.lineWidth=2.5; ctx.setLineDash([6,5]); ctx.beginPath(); ctx.arc(X,Y,R,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
     ctx.strokeStyle=`rgba(255,255,255,${0.6*k})`; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(X,Y,R+3,-Math.PI/2,-Math.PI/2+Math.PI*2*(f.t/f.max)); ctx.stroke(); }
-  // 샌드림 모래 병사 · 토네이도
+  // 모래 군주 모래 병사 · 토네이도
   for(const tn of (G.tornados||[])){ const k=tn.t/tn.max, X=sx(tn.x), Y=sy(tn.y), R=tn.r*S, a0=performance.now()/1000*7;
     ctx.fillStyle=`rgba(226,184,107,${0.12+0.12*k})`; ctx.beginPath(); ctx.arc(X,Y,R,0,Math.PI*2); ctx.fill();
     ctx.strokeStyle=`rgba(201,162,90,${0.5+0.4*k})`; ctx.lineWidth=2.5;
@@ -4172,7 +4172,7 @@ function render(){
       ctx.strokeStyle=`rgba(185,163,255,${0.9*k})`; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(X,Y,R,0,Math.PI*2); ctx.stroke(); }
     else if(f.type==='ghostPuff'){ if(f.own){ const o=byId(f.own); if(o && !sameTeam(o,p)) continue; } const k=f.t/f.max, X=sx(f.x), Y=sy(f.y);   // 유령 투명해짐 (적에겐 안 보임)
       for(let i=0;i<8;i++){ const a=i*Math.PI/4, L=(f.r+(1-k)*14)*S; ctx.fillStyle=`rgba(223,230,242,${0.6*k})`; ctx.beginPath(); ctx.arc(X+Math.cos(a)*L,Y+Math.sin(a)*L,3*k+1,0,Math.PI*2); ctx.fill(); } }
-    else if(f.type==='lPop'){ const k=f.t/f.max, X=sx(f.x), Y=sy(f.y);   // 라이토 표식 터짐
+    else if(f.type==='lPop'){ const k=f.t/f.max, X=sx(f.x), Y=sy(f.y);   // 반월 검사 표식 터짐
       ctx.strokeStyle=`rgba(255,209,102,${k})`; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(X,Y,(f.r+4+(1-k)*14)*S,0,Math.PI*2); ctx.stroke();
       ctx.strokeStyle=`rgba(255,255,255,${k})`; ctx.lineWidth=2.5; for(let i=0;i<4;i++){ const a=i*Math.PI/2+Math.PI/4, L=(f.r+6+(1-k)*10)*S; ctx.beginPath(); ctx.moveTo(X+Math.cos(a)*L*0.4,Y+Math.sin(a)*L*0.4); ctx.lineTo(X+Math.cos(a)*L,Y+Math.sin(a)*L); ctx.stroke(); } }
     else if(f.type==='lMeteorFx'){ const k=f.t/f.max, X=sx(f.x), Y=sy(f.y);   // 유성검무 착지
@@ -4239,7 +4239,7 @@ function render(){
       for(let i=0;i<6;i++){ const a=t*3+i*Math.PI/3, L1=u.r*S+6, L2=u.r*S+10+3*ph; ctx.strokeStyle='rgba(255,159,28,0.8)'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(X+Math.cos(a)*L1,Y+Math.sin(a)*L1); ctx.lineTo(X+Math.cos(a)*L2,Y+Math.sin(a)*L2); ctx.stroke(); } }
     if(u.giant){ ctx.strokeStyle='rgba(192,57,43,0.85)'; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(X,Y,u.r*S+5,0,Math.PI*2); ctx.stroke(); }   // 변신
     if(u.axeSpin && !isStick(u)){ const a=t*14; ctx.save(); ctx.translate(X,Y); ctx.rotate(a); ctx.strokeStyle='#7a5a3a'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(u.axeSpin.sk.r*S*0.8,0); ctx.stroke(); ctx.fillStyle='#c9ced6'; ctx.beginPath(); ctx.arc(u.axeSpin.sk.r*S*0.8,0,5,0,Math.PI*2); ctx.fill(); ctx.restore(); }   // 도끼 휘두르기
-    if(u.c && u.c.skills.some(q=>q.kind==='mSword')){ seaSwordOf(u); const hd=(u.seaSword && !u.seaSword.dead)?u.seaSword:u, ST2=STICK_STYLE[u.key]||{};   // 바다의 검: 멜의 손에 있거나, 넘긴 대상에게 직접 날아가 옆에 떠 있음
+    if(u.c && u.c.skills.some(q=>q.kind==='mSword')){ seaSwordOf(u); const hd=(u.seaSword && !u.seaSword.dead)?u.seaSword:u, ST2=STICK_STYLE[u.key]||{};   // 바다의 검: 바다 여왕의 손에 있거나, 넘긴 대상에게 직접 날아가 옆에 떠 있음
       const dS=Math.min(0.05,t-(u._swT||t)); u._swT=t; if(!u._sw) u._sw={x:u.x,y:u.y,h:0,inHand:true,ang:-Math.PI/2};
       const W=u._sw, tx=hd===u?u.x:hd.x+hd.r+4, ty=hd===u?u.y:hd.y, th=hd===u?0:hd.r*1.1+Math.sin(t*2.6)*1.2;
       if(hd===u && W.inHand){ W.x=u.x; W.y=u.y; W.h=0; }
@@ -4272,7 +4272,7 @@ function render(){
     if(u.possBy && u.possBy.g && u.possBy.g.poss && u.possBy.g.poss.t===u){ const al=u.possBy.ally, ph=(t*1.5)%1;   // 빙의당함: 몸 위로 유령 기운
       ctx.strokeStyle=al?`rgba(205,184,255,${0.9*(1-ph)})`:`rgba(255,140,200,${0.9*(1-ph)})`; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(X,Y,u.r*S*(1.1+ph*0.8),0,Math.PI*2); ctx.stroke();
       ctx.fillStyle='rgba(223,230,242,0.55)'; ctx.beginPath(); ctx.arc(X,Y-u.r*S-3+Math.sin(t*4)*2,4,Math.PI,0); ctx.lineTo(X+4,Y-u.r*S+3); ctx.lineTo(X-4,Y-u.r*S+3); ctx.closePath(); ctx.fill(); }
-    if(lMarked(u)){ const R=u.r*S+7, a0=t*3; ctx.strokeStyle='rgba(255,209,102,0.95)'; ctx.lineWidth=2.5;   // 라이토 표식: 도는 검 네 자루
+    if(lMarked(u)){ const R=u.r*S+7, a0=t*3; ctx.strokeStyle='rgba(255,209,102,0.95)'; ctx.lineWidth=2.5;   // 반월 검사 표식: 도는 검 네 자루
       for(let i=0;i<4;i++){ const a=a0+i*Math.PI/2, x=X+Math.cos(a)*R, y=Y+Math.sin(a)*R; ctx.beginPath(); ctx.moveTo(x-Math.cos(a)*4,y-Math.sin(a)*4); ctx.lineTo(x+Math.cos(a)*4,y+Math.sin(a)*4); ctx.stroke(); }
       ctx.strokeStyle='rgba(43,108,176,0.6)'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(X,Y,R,0,Math.PI*2); ctx.stroke(); }
     if(u.zMark){ ctx.strokeStyle='rgba(182,255,74,0.95)'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(X,Y,u.r*S+6+Math.sin(t*10)*1.5,0,Math.PI*2); ctx.stroke(); }
@@ -4310,7 +4310,7 @@ function render(){
   }
   ctx.globalAlpha=1;
 
-  // 스페이스 카피: 지정한 대상 / 지금 누르면 지정될 대상이 반짝임 (몸 위에 그림)
+  // 카피 전사 카피: 지정한 대상 / 지금 누르면 지정될 대상이 반짝임 (몸 위에 그림)
   // 매드 사이언티스트 연구도 같은 방식 (아군 지정)
   if(!p.dead && !G.over){ const s=effSkill(p), mkC=copyMarkOf(p), mkR=resMarkOf(p); let t=null;
     const aiming=p.held && isPickSkill(s);   // 모든 지정형 스킬: 누르는 동안 지정될 대상을 하얗게, 없으면 하얀 포인터
@@ -4364,7 +4364,7 @@ function pickTargetOf(p,s){ switch(s.kind){
   case 'possess': return possTarget(p,s); case 'gnBless': return blessTarget(p,s); case 'mSword': return seaTarget(p,s); case 'stealth': return s.range ? blessTarget(p,s) : null; }
   return null; }
 const isPickSkill=s=>['research','copy','mindAttack','possess','gnBless','mSword'].includes(s.kind) || (s.kind==='stealth' && !!s.range);
-function copySparkle(t,sx,sy,k){   // 스페이스 카피 대상 반짝임 (몸 위 빛 + 깜빡이는 테두리 + 반짝이 별)
+function copySparkle(t,sx,sy,k){   // 카피 전사 카피 대상 반짝임 (몸 위 빛 + 깜빡이는 테두리 + 반짝이 별)
   const now=performance.now()/1000, a=0.5+0.5*Math.sin(now*10), X=sx(t.x), Y=sy(t.y), R=t.r*S;
   ctx.save(); ctx.globalAlpha=(0.15+0.55*a)*k; ctx.fillStyle='#ffffff'; ctx.beginPath(); ctx.arc(X,Y,R+2,0,Math.PI*2); ctx.fill();
   ctx.globalAlpha=(0.5+0.5*a)*k; ctx.strokeStyle='#ffffff'; ctx.lineWidth=3; ctx.shadowColor='rgba(255,255,255,0.9)'; ctx.shadowBlur=14; ctx.beginPath(); ctx.arc(X,Y,R+5,0,Math.PI*2); ctx.stroke();
@@ -4576,7 +4576,7 @@ function drawMarks(u,X,Y){
   let x=X-tw/2;
   tags.forEach((t,i)=>{ ctx.fillStyle='rgba(20,22,30,0.75)'; ctx.fillRect(x,Y-13,ws[i],11); ctx.fillStyle=t[1]; ctx.fillText(t[0],x+3,Y-2.5); x+=ws[i]+2; });
 }
-// 캐릭터 몸 색: 스페이스는 흰빛 + 연한 무지개 (천천히 돎)
+// 캐릭터 몸 색: 카피 전사는 흰빛 + 연한 무지개 (천천히 돎)
 const RAINBOW=['#ffffff','#ffd3df','#ffe6c8','#fff7c4','#d6f7d6','#cfeeff','#e2d9ff','#ffffff'];
 function unitFill(u,x,y){
   if(!u.c.rainbow) return u.c.color;
@@ -4585,7 +4585,7 @@ function unitFill(u,x,y){
   RAINBOW.forEach((c,i)=>g.addColorStop(i/(RAINBOW.length-1),c));
   return g;
 }
-// 스페이스 에너지 구체 / 로봇 탄환
+// 카피 전사 에너지 구체 / 로봇 탄환
 function drawMyProj(pr,sx,sy){
   const X=sx(pr.x), Y=sy(pr.y);
   if(pr.rock){ const R=pr.r*S, a=performance.now()/200;   // 바위
@@ -4797,9 +4797,9 @@ function drawTerrain(sx,sy){
     ctx.fillStyle='#7cc463'; ctx.beginPath(); ctx.arc(X+C*(0.3+((h>>6&7)/7)*0.4)+sway,Y+C*0.28,C*0.16,0,Math.PI*2); ctx.fill();
     if(at(cx,cy-1)!==T_BUSH){ ctx.fillStyle='#5ea84a'; ctx.beginPath(); ctx.arc(X+C*0.3+sway,Y,C*0.22,Math.PI,0); ctx.arc(X+C*0.75+sway,Y,C*0.18,Math.PI,0); ctx.fill(); } }
 }
-// ===== 졸라맨 (시험: 스페이스만) · 머리:몸통:다리 = 1:1:1 · 머리는 흰색 =====
+// ===== 졸라맨 (시험: 카피 전사만) · 머리:몸통:다리 = 1:1:1 · 머리는 흰색 =====
 const STICK_KEYS={space:true, aqua:true, snow:true, healer:true, archer:true, ninja:true, sand:true, void:true, soul:true, robot:true, magician:true, scientist:true, berserker:true, zombie:true, assassin:true, electro:true, raito:true, ghost:true, sandream:true, hostess:true, genova:true, drongk:true, mel:true, boil4:true, boil6:true};
-// 캐릭터별 졸라맨 꾸밈 (표준 = 스페이스: 흰 머리 · 검은 선) · 규칙: 옷(소매)이 덮는 곳은 팔·몸 선을 그리지 않음
+// 캐릭터별 졸라맨 꾸밈 (표준 = 카피 전사: 흰 머리 · 검은 선) · 규칙: 옷(소매)이 덮는 곳은 팔·몸 선을 그리지 않음
 const STICK_STYLE={
   snow:{hair:'#4b4f57', hairDk:'#2e3137', robe:'#f4f6f8', robeDk:'#9aa3ad', emb:'#ffffff', embDk:'#1b1d22', cape:'#23262c', capeDk:'#0e0f12', poses:{rect:1,slam:1,fortify:1}, animMax:{rect:0.24, slam:0.55, fortify:0.45}},
   boil6:{energy:{core:'#ffd54f', hot:'#ffffff', rim:'#f2a81d', glow:'255,213,79', face:'#ffe066'}, ink:'#ffd54f', accents:['90,160,255','255,80,70'], flyDash:true, flyLean:0.9, novaLeak:true,
@@ -4889,7 +4889,7 @@ function drawStick(u,x,y,r,face,hit){
   if(ST.energy && sp==='pShot'){ const e=k<0.25?k/0.25:1; fist={rel:0, ext:0.4+0.75*e, lift:0.18}; glow=1-k*0.7; lean=-0.08; legL=0.25; legR=-0.2; }   // 광자탄: 손바닥을 앞으로 내밀어 쏨
   const vaultQ=(ST.vault && u.leap && u.leap.atk && u.leap.atk.kind===ST.vault)?Math.min(1,u.leap.t/u.leap.T):-1;
   if(vaultQ>=0){ fist=null; glow=0; if(vaultQ<0.45){ const e=vaultQ/0.45; lean=-0.35*e; legL=1.1*e; legR=0.9*e; } else { const e=Math.min(1,(vaultQ-0.45)/0.3); lean=-0.35+0.6*e; legL=1.1-1.6*e; legR=0.9-1.3*e; } }
-  const shoot=!!(ST.tipGold && (u.dash || u.carryT));   // 저스티스 혼격일살: 테이크다운을 노리는 주짓수 선수처럼 숙여 달림
+  const shoot=!!(ST.tipGold && (u.dash || u.carryT));   // 무투가 혼격일살: 테이크다운을 노리는 주짓수 선수처럼 숙여 달림
   if(shoot){ fist=null; glow=0; lean=0.78; bob=-0.2; legL=0.75*Math.sin(now*22)+0.25; legR=-0.75*Math.sin(now*22)+0.25; legSp=0.2; }
   if(sp==='hParry'){ lean=-0.05; legSp=0.16; legL=0.3; legR=-0.25; }
   if(ST.weapon==='crescent' && (u.dash || sp)){ fist=null; glow=0; if(sp==='lMeteor' && A.t>0.8){ legSp=0.2; } }   // 암살자 돌진: 몸을 숙이고 할퀴며
@@ -5044,7 +5044,7 @@ function drawStick(u,x,y,r,face,hit){
       tL={a:aL0.a+0.9-0.65*e, b:aL0.b-0.25*e, c:aL0.c+0.05-0.2*e}; pL={a:-0.6,b:-0.8,c:-0.3}; } }
   let swords=null;
   let cres=null;
-  if(ST.weapon==='crescent'){ // 라이토: 반달 모양 무기 (u: 반달 양 끝을 잇는 방향, v: 날이 불룩한 쪽)
+  if(ST.weapon==='crescent'){ // 반월 검사: 반달 모양 무기 (u: 반달 양 끝을 잇는 방향, v: 날이 불룩한 쪽)
     if(sp==='lSword'){ const e=1-Math.pow(1-Math.min(1,k*1.4),2), dr=A.dir||1, H=(A.h||1.3)+0.15, th=-dr*H+dr*2*H*e, ca=Math.cos(th), sa=Math.sin(th);
       tR={a:aR0.a+ca*0.85, b:aR0.b+sa*0.85, c:aR0.c+0.05}; pR={a:-0.3,b:0.5,c:-1}; cres={u:{a:0,b:0,c:1}, v:{a:ca,b:sa,c:0}}; trail={th0:-dr*H, th, c:aR0.c+0.05, rr:0.85+0.75, col:ST.trailCol}; }
     else if(sp==='lMeteor' && A.t<=0.8){ const e=Math.min(1,A.t/0.25); tR={a:aR0.a+0.15, b:aR0.b+0.1, c:aR0.c-0.6+1.45*e}; pR={a:-0.4,b:1,c:-0.3}; tL={a:aL0.a+0.3, b:aL0.b-0.35, c:aL0.c-0.3}; pL={a:-0.4,b:-1,c:-0.4}; cres={u:{a:0,b:1,c:0}, v:{a:0.2,b:0,c:1}, glow:Math.min(1,A.t/0.8)}; }   // 머리 위로 치켜듦 (기운을 모음)
@@ -5782,7 +5782,7 @@ function beginPvpSetup(host, oppPeer, mid, seed, oppCh){
 // 패턴을 다 정함 → 상대가 끝날 때까지 기다림
 function pvpReady(pat){
   net.myPat=pat; net.st='ready'; net.waitT=Date.now();
-  const c=pat.find(s=>s>=COPY_BASE); net.myCp = c==null ? -1 : c; // 스페이스가 복사한 스킬 (copyCode)
+  const c=pat.find(s=>s>=COPY_BASE); net.myCp = c==null ? -1 : c; // 카피 전사가 복사한 스킬 (copyCode)
   pres({st:'ready', opp:net.opp, mid:net.mid, ch:selected, cp:net.myCp, eq:myEquip});
   $('waitMsg').innerHTML='상대를 기다리는 중이에요<span class="dots"><i></i><i></i><i></i></span>';
   $('waitSub').textContent='상대도 준비되면 바로 전투가 시작돼요.';
@@ -5827,8 +5827,8 @@ function sendMyState(){
 }
 // 상대가 쓴 스킬을 내 화면에서 재현 (피해는 나와 내 신전에게만 들어감)
 function applyOppCast(ev){
-  if(ev.cp){ copyPick(G.o,ev.cp[0],ev.cp[1],true); return; }   // 상대 스페이스 카피 (스킬 카드)
-  if(ev.pc){ return; }   // 상대 저스티스 간파 성공 (반격 없음)
+  if(ev.cp){ copyPick(G.o,ev.cp[0],ev.cp[1],true); return; }   // 상대 카피 전사 카피 (스킬 카드)
+  if(ev.pc){ return; }   // 상대 무투가 간파 성공 (반격 없음)
   const o=G.o, base=o.c.skills[ev.k]; if(!base) return;
   const sk = (ev.wa && base.wind2) ? base.wind2 : (ev.ss && base.step) ? base.step : (ev.rt && base.ret) ? base.ret : ev.b && base.bare ? base.bare : (ev.zl && base.recast) ? base.recast : (ev.sw && base.swap) ? base.swap : (ev.en && base.enh) ? base.enh : base;
   if(ev.zl) o._zTarget = ev.tg==='opp' ? G.p : null;   // 좀비 음파 다시 쓰기: 날아갈 대상
