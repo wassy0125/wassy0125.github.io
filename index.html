@@ -437,7 +437,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.04-l</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.04-m</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -3756,6 +3756,8 @@ function render(){
       for(let i=0;i<7;i++){ const a=i/7*Math.PI*2+0.4; ctx.beginPath(); ctx.moveTo(X+Math.cos(a)*Rr*0.3,Y+Math.sin(a)*Rr*0.3); ctx.lineTo(X+Math.cos(a+0.15)*Rr*0.95,Y+Math.sin(a+0.15)*Rr*0.95); ctx.stroke(); }
       continue;
     }
+    if(f.type==='windCurl'){ const k=f.t/f.max, X=sx(f.x), Y=sy(f.y), rr=S*(1.3+2.6*(1-k)), px2=-Math.sin(f.ang)*f.side, py2=Math.cos(f.ang)*f.side, a0=Math.atan2(py2,px2)+Math.PI;
+      ctx.strokeStyle=`rgba(225,255,230,${0.8*k})`; ctx.lineWidth=1.4; ctx.beginPath(); ctx.arc(X+px2*rr,Y+py2*rr,rr,a0,a0+f.side*Math.PI*1.5,f.side<0); ctx.stroke(); continue; }
     if(f.type==='holyGround'){ const k=f.t/f.max, e=1-k, X=sx(f.x), Y=sy(f.y), R2=f.r*S, a=Math.min(1,k*2.5);
       const rn=(i,j)=>{ const v=Math.sin(i*12.9898+j*78.233+f.seed)*43758.5453; return v-Math.floor(v); };
       const gr=ctx.createRadialGradient(X,Y,0,X,Y,R2); gr.addColorStop(0,`rgba(255,251,222,${0.6*a})`); gr.addColorStop(1,`rgba(255,224,110,${0.32*a})`);
@@ -3929,6 +3931,14 @@ function render(){
       const sp=Math.hypot(pr.vx,pr.vy), ux=pr.vx/sp, uy=pr.vy/sp, L=Math.min(pr.laser,pr.trav);
       const x1=sx(pr.x), y1=sy(pr.y), x0=sx(pr.x-ux*L), y0=sy(pr.y-uy*L);
       ctx.lineCap='round';
+      { const tn=performance.now()/1000, qx=-uy, qy=ux;   // 바람을 두른 화살: 지나간 자리에 바람 줄기 + 소용돌이를 남김
+        pr._tr=pr._tr||[]; const lt=pr._tr[pr._tr.length-1]; if(!lt||Math.hypot(lt.x-pr.x,lt.y-pr.y)>2.5){ pr._tr.push({x:pr.x,y:pr.y}); if(pr._tr.length>16) pr._tr.shift(); }
+        pr._cd=(pr._cd||0)+(lt?Math.hypot(lt.x-pr.x,lt.y-pr.y):0); if(pr._cd>14){ pr._cd=0; pr._side=-(pr._side||1); G.fx.push({type:'windCurl',x:pr.x-ux*L,y:pr.y-uy*L,ang:Math.atan2(uy,ux),side:pr._side,t:0.5,max:0.5}); }
+        const T=pr._tr, n=T.length;
+        for(let s2=0;s2<2;s2++) for(let i=1;i<n;i++){ const f=i/(n-1), o1=Math.sin((i-1)*0.9+tn*12+s2*Math.PI)*S*(1.2+2*(1-f)), o2=Math.sin(i*0.9+tn*12+s2*Math.PI)*S*(1.2+2*(1-f));
+          ctx.strokeStyle=`rgba(${s2?'170,240,150':'230,255,235'},${0.55*f})`; ctx.lineWidth=1.3+0.8*f; ctx.beginPath(); ctx.moveTo(sx(T[i-1].x)+qx*o1,sy(T[i-1].y)+qy*o1); ctx.lineTo(sx(T[i].x)+qx*o2,sy(T[i].y)+qy*o2); ctx.stroke(); }
+        for(let s2=0;s2<2;s2++){ ctx.strokeStyle=s2?'rgba(170,240,150,0.85)':'rgba(235,255,240,0.95)'; ctx.lineWidth=1.3; ctx.beginPath();   // 화살을 감싸는 바람
+          for(let j=0;j<=14;j++){ const f=j/14, off=Math.sin(f*Math.PI*3-tn*30+s2*Math.PI)*(pr.r*S*1.6+2+(pr.wind?3:0)); const X2=x0+(x1-x0)*f+qx*off, Y2=y0+(y1-y0)*f+qy*off; j?ctx.lineTo(X2,Y2):ctx.moveTo(X2,Y2); } ctx.stroke(); } }
       if(pr.wind){ ctx.strokeStyle='rgba(170,255,190,0.45)'; ctx.lineWidth=pr.r*2*S+8; ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke(); }
       if(pr.glow>0){ ctx.strokeStyle=`rgba(255,220,90,${0.3+0.5*pr.glow})`; ctx.lineWidth=pr.r*2*S+3+6*pr.glow; ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke(); }
       ctx.strokeStyle='#7a5230'; ctx.lineWidth=Math.max(2,pr.r*2*S*0.55); ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke();
@@ -4615,10 +4625,11 @@ function drawTerrain(sx,sy){
     if(at(cx,cy-1)!==T_BUSH){ ctx.fillStyle='#5ea84a'; ctx.beginPath(); ctx.arc(X+C*0.3+sway,Y,C*0.22,Math.PI,0); ctx.arc(X+C*0.75+sway,Y,C*0.18,Math.PI,0); ctx.fill(); } }
 }
 // ===== 졸라맨 (시험: 스페이스만) · 머리:몸통:다리 = 1:1:1 · 머리는 흰색 =====
-const STICK_KEYS={space:true, aqua:true, snow:true, healer:true};
+const STICK_KEYS={space:true, aqua:true, snow:true, healer:true, archer:true};
 // 캐릭터별 졸라맨 꾸밈 (표준 = 스페이스: 흰 머리 · 검은 선) · 규칙: 옷(소매)이 덮는 곳은 팔·몸 선을 그리지 않음
 const STICK_STYLE={
   snow:{hair:'#4b4f57', hairDk:'#2e3137', robe:'#f4f6f8', robeDk:'#9aa3ad', emb:'#ffffff', embDk:'#1b1d22', cape:'#23262c', capeDk:'#0e0f12', poses:{rect:1,slam:1,fortify:1}, animMax:{rect:0.24, slam:0.55, fortify:0.45}},
+  archer:{hair:'#8fd14f', hairDk:'#4f8a24', shirt:'#3f9a42', shirtDk:'#24602a', shorts:'#86c84e', shortsDk:'#4f8a24', sleeveFrac:0.55, legFrac:0.55, weapon:'bow', aura:'170,245,90', poses:{arrow:1, aWake:1}, animMax:{arrow:0.3, aWake:0.4}},
   healer:{hair:'#fbf3c9', hairDk:'#cdb873', robe:'#fbf1cf', robeDk:'#c9b26a', robeLong:true, sleeveFull:true, goreum:'#f2cf3a', halo:'#f5c842', weapon:'staff', swing:'curse', barH:2.6, poses:{zone:1,curse:1,calm:1}, animMax:{zone:0.42, curse:0.32, calm:0.5}},
   aqua:{hair:'#1d3f8a', hairDk:'#12295c', hairLong:true, robe:'#2f5fb8', robeDk:'#1b3a7a', emb:'#f2c230', embDk:'#a8770c', weapon:'glaive', swing:'fan', barH:2.6, poses:{fan:1,aChain:1,aPull:1}},
 };
@@ -4633,7 +4644,7 @@ function drawStick(u,x,y,r,face,hit){
   if(u.anim){ u.anim.t+=dt; if(u.anim.t>u.anim.max) u.anim=null; }
   const d=r*1.25, lw=Math.max(1.5,r*0.21), ink=hit>0?'#e02424':'#1b1d22';
   const ST=STICK_STYLE[u.key]||{}, A=u.anim, sp=A&&ST.poses&&ST.poses[A.k]?A.k:null;
-  const w=u._walk||0, ph=u._wph||0, k=A?A.t/A.max:0, dash=!!((u.dash&&sp!=='slam')||(u.leap&&u.leap.atk&&u.leap.atk.kind==='eLeap'));
+  const w=u._walk||0, ph=u._wph||0, k=A?A.t/A.max:0, roll=!!(u.dash&&u.dash.roll), dash=!!((u.dash&&sp!=='slam'&&!roll)||(u.leap&&u.leap.atk&&u.leap.atk.kind==='eLeap'));
   // ---- 자세 (각도는 라디안 · 다리/팔 swing: 앞으로 +, spread: 옆으로 벌림)
   let lean=0, side=0, bob=Math.abs(Math.sin(ph))*0.1*w + Math.sin(now*2.2)*0.025*(1-w);
   let legL=Math.sin(ph)*0.6*w, legR=-legL, armL=-Math.sin(ph)*0.6*w+0.3*(1-w), armR=Math.sin(ph)*0.6*w-0.3*(1-w), armSp=0.32, legSp=0.08;   // 서 있을 땐 팔을 살짝 앞뒤로 (옆모습에서도 보이게)
@@ -4645,8 +4656,12 @@ function drawStick(u,x,y,r,face,hit){
     if(A.k==='ePunch'||sp==='rect'){ const e=k<0.35?k/0.35:1-(k-0.35)/0.65*0.6; fist={rel, ext:0.4+0.8*e, lift:0.05}; glow=1-k; lean=0.25*e; legL=0.45; legR=-0.35; armL=-0.6; }
     else if(A.k==='copy'){ up=true; lean=-0.08; }
     else { fist={rel, ext:0.5+0.55*Math.sin(Math.min(1,k*1.6)*Math.PI/2), lift:0.1}; glow=0.6*(1-k); } }
-  if(sp && ST.weapon){ fist=null; glow=0; lean=sp===ST.swing?0.12:sp==='aChain'?0.15*Math.min(1,k*3):sp==='zone'?(k<0.4?-0.08:0.14):sp==='calm'?-0.1:-0.15*k; if(w<0.3){ legL=0.25; legR=-0.2; } }
+  if(sp && ST.weapon && ST.weapon!=='bow'){ fist=null; glow=0; lean=sp===ST.swing?0.12:sp==='aChain'?0.15*Math.min(1,k*3):sp==='zone'?(k<0.4?-0.08:0.14):sp==='calm'?-0.1:-0.15*k; if(w<0.3){ legL=0.25; legR=-0.2; } }
   if(sp==='rect') glow=0;
+  const hsk=u.held?effSkill(u):null, aimQ=(ST.weapon==='bow' && hsk && hsk.kind==='arrow')?Math.min(1,(u.holdT||0)/hsk.maxT):-1;   // 활 시위를 당긴 정도(충전)
+  if(ST.weapon==='bow' && (aimQ>=0 || sp==='arrow')){ fist=null; glow=0; lean=0.04; legSp=0.15; if(w<0.3){ legL=0.32; legR=-0.28; } }
+  if(sp==='aWake'){ fist=null; glow=0; lean=-0.12; armL=0.5; armR=0.5; armSp=0.9; }
+  if(roll){ fist=null; glow=0; lean=1.45; legL=1.9; legR=1.75; bob=0; }   // 바람 구르기: 몸을 공처럼 말고 구름
   let slamE=-1;   // 대지 강타: -1 = 공중(뛰어드는 중), 0~1 = 땅을 내리치는 정도
   if(sp==='slam'){ fist=null; glow=0;
     if(u.dash){ lean=-0.2; legL=0.55; legR=-0.55; bob=0.25; }
@@ -4680,7 +4695,7 @@ function drawStick(u,x,y,r,face,hit){
     const tip={a:O.a+ux*Dc, b:O.b+uy*Dc, c:O.c+uz*Dc};
     return {mid:{a:O.a+ux*xx+px/pl*hh, b:O.b+uy*xx+py/pl*hh, c:O.c+uz*xx+pz/pl*hh}, tip}; };
   // 다리: 발 목표점을 살짝 당겨 무릎이 늘 조금 굽게, 발을 들수록 더 굽음
-  const legT=(h,sw,sg)=>{ const lf=lift(sg), k=(dash?(sg<0?0.9:0.98):0.999-0.01*w-lf*0.2); return {a:h.a+Math.sin(sw)*k, b:h.b+sg*legSp, c:Math.max(0,h.c-Math.cos(sw)*k)+lf}; };
+  const legT=(h,sw,sg)=>{ const lf=lift(sg), k=roll?0.5:(dash?(sg<0?0.9:0.98):0.999-0.01*w-lf*0.2); return {a:h.a+Math.sin(sw)*k, b:h.b+sg*legSp, c:Math.max(0,h.c-Math.cos(sw)*k)+lf}; };
   const kneeP=(sg)=>({a:1, b:sg*0.15, c:0});   // 무릎은 앞으로 꺾임
   // 팔: 앞으로 휘두르는 팔일수록 팔꿈치가 더 굽음
   const armT=(o,sw,sg,sp)=>{ const k=0.995-0.015*w-Math.max(0,Math.sin(sw))*0.09; return {a:o.a+Math.sin(sw)*Math.cos(sp)*k, b:o.b+sg*Math.sin(sp)*k, c:o.c-Math.cos(sw)*Math.cos(sp)*k}; };
@@ -4691,14 +4706,23 @@ function drawStick(u,x,y,r,face,hit){
   if(up){ tL={a:aL0.a+0.68, b:-0.5, c:aL0.c+0.35}; tR={a:aR0.a+0.68, b:0.5, c:aR0.c+0.35}; pL={a:0,b:-1,c:-0.6}; pR={a:0,b:1,c:-0.6}; }
   else { tL=armT(aL0,armL,-1,armSp); tR=armT(aR0,armR,1,armSp); if(hit>0){ pL={a:-0.3,b:-1,c:0}; pR={a:-0.3,b:1,c:0}; } }
   if(fist){ const len=Math.min(0.97,0.98*fist.ext); tR={a:aR0.a+Math.cos(fist.rel)*len, b:aR0.b+Math.sin(fist.rel)*len, c:aR0.c+fist.lift}; pR={a:-0.4,b:0.6,c:-1}; }
-  let wpn=null, trail=null;
+  let wpn=null, trail=null, bow=null;
+  if(roll){ tL={a:aL0.a+0.55,b:-0.2,c:hipY+0.15}; tR={a:aR0.a+0.55,b:0.2,c:hipY+0.15}; pL={a:-0.3,b:-1,c:0}; pR={a:-0.3,b:1,c:0}; }   // 무릎을 감싸 안음
+  else if(ST.weapon==='bow'){
+    if(aimQ>=0 || sp==='arrow'){ // 조준: 왼팔을 앞으로 쭉 → 오른손이 시위를 당겼다가 놓음
+      tL={a:aL0.a+0.92, b:aL0.b+0.12, c:aL0.c+0.1}; pL={a:0,b:-1,c:-0.3};
+      const rest={a:aL0.a+0.8, b:aL0.b+0.15, c:aL0.c+0.12}, full={a:aR0.a+0.02, b:aR0.b-0.04, c:aR0.c+0.2};
+      if(aimQ>=0){ const q=0.2+0.8*aimQ; tR={a:rest.a+(full.a-rest.a)*q, b:rest.b+(full.b-rest.b)*q, c:rest.c+(full.c-rest.c)*q}; bow={nock:true, q:aimQ}; }
+      else { const e=Math.min(1,k*3.5); tR={a:full.a-0.2*e, b:full.b+0.28*e, c:full.c+0.06*e}; bow={nock:false, snap:k}; }
+      pR={a:-1,b:0.7,c:0.4}; bow.up={a:0,b:-0.1,c:1}; }
+    else { tL={a:aL0.a+0.25+Math.sin(ph)*0.05*w, b:aL0.b-0.12, c:aL0.c-0.52}; pL={a:-0.6,b:-0.7,c:-0.4}; bow={nock:false, up:{a:0.12,b:-0.04,c:1}}; } }
   if(sp==='slam'){ const over={a:0.12,c:0.95}, down={a:0.75,c:-0.85}, e=slamE<0?0:slamE;   // 두 주먹을 머리 위로 → 땅으로 내리침
     tL={a:aL0.a+over.a+(down.a-over.a)*e, b:-0.16, c:aL0.c+over.c+(down.c-over.c)*e}; tR={a:aR0.a+over.a+(down.a-over.a)*e, b:0.16, c:aR0.c+over.c+(down.c-over.c)*e};
     pL={a:0,b:-1,c:0}; pR={a:0,b:1,c:0}; }
   else if(sp==='fortify'){ const e=Math.min(1,k*4);   // 두 팔을 가슴 앞에서 X자로 교차
     tL={a:aL0.a+0.42*e, b:aL0.b+0.32*e, c:aL0.c+0.2*e-0.75*(1-e)}; tR={a:aR0.a+0.48*e, b:aR0.b-0.32*e, c:aR0.c+0.28*e-0.75*(1-e)}; pL={a:0,b:-1,c:-0.6}; pR={a:0,b:1,c:-0.6}; }
   if(u.dive){ tL={a:aL0.a+0.85,b:-0.12,c:aL0.c+0.35}; tR={a:aR0.a+0.85,b:0.12,c:aR0.c+0.35}; pL={a:0,b:-1,c:-0.3}; pR={a:0,b:1,c:-0.3}; }   // 두 팔 모아 머리 앞으로
-  else if(ST.weapon){
+  else if(ST.weapon==='glaive'||ST.weapon==='staff'){
     if(sp===ST.swing){ const e=1-Math.pow(1-Math.min(1,k*1.3),2), th=1.35-2.7*e, ca=Math.cos(th), sa=Math.sin(th);   // 오른쪽 뒤에서 왼쪽으로 크게 휘두름
       tR={a:aR0.a+ca*0.88, b:aR0.b+sa*0.88, c:aR0.c+0.02}; pR={a:-0.3,b:0.5,c:-1};
       tL={a:aL0.a+ca*0.5+0.25, b:aL0.b+sa*0.5+0.1, c:aL0.c-0.04}; pL={a:-0.3,b:-0.6,c:-1};
@@ -4718,13 +4742,14 @@ function drawStick(u,x,y,r,face,hit){
   // ---- 투영: 바라보는 방향으로 돌리고 (앞→face), 높이는 화면 위쪽으로
   const cf=Math.cos(face), sf=Math.sin(face), footY=y+r*0.95;
   const sink=sub*3.0*d*0.92;
-  const P=(q)=>{ const gx=q.a*cf-q.b*sf, gy=q.a*sf+q.b*cf; return {x:x+gx*d, y:footY+sink+gy*d*0.5-q.c*d*0.92, z:gy}; };   // 깊이(화면 위아래)는 반으로 눌러 보임 — 위·아래로 기울어도 몸이 늘어나거나 찌그러지지 않게   // z: 화면 아래쪽일수록 카메라에 가까움
+  if(roll){ u._rollA=(u._rollA||0)+mv*0.13; } const rA=roll?u._rollA:0, rc=Math.cos(rA), rs=Math.sin(rA), pvA=0.3, pvC=hipY+0.25, pvTo=1.0;   // 구르기: 옆축으로 회전
+  const P=(q0)=>{ const q=roll?{a:pvA+(q0.a-pvA)*rc+(q0.c-pvC)*rs, b:q0.b, c:pvTo-(q0.a-pvA)*rs+(q0.c-pvC)*rc}:q0; const gx=q.a*cf-q.b*sf, gy=q.a*sf+q.b*cf; return {x:x+gx*d, y:footY+sink+gy*d*0.5-q.c*d*0.92, z:gy}; };   // 깊이(화면 위아래)는 반으로 눌러 보임 — 위·아래로 기울어도 몸이 늘어나거나 찌그러지지 않게   // z: 화면 아래쪽일수록 카메라에 가까움
   const J={hipC:P(hipC), hipL:P(hipL), hipR:P(hipR), kL:P(kL), kR:P(kR), fL:P(fL), fR:P(fR), sh:P(sh), aL0:P(aL0), aR0:P(aR0), eL:P(eL), eR:P(eR), hL:P(hL), hR:P(hR), head:P(head)};
   const zz=(...q)=>q.reduce((t,o)=>t+o.z,0)/q.length;
   const segs=[
     {p:[J.hipC,J.sh], z:(J.hipC.z+J.sh.z)/2, body:true},
-    {p:[J.hipL,J.kL,J.fL], z:zz(J.hipL,J.kL,J.fL)-0.001},
-    {p:[J.hipR,J.kR,J.fR], z:zz(J.hipR,J.kR,J.fR)},
+    {p:[J.hipL,J.kL,J.fL], z:zz(J.hipL,J.kL,J.fL)-0.001, leg:true},
+    {p:[J.hipR,J.kR,J.fR], z:zz(J.hipR,J.kR,J.fR), leg:true},
     {p:[J.aL0,J.eL,J.hL], z:zz(J.aL0,J.eL,J.hL)-0.002, hand:'L'},
     {p:[J.aR0,J.eR,J.hR], z:zz(J.aR0,J.eR,J.hR)+0.002, hand:'R'},
     {head:true, z:J.head.z+0.01},
@@ -4746,6 +4771,17 @@ function drawStick(u,x,y,r,face,hit){
       if(ST.emb) body.emb={disc, drag, a:Math.min(1,vis*2)}; }
     if(ST.goreum && sf>0.12){ const g0=add(add(hipC,ax,0.78),{a:0.17,b:0.02,c:0},1);   // 저고리 고름
       body.goreum={a:Math.min(1,sf*2), l1:[P(g0),P(add(g0,{a:0,b:0.05,c:-0.34},1))], l2:[P(g0),P(add(g0,{a:0,b:0.14,c:-0.27},1))]}; } }
+  if(ST.shirt){ // 반팔 셔츠(끝이 살짝 찢어짐) + 반바지 허리
+    const pts=[], hem3=[], ring=(arr,o,ra,rb,n)=>{ for(let i=0;i<n;i++){ const t=i/n*Math.PI*2, q={a:o.a+Math.cos(t)*ra, b:o.b+Math.sin(t)*rb, c:o.c}; arr.push(q); } };
+    ring(pts,add(sh,ax,-0.06),0.13,0.19,10); ring(hem3,add(hipC,ax,0.02),0.18,0.24,12);
+    const body=segs.find(g=>g.body); body.shirt=convexHull(pts.concat(hem3).map(P));
+    body.teeth=hem3.map((q,i)=>{ const q2=hem3[(i+1)%hem3.length], m={a:(q.a+q2.a)/2, b:(q.b+q2.b)/2, c:(q.c+q2.c)/2-0.05-0.06*((i*7)%3)/2}; return [P(q),P(m),P(q2)]; });
+    const band=[]; ring(band,add(hipC,ax,0.0),0.17,0.23,10); ring(band,add(hipC,ax,-0.15),0.17,0.25,10); body.band=convexHull(band.map(P)); }
+  if(bow){ const U=nrm(bow.up), Bv0={a:1,b:0,c:0}, dv=Bv0.a*U.a+Bv0.b*U.b+Bv0.c*U.c, Bv=nrm({a:Bv0.a-dv*U.a,b:Bv0.b-dv*U.b,c:Bv0.c-dv*U.c}), G0=hL;
+    const at=(m,n)=>P({a:G0.a+U.a*m+Bv.a*n, b:G0.b+U.b*m+Bv.b*n, c:G0.c+U.c*m+Bv.c*n});
+    const bw={g:P(G0), t:at(1.05,-0.2), b:at(-1.05,-0.2), ct:at(0.6,0.13), cb:at(-0.6,0.13), nock:bow.nock?P(hR):null, q:bow.q||0, snap:bow.snap};
+    if(bow.nock){ const nk=hR, dx=G0.a-nk.a, dy=G0.b-nk.b, dz=G0.c-nk.c, L=Math.hypot(dx,dy,dz)||1; bw.tip=P({a:nk.a+dx/L*(L+0.3), b:nk.b+dy/L*(L+0.3), c:nk.c+dz/L*(L+0.3)}); }
+    const armLz=segs.find(g=>g.hand==='L').z; segs.push({bow:bw, z:armLz+0.0005}); }
   if(ST.halo){ const hc=add(head,{a:-0.3,b:0,c:0.12},1), hp=[];   // 머리 뒤 후광
     for(let i=0;i<24;i++){ const t=i/24*Math.PI*2; hp.push(P({a:hc.a, b:hc.b+Math.cos(t)*0.62, c:hc.c+Math.sin(t)*0.62})); }
     segs.push({halo:hp, z:P(hc).z-0.006}); }
@@ -4770,10 +4806,30 @@ function drawStick(u,x,y,r,face,hit){
     for(let i=0;i<3;i++){ const ox=J.sh.x+(i-1)*-by*d*0.35, oy=J.sh.y+(i-1)*bx*d*0.35; ctx.beginPath(); ctx.moveTo(ox+bx*d*(0.9+i*0.2),oy+by*d*(0.9+i*0.2)); ctx.lineTo(ox+bx*d*(1.7+i*0.3),oy+by*d*(1.7+i*0.3)); ctx.stroke(); } }
   if(trail){ ctx.strokeStyle='rgba(150,215,255,0.55)'; ctx.lineWidth=lw*1.7; ctx.beginPath();
     for(let i=0;i<=12;i++){ const t=trail.th0+(trail.th-trail.th0)*i/12, q=P({a:aR0.a+Math.cos(t)*trail.rr, b:aR0.b+Math.sin(t)*trail.rr, c:trail.c}); i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y); } ctx.stroke(); }
+  if(ST.aura && u.wake){ // 각성: 몸 전체에서 연두색 오오라
+    const fl=0.75+0.25*Math.sin(now*9); ctx.strokeStyle=`rgba(${ST.aura},${0.32*fl})`; ctx.lineWidth=lw*4.6;
+    for(const g of segs) if(g.p){ ctx.beginPath(); ctx.moveTo(g.p[0].x,g.p[0].y); for(let q=1;q<g.p.length;q++) ctx.lineTo(g.p[q].x,g.p[q].y); ctx.stroke(); }
+    ctx.fillStyle=`rgba(${ST.aura},${0.3*fl})`; ctx.beginPath(); ctx.arc(J.head.x,J.head.y,d*0.46+lw*2.2,0,Math.PI*2); ctx.fill();
+    ctx.lineCap='round'; for(let i=0;i<5;i++){ const ph2=(now*1.6+i/5)%1, bx2=x+(i-2)*d*0.28+Math.sin(now*4+i)*d*0.08, by2=footY-d*(0.4+ph2*2.6);   // 위로 피어오르는 기운
+      ctx.strokeStyle=`rgba(${ST.aura},${0.75*(1-ph2)})`; ctx.lineWidth=lw*0.8; ctx.beginPath(); ctx.moveTo(bx2,by2); ctx.quadraticCurveTo(bx2+d*0.12,by2-d*0.2,bx2,by2-d*0.38); ctx.stroke(); } }
+  if(roll){ const c0=P({a:pvA,b:0,c:pvC}), ta=trueDir==null?face:trueDir, bx=-Math.cos(ta), by=-Math.sin(ta);   // 바람을 타고 구름
+    ctx.lineCap='round'; for(let i=0;i<3;i++){ const a0=-rA*1.3+i*2.1; ctx.strokeStyle=i%2?'rgba(225,255,230,0.85)':'rgba(150,235,140,0.75)'; ctx.lineWidth=Math.max(1.5,lw*0.7);
+      ctx.beginPath(); ctx.ellipse(c0.x,c0.y,d*(0.95+i*0.12),d*(0.8+i*0.1),0,a0,a0+Math.PI*0.9); ctx.stroke(); }
+    for(let i=0;i<3;i++){ const ox=c0.x+(i-1)*-by*d*0.45, oy=c0.y+(i-1)*bx*d*0.45, wob=Math.sin(now*20+i)*d*0.06; ctx.strokeStyle='rgba(215,255,220,0.7)'; ctx.lineWidth=Math.max(1.2,lw*0.55);
+      ctx.beginPath(); ctx.moveTo(ox+bx*d*1.0,oy+by*d*1.0); ctx.quadraticCurveTo(ox+bx*d*1.5-by*wob,oy+by*d*1.5+bx*wob,ox+bx*d*(2.0+i*0.3),oy+by*d*(2.0+i*0.3)); ctx.stroke(); } }
   if(sub>0){ ctx.save(); ctx.beginPath(); ctx.rect(x-d*8, footY-d*12, d*16, d*12); ctx.clip(); }   // 물(땅) 아래로 들어간 부분은 안 보임
   for(const g of segs){
     if(g.hairBack){ ctx.fillStyle=ST.hair; ctx.strokeStyle=ST.hairDk; ctx.lineWidth=lw*0.6; ctx.beginPath(); g.hairBack.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.closePath(); ctx.fill(); ctx.stroke(); continue; }
     if(g.cape){ ctx.fillStyle=ST.cape; ctx.strokeStyle=ST.capeDk; ctx.lineWidth=lw*0.5; ctx.beginPath(); g.cape.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.closePath(); ctx.fill(); ctx.stroke(); continue; }
+    if(g.bow){ const B=g.bow; ctx.strokeStyle='#7a4f28'; ctx.lineWidth=lw*0.95; ctx.beginPath(); ctx.moveTo(B.t.x,B.t.y); ctx.quadraticCurveTo(B.ct.x,B.ct.y,B.g.x,B.g.y); ctx.quadraticCurveTo(B.cb.x,B.cb.y,B.b.x,B.b.y); ctx.stroke();
+      ctx.strokeStyle='rgba(245,240,225,0.95)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(B.t.x,B.t.y);   // 시위
+      if(B.nock) ctx.lineTo(B.nock.x,B.nock.y); else if(B.snap!=null && B.snap<0.5){ const v=Math.sin(B.snap*40)*(0.5-B.snap)*d*0.25, mx=(B.t.x+B.b.x)/2, my=(B.t.y+B.b.y)/2; ctx.lineTo(mx+v,my); }
+      ctx.lineTo(B.b.x,B.b.y); ctx.stroke();
+      if(B.nock && B.tip){ const n=B.nock, t=B.tip, dx=t.x-n.x, dy=t.y-n.y, L=Math.hypot(dx,dy)||1, ux=dx/L, uy=dy/L;   // 걸어 둔 화살
+        if(B.q>0.15){ ctx.strokeStyle=`rgba(215,255,220,${0.3+0.6*B.q})`; ctx.lineWidth=1.2; for(let i=0;i<2;i++){ ctx.beginPath(); for(let j=0;j<=10;j++){ const f=j/10, off=Math.sin(f*Math.PI*3+now*22+i*Math.PI)*d*0.12*B.q; const qx=n.x+dx*f-uy*off, qy=n.y+dy*f+ux*off; j?ctx.lineTo(qx,qy):ctx.moveTo(qx,qy); } ctx.stroke(); } }
+        ctx.strokeStyle='#7a5230'; ctx.lineWidth=Math.max(1.2,lw*0.5); ctx.beginPath(); ctx.moveTo(n.x,n.y); ctx.lineTo(t.x,t.y); ctx.stroke();
+        ctx.fillStyle='#eef2f4'; ctx.beginPath(); ctx.moveTo(t.x+ux*lw*1.4,t.y+uy*lw*1.4); ctx.lineTo(t.x-uy*lw*0.7,t.y+ux*lw*0.7); ctx.lineTo(t.x+uy*lw*0.7,t.y-ux*lw*0.7); ctx.closePath(); ctx.fill(); }
+      continue; }
     if(g.halo){ ctx.lineWidth=lw*2.2; ctx.strokeStyle='rgba(255,214,90,0.3)'; ctx.beginPath(); g.halo.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.closePath(); ctx.stroke();
       ctx.lineWidth=lw*0.8; ctx.strokeStyle=ST.halo; ctx.stroke(); continue; }
     if(g.wpn && ST.weapon==='staff'){ const W2=g.wpn; ctx.strokeStyle='#8a6a3a'; ctx.lineWidth=lw*0.8; ctx.beginPath(); ctx.moveTo(W2.butt.x,W2.butt.y); ctx.lineTo(W2.top.x,W2.top.y); ctx.stroke();
@@ -4785,6 +4841,11 @@ function drawStick(u,x,y,r,face,hit){
       continue; }
     if(g.wpn){ const W2=g.wpn; ctx.strokeStyle='#6b4a2b'; ctx.lineWidth=lw*0.85; ctx.beginPath(); ctx.moveTo(W2.butt.x,W2.butt.y); ctx.lineTo(W2.top.x,W2.top.y); ctx.stroke();
       ctx.fillStyle='#e3eef6'; ctx.strokeStyle='#7f9db3'; ctx.lineWidth=Math.max(1,lw*0.45); ctx.beginPath(); ctx.moveTo(W2.base.x,W2.base.y); ctx.lineTo(W2.tip.x,W2.tip.y); ctx.quadraticCurveTo(W2.belly.x,W2.belly.y,W2.heel.x,W2.heel.y); ctx.closePath(); ctx.fill(); ctx.stroke(); continue; }
+    if(g.shirt){ const poly=(pts)=>{ ctx.beginPath(); pts.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.closePath(); };
+      ctx.fillStyle=ST.shorts; ctx.strokeStyle=ST.shortsDk; ctx.lineWidth=lw*0.55; poly(g.band); ctx.fill(); ctx.stroke();
+      ctx.fillStyle=ST.shirt; ctx.strokeStyle=ST.shirtDk; poly(g.shirt); ctx.fill(); ctx.stroke();
+      for(const [a1,m,a2] of g.teeth){ ctx.beginPath(); ctx.moveTo(a1.x,a1.y); ctx.lineTo(m.x,m.y); ctx.lineTo(a2.x,a2.y); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(a1.x,a1.y); ctx.lineTo(m.x,m.y); ctx.lineTo(a2.x,a2.y); ctx.stroke(); }   // 찢어진 밑단
+      continue; }
     if(g.robe){ ctx.fillStyle=ST.robe; ctx.strokeStyle=ST.robeDk; ctx.lineWidth=lw*0.6; ctx.beginPath(); g.robe.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.closePath(); ctx.fill(); ctx.stroke();
       if(g.emb){ const ga=ctx.globalAlpha; ctx.globalAlpha=ga*g.emb.a; ctx.fillStyle=ST.emb; ctx.strokeStyle=ST.embDk; ctx.lineWidth=Math.max(1,lw*0.35);
         ctx.beginPath(); g.emb.disc.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -4798,11 +4859,16 @@ function drawStick(u,x,y,r,face,hit){
       if(ST.hair){ const c2=P({a:head.a-0.45,b:0,c:head.c+0.42}), ox=c2.x-J.head.x, oy=c2.y-J.head.y;   // 머리카락: 뒤통수·정수리를 덮음
         ctx.save(); ctx.beginPath(); ctx.arc(J.head.x,J.head.y,R,0,Math.PI*2); ctx.clip(); ctx.fillStyle=ST.hair; ctx.beginPath(); ctx.arc(J.head.x+ox,J.head.y+oy,R*1.02,0,Math.PI*2); ctx.fill(); ctx.strokeStyle=ST.hairDk; ctx.lineWidth=Math.max(1,lw*0.5); ctx.stroke(); ctx.restore(); }
       ctx.beginPath(); ctx.arc(J.head.x,J.head.y,R,0,Math.PI*2); ctx.stroke(); }
-    else { if(g.hand && ST.robe){ const n2=ST.sleeveFull?3:2;   // 넓은 소매 (치유사: 손목까지 긴 소매)
-        for(const [col,wd] of [[ST.robeDk,lw*2.6+1.6],[ST.robe,lw*2.6]]){ ctx.strokeStyle=col; ctx.lineWidth=wd; ctx.beginPath(); ctx.moveTo(g.p[0].x,g.p[0].y); for(let q=1;q<n2;q++) ctx.lineTo(g.p[q].x,g.p[q].y); ctx.stroke(); }
+    else { // 옷(소매·바지)이 덮는 부분은 팔·다리 선을 그리지 않음 — cov: 덮인 길이(마디 단위)
+      const cloth=g.hand?(ST.robe||ST.shirt):g.leg?ST.shorts:null, clothDk=g.hand?(ST.robeDk||ST.shirtDk):ST.shortsDk;
+      const cov=!cloth?0:g.hand?(ST.sleeveFull?2:ST.sleeveFrac!=null?ST.sleeveFrac:1):(ST.legFrac||0);
+      const at=(t)=>{ const i=Math.min(g.p.length-2,Math.floor(t)), f=t-i; return {x:g.p[i].x+(g.p[i+1].x-g.p[i].x)*f, y:g.p[i].y+(g.p[i+1].y-g.p[i].y)*f}; };
+      const sub2=(t0,t1)=>{ const out=[at(t0)]; for(let q=Math.ceil(t0+1e-6);q<t1;q++) out.push(g.p[q]); out.push(at(t1)); return out; };
+      if(cov>0){ const st0=g.leg?0.1:0, pts=sub2(st0,cov), wd=g.leg?lw*2.9:lw*2.6;
+        for(const [col,ww] of [[clothDk,wd+1.6],[cloth,wd]]){ ctx.strokeStyle=col; ctx.lineWidth=ww; ctx.beginPath(); pts.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.stroke(); }
         ctx.strokeStyle=ink; ctx.lineWidth=lw; }
-      const cov=(g.hand && ST.robe)?(ST.sleeveFull?g.p.length-1:1):0;   // 옷(소매)이 덮는 마디는 팔 선을 그리지 않음
-      if(cov<g.p.length-1){ ctx.beginPath(); ctx.moveTo(g.p[cov].x,g.p[cov].y); for(let q=cov+1;q<g.p.length;q++) ctx.lineTo(g.p[q].x,g.p[q].y); ctx.stroke(); }
+      const last=g.p.length-1;
+      if(cov<last-1e-6){ const pts=sub2(cov,last); ctx.beginPath(); pts.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.stroke(); }
       else { const h=g.p[g.p.length-1]; ctx.fillStyle=ink; ctx.beginPath(); ctx.arc(h.x,h.y,lw*0.7,0,Math.PI*2); ctx.fill(); }   // 긴 소매: 손끝만 살짝
       if(g.hand==='R' && fist){ const fx=J.hR.x, fy=J.hR.y; if(glow>0){ ctx.fillStyle=`rgba(120,200,255,${0.35*glow})`; ctx.beginPath(); ctx.arc(fx,fy,lw*2.8,0,Math.PI*2); ctx.fill(); } ctx.fillStyle=ink; ctx.beginPath(); ctx.arc(fx,fy,lw*1.05,0,Math.PI*2); ctx.fill(); }
       if(g.hand && up){ const h=g.hand==='L'?J.hL:J.hR; ctx.fillStyle=`rgba(226,217,255,${0.6+0.4*Math.sin(now*8+(g.hand==='L'?0:1))})`; ctx.beginPath(); ctx.arc(h.x,h.y,lw*1.5,0,Math.PI*2); ctx.fill(); } }
@@ -4907,7 +4973,7 @@ function drawUnit(x,y,r,face,color,hit,opt={}){
     ctx.strokeStyle='#8f1d1d'; ctx.lineWidth=Math.max(2,r*0.22); ctx.beginPath(); ctx.moveTo(hx-dx*r*0.3,hy-dy*r*0.3); ctx.lineTo(hx,hy); ctx.stroke();
     ctx.fillStyle='#e8eef4'; ctx.beginPath(); ctx.moveTo(hx+dx*r*1.1,hy+dy*r*1.1); ctx.lineTo(hx+px*r*0.18,hy+py*r*0.18); ctx.lineTo(hx-px*r*0.18,hy-py*r*0.18); ctx.closePath(); ctx.fill();
   }
-  if(opt.weapon==='bow'){ // 활: 조준 방향 앞쪽 반원, 충전할수록 시위가 당겨지고 빛남
+  if(opt.weapon==='bow' && !opt.stick){ // 활: 조준 방향 앞쪽 반원, 충전할수록 시위가 당겨지고 빛남
     const dx=Math.cos(face), dy=Math.sin(face), br=r*1.35, a0=0.95;
     const cx0=x+dx*r*0.15, cy0=y+dy*r*0.15;
     const e1x=cx0+Math.cos(face-a0)*br, e1y=cy0+Math.sin(face-a0)*br, e2x=cx0+Math.cos(face+a0)*br, e2y=cy0+Math.sin(face+a0)*br;
