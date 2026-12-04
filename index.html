@@ -437,7 +437,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.04-o</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.04-p</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -4625,11 +4625,12 @@ function drawTerrain(sx,sy){
     if(at(cx,cy-1)!==T_BUSH){ ctx.fillStyle='#5ea84a'; ctx.beginPath(); ctx.arc(X+C*0.3+sway,Y,C*0.22,Math.PI,0); ctx.arc(X+C*0.75+sway,Y,C*0.18,Math.PI,0); ctx.fill(); } }
 }
 // ===== 졸라맨 (시험: 스페이스만) · 머리:몸통:다리 = 1:1:1 · 머리는 흰색 =====
-const STICK_KEYS={space:true, aqua:true, snow:true, healer:true, archer:true, ninja:true};
+const STICK_KEYS={space:true, aqua:true, snow:true, healer:true, archer:true, ninja:true, sand:true};
 // 캐릭터별 졸라맨 꾸밈 (표준 = 스페이스: 흰 머리 · 검은 선) · 규칙: 옷(소매)이 덮는 곳은 팔·몸 선을 그리지 않음
 const STICK_STYLE={
   snow:{hair:'#4b4f57', hairDk:'#2e3137', robe:'#f4f6f8', robeDk:'#9aa3ad', emb:'#ffffff', embDk:'#1b1d22', cape:'#23262c', capeDk:'#0e0f12', poses:{rect:1,slam:1,fortify:1}, animMax:{rect:0.24, slam:0.55, fortify:0.45}},
-  ninja:{hair:'#17181c', hairDk:'#000000', hairLong:true, hairLen:0.55, shirt:'#2a2c33', shirtDk:'#000000', shorts:'#2a2c33', shortsDk:'#000000', belt:'#c8282e', scarf:'#c8282e', sleeveFrac:2, legFrac:1.7, weapon:'dagger', swing:'fan', poses:{fan:1, throw:1, shadowStep:1, daggerRet:1}, animMax:{fan:0.24, throw:0.3, shadowStep:0.32, daggerRet:0.3}},
+  sand:{slim:true, armW:1.8, legW:2.1, wrap:'#efe6cf', wrapDk:'#bfae86', shirt:'#c8322e', shirtDk:'#7a1a18', sleeve:'#efe6cf', sleeveDk:'#bfae86', belt:'#f08a24', beltDk:'#9a5410', shorts:'#3f8f4a', shortsDk:'#245a2c', sleeveFrac:2, legFrac:1.75, throws:{knife:'R', poisonFan:'both'}, poses:{knife:1, poisonFan:1, stealth:1}, animMax:{knife:0.26, poisonFan:0.32, stealth:0.35}},
+  ninja:{slim:true, armW:1.7, legW:1.8, hair:'#17181c', hairDk:'#000000', hairLong:true, hairLen:0.55, shirt:'#2a2c33', shirtDk:'#000000', shorts:'#2a2c33', shortsDk:'#000000', belt:'#c8282e', scarf:'#c8282e', sleeveFrac:2, legFrac:1.7, weapon:'dagger', swing:'fan', poses:{fan:1, throw:1, shadowStep:1, daggerRet:1}, animMax:{fan:0.24, throw:0.3, shadowStep:0.32, daggerRet:0.3}},
   archer:{hair:'#8fd14f', hairDk:'#4f8a24', shaggy:true, torn:true, flyLean:true, shirt:'#3f9a42', shirtDk:'#24602a', shorts:'#86c84e', shortsDk:'#4f8a24', sleeveFrac:0.55, legFrac:0.55, weapon:'bow', aura:'170,245,90', poses:{arrow:1, aWake:1}, animMax:{arrow:0.3, aWake:0.4}},
   healer:{hair:'#fbf3c9', hairDk:'#cdb873', robe:'#fbf1cf', robeDk:'#c9b26a', robeLong:true, sleeveFull:true, goreum:'#f2cf3a', halo:'#f5c842', weapon:'staff', swing:'curse', barH:2.6, poses:{zone:1,curse:1,calm:1}, animMax:{zone:0.42, curse:0.32, calm:0.5}},
   aqua:{hair:'#1d3f8a', hairDk:'#12295c', hairLong:true, robe:'#2f5fb8', robeDk:'#1b3a7a', emb:'#f2c230', embDk:'#a8770c', weapon:'glaive', swing:'fan', barH:2.6, poses:{fan:1,aChain:1,aPull:1}},
@@ -4659,6 +4660,7 @@ function drawStick(u,x,y,r,face,hit){
     else { fist={rel, ext:0.5+0.55*Math.sin(Math.min(1,k*1.6)*Math.PI/2), lift:0.1}; glow=0.6*(1-k); } }
   if(sp && ST.weapon && ST.weapon!=='bow'){ fist=null; if(sp==='shadowStep'){ legSp=0.2; } glow=0; lean=sp===ST.swing?0.12:sp==='aChain'?0.15*Math.min(1,k*3):sp==='zone'?(k<0.4?-0.08:0.14):sp==='calm'?-0.1:-0.15*k; if(w<0.3){ legL=0.25; legR=-0.2; } }
   if(sp==='rect') glow=0;
+  if(sp && ST.throws){ fist=null; glow=0; }
   const hsk=u.held?effSkill(u):null, aimQ=(ST.weapon==='bow' && hsk && hsk.kind==='arrow')?Math.min(1,(u.holdT||0)/hsk.maxT):-1;   // 활 시위를 당긴 정도(충전)
   if(ST.weapon==='bow' && (aimQ>=0 || sp==='arrow')){ fist=null; glow=0; lean=0.04; legSp=0.15; if(w<0.3){ legL=0.32; legR=-0.28; } }
   if(sp==='aWake'){ fist=null; glow=0; lean=-0.12; armL=0.5; armR=0.5; armSp=0.9; }
@@ -4725,6 +4727,11 @@ function drawStick(u,x,y,r,face,hit){
     pL={a:0,b:-1,c:0}; pR={a:0,b:1,c:0}; }
   else if(sp==='fortify'){ const e=Math.min(1,k*4);   // 두 팔을 가슴 앞에서 X자로 교차
     tL={a:aL0.a+0.42*e, b:aL0.b+0.32*e, c:aL0.c+0.2*e-0.75*(1-e)}; tR={a:aR0.a+0.48*e, b:aR0.b-0.32*e, c:aR0.c+0.28*e-0.75*(1-e)}; pL={a:0,b:-1,c:-0.6}; pR={a:0,b:1,c:-0.6}; }
+  const thr=ST.throws&&sp?ST.throws[sp]:null;
+  if(thr){ const wind={a:-0.4,b:0.42,c:0.5}, fw={a:0.95,b:-0.02,c:0.12}, e=k<0.3?0:Math.min(1,(k-0.3)/0.3);   // 단검 던지기: 팔을 젖혔다가 앞으로 뿌림
+    tR={a:aR0.a+wind.a+(fw.a-wind.a)*e, b:aR0.b+wind.b+(fw.b-wind.b)*e, c:aR0.c+wind.c+(fw.c-wind.c)*e}; pR={a:-0.4,b:0.7,c:-0.4};
+    if(thr==='both'){ tL={a:aL0.a+wind.a+(fw.a-wind.a)*e, b:aL0.b-wind.b-(fw.b-wind.b)*e-0.25*e, c:aL0.c+wind.c+(fw.c-wind.c)*e}; pL={a:-0.4,b:-0.7,c:-0.4}; } }   // 독 단검: 두 손으로 부채꼴로 뿌림
+  if(sp==='stealth'){ const e=Math.sin(Math.min(1,k)*Math.PI); bob=-0.18*e; lean=0.3*e; tL={a:aL0.a+0.5,b:aL0.b+0.25,c:aL0.c+0.35*e}; tR={a:aR0.a+0.45,b:aR0.b-0.1,c:aR0.c+0.42*e}; pL={a:0,b:-1,c:-0.5}; pR={a:0,b:1,c:-0.5}; }   // 은신: 몸을 낮추고 얼굴을 가림
   if(u.dive){ tL={a:aL0.a+0.85,b:-0.12,c:aL0.c+0.35}; tR={a:aR0.a+0.85,b:0.12,c:aR0.c+0.35}; pL={a:0,b:-1,c:-0.3}; pR={a:0,b:1,c:-0.3}; }   // 두 팔 모아 머리 앞으로
   else if(ST.weapon==='dagger'){
     const has=!u.dagger||u.dagger.state==='hand';
@@ -4788,10 +4795,10 @@ function drawStick(u,x,y,r,face,hit){
       body.goreum={a:Math.min(1,sf*2), l1:[P(g0),P(add(g0,{a:0,b:0.05,c:-0.34},1))], l2:[P(g0),P(add(g0,{a:0,b:0.14,c:-0.27},1))]}; } }
   if(ST.shirt){ // 반팔 셔츠(끝이 살짝 찢어짐) + 반바지 허리
     const pts=[], hem3=[], ring=(arr,o,ra,rb,n)=>{ for(let i=0;i<n;i++){ const t=i/n*Math.PI*2, q={a:o.a+Math.cos(t)*ra, b:o.b+Math.sin(t)*rb, c:o.c}; arr.push(q); } };
-    ring(pts,add(sh,ax,-0.06),0.13,0.19,10); ring(hem3,add(hipC,ax,0.02),0.18,0.24,12);
+    const sl=ST.slim?0.75:1; ring(pts,add(sh,ax,-0.06),0.13*sl,0.19*sl,10); ring(hem3,add(hipC,ax,0.02),0.18*sl,0.24*sl,12);
     const body=segs.find(g=>g.body); body.shirt=convexHull(pts.concat(hem3).map(P));
     if(ST.torn) body.teeth=hem3.map((q,i)=>{ const q2=hem3[(i+1)%hem3.length], m={a:(q.a+q2.a)/2, b:(q.b+q2.b)/2, c:(q.c+q2.c)/2-0.05-0.06*((i*7)%3)/2}; return [P(q),P(m),P(q2)]; });
-    const band=[]; if(ST.belt){ const bb=[]; ring(bb,add(hipC,ax,0.12),0.19,0.25,10); ring(bb,add(hipC,ax,-0.02),0.19,0.26,10); segs.push({belt:convexHull(bb.map(P)), z:Math.max(...segs.filter(g=>g.leg).map(g=>g.z), bodyZ)+0.0002}); }
+    const band=[]; if(ST.belt){ const bb=[], sl2=ST.slim?0.78:1; ring(bb,add(hipC,ax,0.12),0.19*sl2,0.25*sl2,10); ring(bb,add(hipC,ax,-0.02),0.19*sl2,0.26*sl2,10); segs.push({belt:convexHull(bb.map(P)), z:Math.max(...segs.filter(g=>g.leg).map(g=>g.z), bodyZ)+0.0002}); }
     if(ST.belt){ ring(band,add(hipC,ax,0.12),0.19,0.25,10); ring(band,add(hipC,ax,-0.02),0.19,0.26,10); } else { ring(band,add(hipC,ax,0.0),0.17,0.23,10); ring(band,add(hipC,ax,-0.15),0.17,0.25,10); } body.band=convexHull(band.map(P)); }
   if(bow){ const U=nrm(bow.up), Bv0={a:1,b:0,c:0}, dv=Bv0.a*U.a+Bv0.b*U.b+Bv0.c*U.c, Bv=nrm({a:Bv0.a-dv*U.a,b:Bv0.b-dv*U.b,c:Bv0.c-dv*U.c}), G0=hL;
     const at=(m,n)=>P({a:G0.a+U.a*m+Bv.a*n, b:G0.b+U.b*m+Bv.b*n, c:G0.c+U.c*m+Bv.c*n});
@@ -4847,7 +4854,7 @@ function drawStick(u,x,y,r,face,hit){
   for(const g of segs){
     if(g.hairBack){ ctx.fillStyle=ST.hair; ctx.strokeStyle=ST.hairDk; ctx.lineWidth=lw*0.6; ctx.beginPath(); g.hairBack.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.closePath(); ctx.fill(); ctx.stroke(); continue; }
     if(g.neckBand){ ctx.fillStyle=ST.scarf; ctx.strokeStyle='#7a1218'; ctx.lineWidth=lw*0.5; ctx.beginPath(); g.neckBand.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.closePath(); ctx.fill(); ctx.stroke(); continue; }   // 목에 두른 빨간 목도리
-    if(g.belt){ ctx.fillStyle=ST.belt; ctx.strokeStyle='#7a1218'; ctx.lineWidth=lw*0.5; ctx.beginPath(); g.belt.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.closePath(); ctx.fill(); ctx.stroke(); continue; }   // 허리띠(닌자: 빨간 띠)
+    if(g.belt){ ctx.fillStyle=ST.belt; ctx.strokeStyle=ST.beltDk||'#7a1218'; ctx.lineWidth=lw*0.5; ctx.beginPath(); g.belt.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.closePath(); ctx.fill(); ctx.stroke(); continue; }   // 허리띠(닌자: 빨간 띠)
     if(g.scarfTail){ ctx.strokeStyle='#7a1218'; ctx.lineWidth=lw*1.25+1.4; for(const t of g.scarfTail){ ctx.beginPath(); t.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.stroke(); }
       ctx.strokeStyle=ST.scarf; ctx.lineWidth=lw*1.25; for(const t of g.scarfTail){ ctx.beginPath(); t.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.stroke(); } continue; }
     if(g.cape){ ctx.fillStyle=ST.cape; ctx.strokeStyle=ST.capeDk; ctx.lineWidth=lw*0.5; ctx.beginPath(); g.cape.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.closePath(); ctx.fill(); ctx.stroke(); continue; }
@@ -4901,7 +4908,15 @@ function drawStick(u,x,y,r,face,hit){
       const drawT=(f)=>{ ctx.fillStyle=ST.hairDk; for(const t of tufts) if(f(t)){ ctx.beginPath(); ctx.arc(t.x,t.y,t.r+Math.max(1,lw*0.45),0,Math.PI*2); ctx.fill(); }
         ctx.fillStyle=ST.hair; for(const t of tufts) if(f(t)){ ctx.beginPath(); ctx.arc(t.x,t.y,t.r,0,Math.PI*2); ctx.fill(); } };
       if(tufts) drawT(t=>t.back);
-      ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(J.head.x,J.head.y,R,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle=ST.wrap||'#fff'; ctx.beginPath(); ctx.arc(J.head.x,J.head.y,R,0,Math.PI*2); ctx.fill();
+      if(ST.wrap){ ctx.save(); ctx.beginPath(); ctx.arc(J.head.x,J.head.y,R,0,Math.PI*2); ctx.clip(); ctx.lineCap='round';   // 얼굴에 감은 붕대: 머리를 도는 띠 (앞쪽 반만 보임) + 눈 틈
+        const hr=0.5; for(const [cc,tl] of [[-0.34,0.06],[-0.18,-0.05],[-0.02,0.07],[0.24,-0.06],[0.38,0.05]]){ const rr=Math.sqrt(Math.max(0.01,hr*hr-cc*cc)); let started=false;
+          ctx.strokeStyle=ST.wrapDk; ctx.lineWidth=Math.max(1,lw*0.42); ctx.beginPath();
+          for(let i=0;i<=24;i++){ const t=i/24*Math.PI*2, q=P({a:head.a+Math.cos(t)*rr, b:head.b+Math.sin(t)*rr, c:head.c+cc+tl*Math.sin(t)}); if(q.z>=J.head.z-0.01){ started?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y); started=true; } else started=false; }
+          ctx.stroke(); }
+        { ctx.strokeStyle='#2a2320'; ctx.lineWidth=Math.max(1.2,lw*0.55); ctx.beginPath(); let st2=false;   // 눈 틈
+          for(let i=0;i<=10;i++){ const t=-0.75+1.5*i/10, rr=Math.sqrt(hr*hr-0.1*0.1), q=P({a:head.a+Math.cos(t)*rr, b:head.b+Math.sin(t)*rr, c:head.c+0.1}); if(q.z>=J.head.z){ st2?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y); st2=true; } } ctx.stroke(); }
+        ctx.restore(); }
       if(ST.hair){ const c2=P({a:head.a-0.45,b:0,c:head.c+0.42}), ox=c2.x-J.head.x, oy=c2.y-J.head.y;   // 머리카락: 뒤통수·정수리를 덮음
         ctx.save(); ctx.beginPath(); ctx.arc(J.head.x,J.head.y,R,0,Math.PI*2); ctx.clip(); ctx.fillStyle=ST.hair; ctx.beginPath(); ctx.arc(J.head.x+ox,J.head.y+oy,R*1.02,0,Math.PI*2); ctx.fill(); ctx.strokeStyle=ST.hairDk; ctx.lineWidth=Math.max(1,lw*0.5); ctx.stroke(); ctx.restore(); }
       ctx.beginPath(); ctx.arc(J.head.x,J.head.y,R,0,Math.PI*2); ctx.stroke();
@@ -4913,11 +4928,11 @@ function drawStick(u,x,y,r,face,hit){
           ctx.beginPath(); ctx.moveTo(fr[0].q.x,fr[0].q.y); for(const f2 of fr) ctx.lineTo(f2.q.x,f2.q.y); for(const t of top) ctx.lineTo(t.x,t.y); ctx.closePath(); ctx.fill();
           ctx.beginPath(); ctx.moveTo(fr[0].q.x,fr[0].q.y); for(const f2 of fr) ctx.lineTo(f2.q.x,f2.q.y); ctx.stroke(); } } }
     else { // 옷(소매·바지)이 덮는 부분은 팔·다리 선을 그리지 않음 — cov: 덮인 길이(마디 단위)
-      const cloth=g.hand?(ST.robe||ST.shirt):g.leg?ST.shorts:null, clothDk=g.hand?(ST.robeDk||ST.shirtDk):ST.shortsDk;
+      const cloth=g.hand?(ST.robe||ST.sleeve||ST.shirt):g.leg?ST.shorts:null, clothDk=g.hand?(ST.robeDk||ST.sleeveDk||ST.shirtDk):ST.shortsDk;
       const cov=!cloth?0:g.hand?(ST.sleeveFull?2:ST.sleeveFrac!=null?ST.sleeveFrac:1):(ST.legFrac||0);
       const at=(t)=>{ const i=Math.min(g.p.length-2,Math.floor(t)), f=t-i; return {x:g.p[i].x+(g.p[i+1].x-g.p[i].x)*f, y:g.p[i].y+(g.p[i+1].y-g.p[i].y)*f}; };
       const sub2=(t0,t1)=>{ const out=[at(t0)]; for(let q=Math.ceil(t0+1e-6);q<t1;q++) out.push(g.p[q]); out.push(at(t1)); return out; };
-      if(cov>0){ const st0=g.leg?0.1:0, pts=sub2(st0,cov), wd=g.leg?lw*2.9:lw*2.6;
+      if(cov>0){ const st0=g.leg?0.1:0, pts=sub2(st0,cov), wd=g.leg?lw*(ST.legW||2.9):lw*(ST.armW||2.6);
         for(const [col,ww] of [[clothDk,wd+1.6],[cloth,wd]]){ ctx.strokeStyle=col; ctx.lineWidth=ww; ctx.beginPath(); pts.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.stroke(); }
         ctx.strokeStyle=ink; ctx.lineWidth=lw; }
       const last=g.p.length-1;
