@@ -437,7 +437,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.04-m</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.04-n</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -4629,7 +4629,7 @@ const STICK_KEYS={space:true, aqua:true, snow:true, healer:true, archer:true};
 // 캐릭터별 졸라맨 꾸밈 (표준 = 스페이스: 흰 머리 · 검은 선) · 규칙: 옷(소매)이 덮는 곳은 팔·몸 선을 그리지 않음
 const STICK_STYLE={
   snow:{hair:'#4b4f57', hairDk:'#2e3137', robe:'#f4f6f8', robeDk:'#9aa3ad', emb:'#ffffff', embDk:'#1b1d22', cape:'#23262c', capeDk:'#0e0f12', poses:{rect:1,slam:1,fortify:1}, animMax:{rect:0.24, slam:0.55, fortify:0.45}},
-  archer:{hair:'#8fd14f', hairDk:'#4f8a24', shirt:'#3f9a42', shirtDk:'#24602a', shorts:'#86c84e', shortsDk:'#4f8a24', sleeveFrac:0.55, legFrac:0.55, weapon:'bow', aura:'170,245,90', poses:{arrow:1, aWake:1}, animMax:{arrow:0.3, aWake:0.4}},
+  archer:{hair:'#8fd14f', hairDk:'#4f8a24', shaggy:true, shirt:'#3f9a42', shirtDk:'#24602a', shorts:'#86c84e', shortsDk:'#4f8a24', sleeveFrac:0.55, legFrac:0.55, weapon:'bow', aura:'170,245,90', poses:{arrow:1, aWake:1}, animMax:{arrow:0.3, aWake:0.4}},
   healer:{hair:'#fbf3c9', hairDk:'#cdb873', robe:'#fbf1cf', robeDk:'#c9b26a', robeLong:true, sleeveFull:true, goreum:'#f2cf3a', halo:'#f5c842', weapon:'staff', swing:'curse', barH:2.6, poses:{zone:1,curse:1,calm:1}, animMax:{zone:0.42, curse:0.32, calm:0.5}},
   aqua:{hair:'#1d3f8a', hairDk:'#12295c', hairLong:true, robe:'#2f5fb8', robeDk:'#1b3a7a', emb:'#f2c230', embDk:'#a8770c', weapon:'glaive', swing:'fan', barH:2.6, poses:{fan:1,aChain:1,aPull:1}},
 };
@@ -4855,10 +4855,27 @@ function drawStick(u,x,y,r,face,hit){
     const back=!g.body && !g.head && g.z<bodyZ-0.02;   // 몸 뒤쪽 팔다리는 조금 옅게
     const ga=ctx.globalAlpha; if(back) ctx.globalAlpha=ga*0.72;
     ctx.strokeStyle=ink; ctx.lineWidth=lw;
-    if(g.head){ const R=d*0.5*0.92+0.0; ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(J.head.x,J.head.y,R,0,Math.PI*2); ctx.fill();
+    if(g.head){ const R=d*0.5*0.92+0.0;
+      let tufts=null; if(ST.shaggy){ tufts=[];   // 덥수룩한 머리: 머리 둘레에 몽글몽글한 머리 뭉치 + 삐죽한 앞머리 (뒤쪽 뭉치는 머리 뒤에)
+        const add3=(o,v,m)=>({a:o.a+v.a*m,b:o.b+v.b*m,c:o.c+v.c*m});
+        for(let i=0;i<16;i++){ const az=i/16*Math.PI*2, ca=Math.cos(az), el=ca<-0.3?(i%2?0.05:0.55):(i%2?0.5:0.85), n={a:ca*Math.cos(el), b:Math.sin(az)*Math.cos(el), c:Math.sin(el)};
+          if(ca>0.2 && el<0.8) continue;   // 얼굴 쪽은 비움 (뒤통수는 아래까지 덥수룩)
+          const q=P(add3(head,n,0.42)); tufts.push({x:q.x, y:q.y, r:d*(0.13+0.03*(i%3)), back:q.z<J.head.z-0.02}); }
+        for(const [aa,bb] of [[0,0],[-0.15,0.14],[-0.15,-0.14]]){ const q=P(add3(head,{a:aa,b:bb,c:0.42},1)); tufts.push({x:q.x, y:q.y, r:d*0.16, back:false}); } }   // 정수리
+      const drawT=(f)=>{ ctx.fillStyle=ST.hairDk; for(const t of tufts) if(f(t)){ ctx.beginPath(); ctx.arc(t.x,t.y,t.r+Math.max(1,lw*0.45),0,Math.PI*2); ctx.fill(); }
+        ctx.fillStyle=ST.hair; for(const t of tufts) if(f(t)){ ctx.beginPath(); ctx.arc(t.x,t.y,t.r,0,Math.PI*2); ctx.fill(); } };
+      if(tufts) drawT(t=>t.back);
+      ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(J.head.x,J.head.y,R,0,Math.PI*2); ctx.fill();
       if(ST.hair){ const c2=P({a:head.a-0.45,b:0,c:head.c+0.42}), ox=c2.x-J.head.x, oy=c2.y-J.head.y;   // 머리카락: 뒤통수·정수리를 덮음
         ctx.save(); ctx.beginPath(); ctx.arc(J.head.x,J.head.y,R,0,Math.PI*2); ctx.clip(); ctx.fillStyle=ST.hair; ctx.beginPath(); ctx.arc(J.head.x+ox,J.head.y+oy,R*1.02,0,Math.PI*2); ctx.fill(); ctx.strokeStyle=ST.hairDk; ctx.lineWidth=Math.max(1,lw*0.5); ctx.stroke(); ctx.restore(); }
-      ctx.beginPath(); ctx.arc(J.head.x,J.head.y,R,0,Math.PI*2); ctx.stroke(); }
+      ctx.beginPath(); ctx.arc(J.head.x,J.head.y,R,0,Math.PI*2); ctx.stroke();
+      if(tufts){ drawT(t=>!t.back);
+        if(sf>-0.3){ const add3=(o,v,m)=>({a:o.a+v.a*m,b:o.b+v.b*m,c:o.c+v.c*m}), fr=[];   // 삐죽한 앞머리
+          for(let i=0;i<=6;i++){ const az=-0.95+1.9*i/6, el=i%2?0.36:0.56, n={a:Math.cos(az)*Math.cos(el), b:Math.sin(az)*Math.cos(el), c:Math.sin(el)}; fr.push({q:P(add3(head,n,0.47)), up:!(i%2)}); }
+          const top=[0.95,0.4,-0.4,-0.95].map(az=>{ const el=0.85, n={a:Math.cos(az)*Math.cos(el), b:Math.sin(az)*Math.cos(el), c:Math.sin(el)}; return P(add3(head,n,0.47)); });
+          ctx.fillStyle=ST.hair; ctx.strokeStyle=ST.hairDk; ctx.lineWidth=Math.max(1,lw*0.45);
+          ctx.beginPath(); ctx.moveTo(fr[0].q.x,fr[0].q.y); for(const f2 of fr) ctx.lineTo(f2.q.x,f2.q.y); for(const t of top) ctx.lineTo(t.x,t.y); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(fr[0].q.x,fr[0].q.y); for(const f2 of fr) ctx.lineTo(f2.q.x,f2.q.y); ctx.stroke(); } } }
     else { // 옷(소매·바지)이 덮는 부분은 팔·다리 선을 그리지 않음 — cov: 덮인 길이(마디 단위)
       const cloth=g.hand?(ST.robe||ST.shirt):g.leg?ST.shorts:null, clothDk=g.hand?(ST.robeDk||ST.shirtDk):ST.shortsDk;
       const cov=!cloth?0:g.hand?(ST.sleeveFull?2:ST.sleeveFrac!=null?ST.sleeveFrac:1):(ST.legFrac||0);
