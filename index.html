@@ -437,7 +437,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.04-g</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.04-h</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -4623,7 +4623,7 @@ function drawStick(u,x,y,r,face,hit){
   const hipY=1+bob, hipL={a:0,b:-0.1,c:hipY}, hipR={a:0,b:0.1,c:hipY}, hipC={a:0,b:0,c:hipY};
   const sh={a:Math.sin(lean), b:0, c:hipY+Math.cos(lean)}, arm0=(sgn)=>({a:sh.a-0.05*Math.sin(lean), b:sgn*0.1, c:sh.c-0.12});
   const head={a:sh.a+Math.sin(lean)*0.58, b:0, c:sh.c+Math.cos(lean)*0.58};
-  const lift=(sg)=>dash?0:Math.max(0,Math.sin(ph+(sg>0?Math.PI:0)))*0.28*w;   // 앞으로 나가는 발을 들어 올림 (정면·뒷모습에서도 걸음이 보이게)
+  const lift=(sg)=>dash?0:Math.max(0,Math.sin(ph+(sg>0?Math.PI:0)))*0.07*w;   // 앞으로 나가는 발을 들어 올림 (정면·뒷모습에서도 걸음이 보이게)
   // 두 마디 관절(IK): 뿌리 O에서 끝 T까지, 윗마디 l1·아랫마디 l2, 꺾이는 쪽 pole → 가운데 관절(무릎·팔꿈치)
   const ik=(O,T,l1,l2,pole)=>{ let dx=T.a-O.a, dy=T.b-O.b, dz=T.c-O.c, D=Math.hypot(dx,dy,dz)||1e-6;
     const Dc=Math.min(Math.max(D,Math.abs(l1-l2)+1e-3),l1+l2-1e-4), ux=dx/D, uy=dy/D, uz=dz/D;
@@ -4632,13 +4632,13 @@ function drawStick(u,x,y,r,face,hit){
     const tip={a:O.a+ux*Dc, b:O.b+uy*Dc, c:O.c+uz*Dc};
     return {mid:{a:O.a+ux*xx+px/pl*hh, b:O.b+uy*xx+py/pl*hh, c:O.c+uz*xx+pz/pl*hh}, tip}; };
   // 다리: 발 목표점을 살짝 당겨 무릎이 늘 조금 굽게, 발을 들수록 더 굽음
-  const legT=(h,sw,sg)=>{ const lf=lift(sg), k=(dash?(sg<0?0.78:0.9):0.995-0.03*w-lf*0.55); return {a:h.a+Math.sin(sw)*k, b:h.b+sg*legSp, c:Math.max(0,h.c-Math.cos(sw)*k)+lf}; };
+  const legT=(h,sw,sg)=>{ const lf=lift(sg), k=(dash?(sg<0?0.9:0.98):0.999-0.01*w-lf*0.2); return {a:h.a+Math.sin(sw)*k, b:h.b+sg*legSp, c:Math.max(0,h.c-Math.cos(sw)*k)+lf}; };
   const kneeP=(sg)=>({a:1, b:sg*0.15, c:0});   // 무릎은 앞으로 꺾임
   // 팔: 앞으로 휘두르는 팔일수록 팔꿈치가 더 굽음
-  const armT=(o,sw,sg,sp)=>{ const k=0.97-0.07*w-Math.max(0,Math.sin(sw))*0.22; return {a:o.a+Math.sin(sw)*Math.cos(sp)*k, b:o.b+sg*Math.sin(sp)*k, c:o.c-Math.cos(sw)*Math.cos(sp)*k}; };
+  const armT=(o,sw,sg,sp)=>{ const k=0.995-0.015*w-Math.max(0,Math.sin(sw))*0.09; return {a:o.a+Math.sin(sw)*Math.cos(sp)*k, b:o.b+sg*Math.sin(sp)*k, c:o.c-Math.cos(sw)*Math.cos(sp)*k}; };
   const elbP=(sg)=>({a:-1, b:sg*0.7, c:-0.3});   // 팔꿈치는 뒤·바깥쪽으로 꺾임
   const aL0=arm0(-1), aR0=arm0(1);
-  const LL=ik(hipL,legT(hipL,legL,-1),0.52,0.52,kneeP(-1)), LR=ik(hipR,legT(hipR,legR,1),0.52,0.52,kneeP(1));
+  const LL=ik(hipL,legT(hipL,legL,-1),0.5,0.5,kneeP(-1)), LR=ik(hipR,legT(hipR,legR,1),0.5,0.5,kneeP(1));   // 다리 길이 = 목표 거리 → 평소엔 거의 곧게
   let tL, tR, pL=elbP(-1), pR=elbP(1);
   if(up){ tL={a:aL0.a+0.68, b:-0.5, c:aL0.c+0.35}; tR={a:aR0.a+0.68, b:0.5, c:aR0.c+0.35}; pL={a:0,b:-1,c:-0.6}; pR={a:0,b:1,c:-0.6}; }
   else { tL=armT(aL0,armL,-1,armSp); tR=armT(aR0,armR,1,armSp); if(hit>0){ pL={a:-0.3,b:-1,c:0}; pR={a:-0.3,b:1,c:0}; } }
