@@ -437,7 +437,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.04-w</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.04-x</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -737,7 +737,7 @@ const CHARS = {
     skills:[
       {kind:'eBolt', name:'에너지 폭파', icon:'eBolt', dmg:15, r:20, range:120, delay:0.4, cd:1, bar:SK1,
        short:'최대 {range} 거리 지정 위치, {delay}초 뒤 반지름 {r} 안 적 {dmg} 피해',
-       desc:'마우스 포인터 위치(최대 거리 {range})를 찍으면 {delay}초 뒤 그 자리에 에너지 벼락이 떨어져 반지름 {r} 안의 모든 적에게 {dmg}의 피해를 줘요. 떨어지기 전까지 바닥에 예고 표시가 보여요.'},
+       desc:'마우스 포인터 위치(최대 거리 {range})를 찍으면 그 자리에 파란 눈동자가 나타나 {delay}초 동안 눈을 떠요. 눈을 완전히 뜨는 순간 반지름 {r} 안의 모든 적에게 {dmg}의 피해를 줘요.'},
       {kind:'spiritWorld', name:'영혼 세계로', icon:'spiritWorld', dur:2.5, heal:5, healGap:0.5, cd:16, bar:'#7ee07a',
        short:'{dur}초 은신(맞거나 공격하면 해제), {healGap}초마다 {heal} 회복(최대 3번), 분신이 마우스를 뗀 위치로 걸어감',
        desc:'{dur}초 동안 은신해요. 은신 중에 맞거나 다른 스킬을 쓰면 은신이 풀려요. 은신 중 {healGap}초마다 체력을 {heal}씩 회복해요(최대 3번). 스킬을 쓴 자리에 나와 똑같이 보이는 분신이 생겨서, 은신하는 동안 마우스를 뗀 위치로 내 이동속도로 걸어가요(도착하면 멈춤). 상대에게는 체력바까지 진짜처럼 보이고, 맞아도 피해가 없고 사라지지 않아요(은신이 끝나면 함께 사라져요).'},
@@ -1157,7 +1157,7 @@ function buildEquip(){ const list=$('eqList'); list.innerHTML='';
       row.appendChild(bt); }
     g.appendChild(row); list.appendChild(g); }
   const note=document.createElement('div'); note.className='eqNote'; note.textContent='강화: 캐릭터별 강화는 준비 중이에요.'; list.appendChild(note); }
-function refreshLobby(){ if(!CHARS[selected]) selected='assassin'; const c=CHARS[selected]; $('lobbyAvatar').style.background=charBg(c); $('lobbyName').textContent=c.name;
+function refreshLobby(){ if(!CHARS[selected]) selected='assassin'; const c=CHARS[selected]; let sk=false; try{ sk=!!STICK_KEYS[selected]; }catch(e){} $('lobbyAvatar').style.background=sk?avatarBg(selected):charBg(c); $('lobbyAvatar').style.boxShadow=sk?`inset 0 0 0 5px ${c.color}, inset 0 -10px 0 rgba(0,0,0,.12)`:''; $('lobbyName').textContent=c.name;
   const le=$('lobbyEnergy'); if(le){ const ce=c.energy||0, ee=equipEnergy(myEquip); le.textContent = ee ? '에너지 '+ce+' + 장비 '+ee+' = '+(ce+ee) : '에너지 '+ce; }
   refreshEquipBtn(); }
 function charInfo(c){
@@ -1170,6 +1170,22 @@ function charInfo(c){
 // 캐릭터 선택 창 순서: 에너지 낮은 순 (같으면 CHAR_ENERGY에 적힌 순서의 반대)
 const cardOrder=()=>{ const E=Object.keys(CHAR_ENERGY), pos=k=>{ const j=E.indexOf(k); return j<0?-1:j; };
   return Object.keys(CHARS).sort((x,y)=>((CHARS[x].energy||0)-(CHARS[y].energy||0)) || (pos(y)-pos(x))); };
+// 졸라맨(3D) 캐릭터의 대표 이미지: 기본 자세(살짝 오른쪽 아래를 봄)를 작은 캔버스에 그려 둠
+const PORTRAITS={};
+function stickPortrait(key){
+  if(PORTRAITS[key]!==undefined) return PORTRAITS[key];
+  try{ if(!STICK_KEYS[key]) return PORTRAITS[key]=null;
+    const c=document.createElement('canvas'); c.width=c.height=200; const cx=c.getContext('2d');
+    const u={key, x:0, y:0, r:10, face:Math.PI*0.3, _yaw:Math.PI*0.3, c:CHARS[key], poisons:[], hit:0, _walk:0, _wph:0, _st:performance.now()/1000};
+    const saved=ctx; ctx=cx; try{ drawStick(u,100,140,24,u.face,0); } finally{ ctx=saved; }
+    const im=cx.getImageData(0,0,200,200).data; let x0=200,y0=200,x1=0,y1=0;   // 그림이 있는 부분만 잘라 꽉 차게
+    for(let yy=0;yy<200;yy++) for(let xx=0;xx<200;xx++) if(im[(yy*200+xx)*4+3]>20){ if(xx<x0)x0=xx; if(xx>x1)x1=xx; if(yy<y0)y0=yy; if(yy>y1)y1=yy; }
+    if(x1<x0) return PORTRAITS[key]=c.toDataURL();
+    const side=Math.max(x1-x0,y1-y0)*1.06+4, o=document.createElement('canvas'); o.width=o.height=Math.ceil(side);
+    o.getContext('2d').drawImage(c,x0,y0,x1-x0+1,y1-y0+1,(side-(x1-x0))/2,(side-(y1-y0))/2,x1-x0+1,y1-y0+1);
+    return PORTRAITS[key]=o.toDataURL();
+  }catch(e){ return null; } }   // 아직 준비가 안 됐으면(시작 직후) 다음에 다시 시도
+const avatarBg=(key)=>{ const c=CHARS[key], pt=stickPortrait(key); return pt ? `url(${pt}) center/86% no-repeat, radial-gradient(circle at 50% 40%, #ffffff, #e3e9ef)` : charBg(c); };
 function buildCards(){
   const box=$('cards'); box.innerHTML='';
   const order=cardOrder(), grades=[...new Set(order.map(k=>CHARS[k].energy||0))];
@@ -1179,14 +1195,14 @@ function buildCards(){
     const tiles=document.createElement('div'); tiles.className='tiles';
     for(const key of order.filter(k=>(CHARS[k].energy||0)===g)){ const c=CHARS[key];
       const t=document.createElement('button'); t.className='tile'+(key===selected?' sel':''); t.setAttribute('aria-label',c.name);
-      const d=document.createElement('div'); d.className='tDot'; d.style.background=charBg(c); const n=document.createElement('div'); n.className='tName'; n.textContent=c.name;
+      const d=document.createElement('div'); d.className='tDot'; d.style.background=avatarBg(key); if(STICK_KEYS[key]) d.style.boxShadow=`inset 0 0 0 3px ${c.color}, inset 0 -5px 0 rgba(0,0,0,.12)`; const n=document.createElement('div'); n.className='tName'; n.textContent=c.name;
       t.append(d,n); if(key===selected){ const now=document.createElement('div'); now.className='tNow'; now.textContent='사용 중'; t.appendChild(now); }
       t.onclick=()=>openCharDetail(key); tiles.appendChild(t); }
     sec.appendChild(tiles); box.appendChild(sec); }
 }
 let detailKey=null;
 function openCharDetail(key){ const c=CHARS[key]; detailKey=key;
-  $('dDot').style.background=charBg(c); $('dName').textContent=c.name; $('dEnergy').textContent='에너지 '+(c.energy||0)+(key===selected?' · 사용 중':'');
+  $('dDot').style.background=avatarBg(key); $('dDot').style.boxShadow=STICK_KEYS[key]?`inset 0 0 0 3px ${c.color}, inset 0 -6px 0 rgba(0,0,0,.12)`:''; $('dName').textContent=c.name; $('dEnergy').textContent='에너지 '+(c.energy||0)+(key===selected?' · 사용 중':'');
   const st=$('dStats'); st.innerHTML='';
   for(const [k,v] of [['체력',c.hp],['무게',c.weight],['크기',c.size],['이동속도',c.speed],['정지 재생',c.regen]]){ const d=document.createElement('div'), sp=document.createElement('span'), b=document.createElement('b'); sp.textContent=k; b.textContent=v; d.append(sp,b); st.appendChild(d); }
   const sk=$('dSkills'); sk.innerHTML='';
@@ -1348,7 +1364,7 @@ let toastT=null;
 function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),1400); }
 
 // ================= 캔버스 =================
-const cv=$('cv'), ctx=cv.getContext('2d');
+const cv=$('cv'); let ctx=cv.getContext('2d');   // let: 선택창 초상화를 그릴 때 잠깐 다른 캔버스로 바꿈
 let W=0,H=0;
 const STK={on:false, id:null, ox:0, oy:0, x:0, y:0, R:60, dead:8};          // 휴대폰 이동 스틱
 const AIM={on:false, id:null, ox:0, oy:0, x:0, y:0, maxL:0, R:70, dead:10, near:20, far:150, tap:60, cancelR:34};   // 취소 칸: 오른쪽 위 구석 (반지름 cancelR), 끌어서 거기서 떼면 취소   // 휴대폰 스킬 버튼 조준
@@ -5829,6 +5845,7 @@ function drawRoster(x,y){
 const teamKeys=()=>({mode:G.team.mode, A:G.fighters.filter(f=>f.team==='A').map(f=>f.key), B:G.fighters.filter(f=>f.team==='B').map(f=>f.key)});
 function openRoundSetup(){ openSetup(null,false,false,{kind:'round', team:teamKeys(), key:G.p.key, pat:G.p.patRaw, secs:KO.between}); }
 
+try{ refreshLobby(); }catch(e){}   // 졸라맨 대표 이미지가 준비된 뒤 로비 다시 그림
 </script>
 </body>
 </html>
