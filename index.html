@@ -437,7 +437,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.05-g</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.05-h</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -4775,10 +4775,13 @@ function drawTerrain(sx,sy){
     if(at(cx,cy-1)!==T_BUSH){ ctx.fillStyle='#5ea84a'; ctx.beginPath(); ctx.arc(X+C*0.3+sway,Y,C*0.22,Math.PI,0); ctx.arc(X+C*0.75+sway,Y,C*0.18,Math.PI,0); ctx.fill(); } }
 }
 // ===== 졸라맨 (시험: 스페이스만) · 머리:몸통:다리 = 1:1:1 · 머리는 흰색 =====
-const STICK_KEYS={space:true, aqua:true, snow:true, healer:true, archer:true, ninja:true, sand:true, void:true, soul:true, robot:true, magician:true, scientist:true, berserker:true, zombie:true, assassin:true, electro:true, raito:true, ghost:true, sandream:true, hostess:true};
+const STICK_KEYS={space:true, aqua:true, snow:true, healer:true, archer:true, ninja:true, sand:true, void:true, soul:true, robot:true, magician:true, scientist:true, berserker:true, zombie:true, assassin:true, electro:true, raito:true, ghost:true, sandream:true, hostess:true, genova:true};
 // 캐릭터별 졸라맨 꾸밈 (표준 = 스페이스: 흰 머리 · 검은 선) · 규칙: 옷(소매)이 덮는 곳은 팔·몸 선을 그리지 않음
 const STICK_STYLE={
   snow:{hair:'#4b4f57', hairDk:'#2e3137', robe:'#f4f6f8', robeDk:'#9aa3ad', emb:'#ffffff', embDk:'#1b1d22', cape:'#23262c', capeDk:'#0e0f12', poses:{rect:1,slam:1,fortify:1}, animMax:{rect:0.24, slam:0.55, fortify:0.45}},
+  genova:{hair:'#f8c6d8', hairDk:'#d996b4', hairLong:true, hairLen:0.8, shirt:'#f7f8fa', shirtDk:'#b9c0ca', sleeve:'#f7f8fa', sleeveDk:'#b9c0ca', shorts:'#f7f8fa', shortsDk:'#b9c0ca', sleeveFrac:2, legFrac:1.8, armW:1.9, legW:2.1, slim:1.0, vneck:true,
+    weapon:'staff', staffLen:2.15, staffShaft:'#8fd0ff', staffShaftDk:'#1d5fbf', staffGlow:'80,165,255', noOrb:true, swing:'gnStaff', vault:'gnVault', raise:{gnBless:1}, barH:2.6,
+    poses:{gnStaff:1, gnBless:1}, animMax:{gnStaff:0.3, gnBless:0.45}},
   hostess:{scale:1.1, lwMul:1.3, hair:'#141414', hairDk:'#000000', capOff:[0.4,0.36], tipGold:'#e3b23c', cape:'#6b4226', capeDk:'#141010', capeLong:true, barH:2.35,
     poses:{hCombo:1, hParry:1}, noFist:{hParry:1}, animMax:{hCombo:0.3, hParry:0.5}},
   sandream:{nemes:true, hair:'#e2b86b', hairDk:'#8a6a2a', stripe:'#2f6fd6', capOff:[0.36,0.3], robe:'#dcb76e', robeDk:'#8a6a2a', obi:'#2f6fd6', robeTop:'#e8c886', robeTopDk:'#8a6a2a', collar:'#2f6fd6', sleeve:'#dcb76e', sleeveDk:'#8a6a2a', sleeveFull:true, armW:2.0,
@@ -4843,6 +4846,8 @@ function drawStick(u,x,y,r,face,hit){
   if(sp && ST.throws){ fist=null; glow=0; }
   if(sp && ST.noFist && ST.noFist[sp]){ fist=null; glow=0; }
   if(ST.claw && (u.dash || sp==='dash')){ fist=null; glow=0; lean=0.55; legL=-0.7; legR=-0.25; }
+  const vaultQ=(ST.vault && u.leap && u.leap.atk && u.leap.atk.kind===ST.vault)?Math.min(1,u.leap.t/u.leap.T):-1;
+  if(vaultQ>=0){ fist=null; glow=0; if(vaultQ<0.45){ const e=vaultQ/0.45; lean=-0.35*e; legL=1.1*e; legR=0.9*e; } else { const e=Math.min(1,(vaultQ-0.45)/0.3); lean=-0.35+0.6*e; legL=1.1-1.6*e; legR=0.9-1.3*e; } }
   const shoot=!!(ST.tipGold && (u.dash || u.carryT));   // 저스티스 혼격일살: 테이크다운을 노리는 주짓수 선수처럼 숙여 달림
   if(shoot){ fist=null; glow=0; lean=0.78; bob=-0.2; legL=0.75*Math.sin(now*22)+0.25; legR=-0.75*Math.sin(now*22)+0.25; legSp=0.2; }
   if(sp==='hParry'){ lean=-0.05; legSp=0.16; legL=0.3; legR=-0.25; }
@@ -4968,15 +4973,18 @@ function drawStick(u,x,y,r,face,hit){
     if(sp===ST.swing){ const e=1-Math.pow(1-Math.min(1,k*1.3),2), dr=A.dir||1, H=(A.h||1.2)+0.15, th=-dr*H+dr*2*H*e, ca=Math.cos(th), sa=Math.sin(th);   // 스킬 범위 한쪽 끝에서 반대쪽 끝까지 (이펙트와 같은 방향)
       tR={a:aR0.a+ca*0.88, b:aR0.b+sa*0.88, c:aR0.c+0.02}; pR={a:-0.3,b:0.5,c:-1};
       tL={a:aL0.a+ca*0.5+0.25, b:aL0.b+sa*0.5+0.1, c:aL0.c-0.04}; pL={a:-0.3,b:-0.6,c:-1};
-      wpn={dir:{a:ca,b:sa,c:0.04}, grip:0.4, len:2.2, v:{a:-sa*dr,b:ca*dr,c:0}}; trail={th0:-dr*H, th, c:aR0.c+0.02, rr:0.88+2.2*0.6, col:ST.trailCol}; }
+      const sL=ST.staffLen||2.2; wpn={dir:{a:ca,b:sa,c:0.04}, grip:0.4, len:sL, v:{a:-sa*dr,b:ca*dr,c:0}}; trail={th0:-dr*H, th, c:aR0.c+0.02, rr:0.88+sL*0.6, col:ST.trailCol}; }
     else { tR={a:aR0.a+0.3+Math.sin(ph)*0.06*w, b:aR0.b+0.33, c:aR0.c-0.5}; pR={a:-0.6,b:0.7,c:-0.4};   // 평소: 오른손에 세워 듦 (날이 머리 위로 오게)
-      wpn={dir:{a:0.18,b:0.1,c:1}, grip:0.28, len:2.7, v:{a:0.6,b:0.8,c:0}}; }
+      wpn={dir:{a:0.18,b:0.1,c:1}, grip:0.28, len:ST.staffLen||2.7, v:{a:0.6,b:0.8,c:0}}; }
     if(sp==='zone'){ const lift=k<0.4?0.5*Math.sin(k/0.4*Math.PI/2):Math.max(0,0.5*(1-(k-0.4)/0.1));   // 지팡이를 들었다가 바닥에 쿵
       tR={a:aR0.a+0.5, b:aR0.b+0.08, c:aR0.c-0.4+lift}; pR={a:-0.5,b:0.8,c:-0.4}; tL={a:aL0.a+0.5, b:aL0.b+0.24, c:aL0.c-0.12+lift}; pL={a:-0.5,b:-0.8,c:-0.4};
       wpn={dir:{a:0.06,b:0,c:1}, grip:0.3, len:2.7, v:{a:1,b:0,c:0}}; }
     if(ST.point && ST.point[sp]){ const e=Math.min(1,k*4);   // 지팡이로 대상을 가리킴
       tR={a:aR0.a+0.3+0.55*e, b:aR0.b+0.1, c:aR0.c-0.5+0.75*e}; pR={a:-0.5,b:0.8,c:-0.4}; wpn={dir:{a:0.2+0.75*e,b:0,c:1-0.45*e}, grip:0.3, len:2.6, v:{a:1,b:0,c:0}}; }
     if(sp==='spiritWorld' || (ST.raise&&ST.raise[sp])){ const e=Math.min(1,k*3); tR={a:aR0.a+0.25, b:aR0.b+0.1, c:aR0.c-0.4+0.95*e}; pR={a:-0.5,b:1,c:-0.3}; tL={a:aL0.a+0.3*e, b:aL0.b-0.6*e, c:aL0.c-0.7+0.8*e}; pL={a:-0.3,b:-1,c:-0.5}; }   // 지팡이를 치켜들고 사라짐
+    if(vaultQ>=0 && vaultQ<0.25){ const zc=(u.z||0)*S/(d*0.92), bt={a:1.5-4*vaultQ, b:0, c:-zc};   // 봉 짚고 넘기: 뛰어오르는 순간에만 봉 끝을 앞 땅에 짚음 (그 뒤엔 봉을 든 채 날아감)
+      tR={a:aR0.a+0.25, b:aR0.b-0.1, c:aR0.c+0.6}; pR={a:-0.4,b:0.8,c:-0.3}; tL={a:aL0.a+0.35, b:aL0.b+0.1, c:aL0.c+0.3}; pL={a:-0.4,b:-0.8,c:-0.3};
+      wpn={dir:{a:tR.a-bt.a, b:tR.b-bt.b, c:tR.c-bt.c}, grip:0.9, len:ST.staffLen||2.2, v:{a:0,b:1,c:0}}; }
     if(sp==='calm'){ const e=Math.min(1,k*3); tL={a:aL0.a+0.45*e, b:aL0.b-0.4*e, c:aL0.c-0.75*(1-e)+0.55*e}; pL={a:-0.3,b:-1,c:-0.5}; }   // 왼손을 펼쳐 듦
     if(sp==='aChain'){ const wind={a:-0.45,b:-0.4,c:0.45}, thr={a:0.95,b:0.05,c:0.12}, e=k<0.3?0:Math.min(1,(k-0.3)/0.3);   // 왼손으로 낫을 뒤에서 앞으로 던짐
       tL={a:aL0.a+wind.a+(thr.a-wind.a)*e, b:aL0.b+wind.b+(thr.b-wind.b)*e, c:aL0.c+wind.c+(thr.c-wind.c)*e}; pL={a:-0.4,b:-0.7,c:-0.4}; }
@@ -5061,6 +5069,8 @@ function drawStick(u,x,y,r,face,hit){
     const body=segs.find(g=>g.body); body.shirt=convexHull(pts.concat(hem3).map(P));
     if(ST.boltMark && sf>0.1){ const ctr=add(add(hipC,ax,0.55),{a:0.15*sl,b:0,c:0},1);   // 가슴 가운데 번개 마크
       body.bolt=[[0.03,0.17],[-0.07,-0.01],[0,-0.01],[-0.04,-0.17],[0.08,0.03],[0.01,0.03],[0.06,0.17]].map(([bb,cc])=>P({a:ctr.a, b:ctr.b+bb*1.5, c:ctr.c+cc*1.5})); }
+    if(ST.vneck && sf>0.12){ const nk=add(sh,ax,-0.02), vb=add(sh,ax,-0.32), fr=0.13*sl;   // 도복 V자 깃
+      body.vneck=[P({a:nk.a+fr,b:-0.1,c:nk.c}), P({a:vb.a+fr+0.03,b:0,c:vb.c}), P({a:nk.a+fr,b:0.1,c:nk.c})]; }
     if(ST.vest && sf>0.12){ const nk=add(sh,ax,-0.02), hm=add(hipC,ax,0.02), fr=0.13*sl;   // 앞이 트인 조끼: 가운데 틈 + 밝은 테두리
       body.vest=[[P({a:nk.a+fr,b:-0.07,c:nk.c}),P({a:hm.a+0.18*sl,b:-0.03,c:hm.c})],[P({a:nk.a+fr,b:0.07,c:nk.c}),P({a:hm.a+0.18*sl,b:0.03,c:hm.c})]]; }
     if(ST.wrapTicks){ body.wraps=[]; for(const [hh,tl] of [[0.22,0.07],[0.45,-0.06],[0.68,0.07]]){ const o=add(hipC,ax,hh), line=[]; let run=[];   // 몸통에 감긴 붕대 줄
@@ -5195,15 +5205,17 @@ function drawStick(u,x,y,r,face,hit){
     if(g.halo){ ctx.lineWidth=lw*2.2; ctx.strokeStyle='rgba(255,214,90,0.3)'; ctx.beginPath(); g.halo.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.closePath(); ctx.stroke();
       ctx.lineWidth=lw*0.8; ctx.strokeStyle=ST.halo; ctx.stroke(); continue; }
     if(g.wpn && ST.weapon==='staff'){ const W2=g.wpn;
-      if(ST.staffShaft){ ctx.strokeStyle=ST.staffShaftDk||'#8a93b8'; ctx.lineWidth=lw*0.95; ctx.beginPath(); ctx.moveTo(W2.butt.x,W2.butt.y); ctx.lineTo(W2.top.x,W2.top.y); ctx.stroke();   // 파랑·하양 마법 지팡이
-        ctx.strokeStyle=ST.staffShaft; ctx.lineWidth=lw*0.7; ctx.stroke(); ctx.strokeStyle=ST.staffStripe; ctx.setLineDash(ST.orbSand?[lw*0.5,lw*7]:[lw*0.9,lw*0.9]); ctx.stroke(); ctx.setLineDash([]); }
+      if(ST.staffShaft){ if(ST.staffGlow){ ctx.strokeStyle=`rgba(${ST.staffGlow},${0.3+0.1*Math.sin(now*6)+(sp?0.25*(1-k):0)})`; ctx.lineWidth=lw*2.3; ctx.beginPath(); ctx.moveTo(W2.butt.x,W2.butt.y); ctx.lineTo(W2.top.x,W2.top.y); ctx.stroke(); }   // 푸른 에너지 빛
+        ctx.strokeStyle=ST.staffShaftDk||'#8a93b8'; ctx.lineWidth=lw*0.95; ctx.beginPath(); ctx.moveTo(W2.butt.x,W2.butt.y); ctx.lineTo(W2.top.x,W2.top.y); ctx.stroke();   // 파랑·하양 마법 지팡이
+        ctx.strokeStyle=ST.staffShaft; ctx.lineWidth=lw*0.7; ctx.stroke(); if(ST.staffStripe){ ctx.strokeStyle=ST.staffStripe; ctx.setLineDash(ST.orbSand?[lw*0.5,lw*7]:[lw*0.9,lw*0.9]); ctx.stroke(); ctx.setLineDash([]); }
+        if(ST.staffGlow){ ctx.strokeStyle='rgba(235,248,255,0.9)'; ctx.lineWidth=lw*0.25; ctx.stroke(); } }
       else { ctx.strokeStyle='#8a6a3a'; ctx.lineWidth=lw*0.8; ctx.beginPath(); ctx.moveTo(W2.butt.x,W2.butt.y); ctx.lineTo(W2.top.x,W2.top.y); ctx.stroke(); }
-      const o=W2.orb, oR=lw*1.45, gl=0.3+(sp?0.35*(1-k):0)+0.08*Math.sin(now*3);
+      if(!ST.noOrb){ const o=W2.orb, oR=lw*1.45, gl=0.3+(sp?0.35*(1-k):0)+0.08*Math.sin(now*3);
       ctx.fillStyle=`rgba(${ST.orbGlow||'255,220,90'},${gl})`; ctx.beginPath(); ctx.arc(o.x,o.y,oR*2,0,Math.PI*2); ctx.fill();
       const og=ctx.createRadialGradient(o.x-oR*0.35,o.y-oR*0.35,oR*0.1,o.x,o.y,oR); og.addColorStop(0,ST.orbHi||'#fffbe0'); og.addColorStop(1,ST.orb||'#f2c230');
       ctx.fillStyle=og; ctx.strokeStyle=ST.orb?'#1c2a70':'#b8921a'; ctx.lineWidth=Math.max(1,lw*0.4); ctx.beginPath(); ctx.arc(o.x,o.y,oR,0,Math.PI*2); ctx.fill(); ctx.stroke();
       if(ST.orbSand){ ctx.fillStyle='rgba(140,100,40,0.7)'; for(let i=0;i<5;i++){ const a=now*2+i*1.3, rr=oR*0.55*((i*7)%3)/2; ctx.beginPath(); ctx.arc(o.x+Math.cos(a)*rr,o.y+Math.sin(a)*rr,Math.max(0.6,oR*0.12),0,Math.PI*2); ctx.fill(); }   // 모래 구슬 속 알갱이
-        ctx.strokeStyle='rgba(255,240,200,0.8)'; ctx.lineWidth=1; ctx.beginPath(); ctx.arc(o.x,o.y,oR*0.7,now*3,now*3+2.2); ctx.stroke(); }
+        ctx.strokeStyle='rgba(255,240,200,0.8)'; ctx.lineWidth=1; ctx.beginPath(); ctx.arc(o.x,o.y,oR*0.7,now*3,now*3+2.2); ctx.stroke(); }}
       if(sp==='zone' && k>0.48){ const q=(k-0.48)/0.52; ctx.strokeStyle=`rgba(255,215,90,${1-q})`; ctx.lineWidth=2; ctx.beginPath(); ctx.ellipse(W2.butt.x,W2.butt.y,d*(0.25+q*1.1),d*(0.09+q*0.38),0,0,Math.PI*2); ctx.stroke(); }   // 바닥을 친 자리
       continue; }
     if(g.cres){ const Q=g.cres;   // 반달 무기
@@ -5234,6 +5246,7 @@ function drawStick(u,x,y,r,face,hit){
 
       if(g.teeth) for(const [a1,m,a2] of g.teeth){ ctx.beginPath(); ctx.moveTo(a1.x,a1.y); ctx.lineTo(m.x,m.y); ctx.lineTo(a2.x,a2.y); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(a1.x,a1.y); ctx.lineTo(m.x,m.y); ctx.lineTo(a2.x,a2.y); ctx.stroke(); }   // 찢어진 밑단
       if(g.bolt){ ctx.fillStyle=ST.boltMark; ctx.strokeStyle='#7a5a00'; ctx.lineWidth=Math.max(1,lw*0.35); ctx.beginPath(); g.bolt.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+      if(g.vneck){ ctx.strokeStyle=ST.shirtDk; ctx.lineWidth=Math.max(1,lw*0.45); ctx.beginPath(); g.vneck.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.stroke(); }
       if(g.vest){ const [l1,l2]=g.vest; ctx.fillStyle=ink; ctx.beginPath(); ctx.moveTo(l1[0].x,l1[0].y); ctx.lineTo(l2[0].x,l2[0].y); ctx.lineTo(l2[1].x,l2[1].y); ctx.lineTo(l1[1].x,l1[1].y); ctx.closePath(); ctx.fill();
         ctx.strokeStyle=ST.vest; ctx.lineWidth=Math.max(1,lw*0.45); for(const l of g.vest){ ctx.beginPath(); ctx.moveTo(l[0].x,l[0].y); ctx.lineTo(l[1].x,l[1].y); ctx.stroke(); } }
       if(g.wraps){ ctx.strokeStyle=ST.wrapDk; ctx.lineWidth=Math.max(1,lw*0.35); for(const run of g.wraps){ ctx.beginPath(); run.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.stroke(); } }
