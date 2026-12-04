@@ -437,7 +437,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.04-z</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.05-a</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -4770,7 +4770,7 @@ const STICK_KEYS={space:true, aqua:true, snow:true, healer:true, archer:true, ni
 // 캐릭터별 졸라맨 꾸밈 (표준 = 스페이스: 흰 머리 · 검은 선) · 규칙: 옷(소매)이 덮는 곳은 팔·몸 선을 그리지 않음
 const STICK_STYLE={
   snow:{hair:'#4b4f57', hairDk:'#2e3137', robe:'#f4f6f8', robeDk:'#9aa3ad', emb:'#ffffff', embDk:'#1b1d22', cape:'#23262c', capeDk:'#0e0f12', poses:{rect:1,slam:1,fortify:1}, animMax:{rect:0.24, slam:0.55, fortify:0.45}},
-  assassin:{bandage:'#a3a8b0', bandageDk:'#5e646d', hair:'#1d1424', hairDk:'#000000', hairHi:'#6a3a9a', shaggy:true, puff:1.1, shirt:'#1a1b20', shirtDk:'#000000', shorts:'#1a1b20', shortsDk:'#000000', sleeveFrac:1.35, legFrac:1.8, armW:1.8, legW:2.0, slim:0.92,
+  assassin:{bandage:'#a3a8b0', bandageDk:'#5e646d', hair:'#1d1424', hairDk:'#000000', streak:'#7a45b0', capOff:[0.38,0.33], shirt:'#1a1b20', shirtDk:'#000000', shorts:'#1a1b20', shortsDk:'#000000', sleeveFrac:1.35, legFrac:1.8, armW:1.8, legW:2.0, slim:0.92,
     claw:true, dashCol:'190,90,255', noFist:{drain:1, aBlink:1}, poses:{dash:1, drain:1, aBlink:1}, animMax:{dash:0.28, drain:0.5, aBlink:0.3}},
   zombie:{hair:'#f07a78', hairDk:'#9a3a3a', spiky:true, spikeLen:0.42, shirt:'#1f5e5c', shirtDk:'#0c3331', vest:'#3f8f8a', sleeveFrac:0, slim:1.05,
     noFist:{zSonic:1, zZone:1}, poses:{zSonic:1, zZone:1}, animMax:{zSonic:0.35, zZone:0.9}},
@@ -5213,8 +5213,10 @@ function drawStick(u,x,y,r,face,hit){
           for(let i=0;i<=10;i++){ const t=-0.75+1.5*i/10, rr=Math.sqrt(hr*hr-0.1*0.1), q=P({a:head.a+Math.cos(t)*rr, b:head.b+Math.sin(t)*rr, c:head.c+0.1}); if(q.z>=J.head.z){ st2?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y); st2=true; } } ctx.stroke(); }
         ctx.restore();
         if(ST.beads) ST.beads.forEach((col,bi)=>{ const q=P({a:head.a-0.05+bi*0.12, b:head.b+0.43-bi*0.03, c:head.c+0.2-bi*0.17}); if(q.z>=J.head.z-0.06){ ctx.fillStyle=col; ctx.strokeStyle='rgba(0,0,0,0.5)'; ctx.lineWidth=0.8; ctx.beginPath(); ctx.arc(q.x,q.y,lw*0.72,0,Math.PI*2); ctx.fill(); ctx.stroke(); } }); }   // 붕대에 단 구슬 장식
-      if(ST.hair){ const c2=P({a:head.a-0.45,b:0,c:head.c+0.42}), ox=c2.x-J.head.x, oy=c2.y-J.head.y;   // 머리카락: 뒤통수·정수리를 덮음
-        ctx.save(); ctx.beginPath(); ctx.arc(J.head.x,J.head.y,R,0,Math.PI*2); ctx.clip(); ctx.fillStyle=ST.hair; ctx.beginPath(); ctx.arc(J.head.x+ox,J.head.y+oy,R*1.02,0,Math.PI*2); ctx.fill(); ctx.strokeStyle=ST.hairDk; ctx.lineWidth=Math.max(1,lw*0.5); ctx.stroke(); ctx.restore(); }
+      if(ST.hair){ const co=ST.capOff||[0.45,0.42], c2=P({a:head.a-co[0],b:0,c:head.c+co[1]}), ox=c2.x-J.head.x, oy=c2.y-J.head.y;   // 머리카락: 뒤통수·정수리를 덮음
+        ctx.save(); ctx.beginPath(); ctx.arc(J.head.x,J.head.y,R,0,Math.PI*2); ctx.clip(); ctx.fillStyle=ST.hair; ctx.beginPath(); ctx.arc(J.head.x+ox,J.head.y+oy,R*1.02,0,Math.PI*2); ctx.fill(); ctx.strokeStyle=ST.hairDk; ctx.lineWidth=Math.max(1,lw*0.5); ctx.stroke();
+        if(ST.streak && sf>-0.35){ ctx.strokeStyle=ST.streak; ctx.lineWidth=Math.max(1.2,lw*0.7); ctx.beginPath(); ctx.arc(J.head.x+ox*1.12,J.head.y+oy*1.12,R*1.02,0,Math.PI*2); ctx.stroke(); }   // 머리선을 따라 보라 한 줄
+        ctx.restore(); }
       ctx.strokeStyle=(ST.energy&&!(hit>0))?ST.energy.rim:ink; ctx.lineWidth=lw; ctx.beginPath(); ctx.arc(J.head.x,J.head.y,R,0,Math.PI*2); ctx.stroke();
       if(ST.spiky){ const add3=(o,v,m)=>({a:o.a+v.a*m,b:o.b+v.b*m,c:o.c+v.c*m}), sp2=[];   // 초사이어인처럼 위로 솟은 빨간 머리
         for(let i=0;i<9;i++){ const az=i/9*Math.PI*2+0.35, el=i%2?0.6:0.85, ca=Math.cos(az), n={a:ca*Math.cos(el), b:Math.sin(az)*Math.cos(el), c:Math.sin(el)}; if(ca>0.5 && el<0.8) continue;
