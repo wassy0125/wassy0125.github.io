@@ -437,7 +437,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.05-e</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.05-f</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -842,16 +842,16 @@ const CHARS = {
        desc:'떼는 순간 포인터에서 {pick} 안의 가장 가까운 아군이나 적(나에게서 {range} 안)에게 빙의해요. 빙의하는 동안 고스트는 대상 몸속에 들어가 보이지 않고 무적이에요. 아군에게 빙의하면 초당 {heal}씩 회복시키고, 대상이 받는 회복·보호막이 {amp*100}% 커지며 받는 피해·기절 시간이 {amp*100}% 줄어요. 적에게 빙의하면 초당 {dps}의 피해를 주고, 대상이 받는 회복·보호막이 {amp*100}% 줄며 받는 피해·기절 시간이 {amp*100}% 늘어요. 최대 {dur}초이고, 빙의 중에 이 버튼을 다시 누르면 바로 나와요. 대상이 쓰러져도 나와요.'},
       {kind:'gFear', name:'공포', icon:'gFear', r:50, dmg:6, dur:1.5, spd:0.6, cd:14, bar:'#8f7ad6',
        short:'내 주위 반지름 {r} 안 모든 적 {dmg} 피해 + {dur}초 공포 (조종 불가·스킬 못 씀, 고스트 반대쪽으로 이동속도 {spd*100}%로 도망)',
-       desc:'내 주위 반지름 {r} 안의 모든 적에게 {dmg}의 피해를 주고 {dur}초 동안 공포에 빠뜨려요. 공포에 빠진 적은 조종할 수 없고 스킬도 못 쓰며, 고스트 반대쪽으로 평소 이동속도의 {spd*100}%로 도망쳐요. 호스티스(천여주박)는 공포에 걸리지 않아요.'}
+       desc:'내 주위 반지름 {r} 안의 모든 적에게 {dmg}의 피해를 주고 {dur}초 동안 공포에 빠뜨려요. 공포에 빠진 적은 조종할 수 없고 스킬도 못 쓰며, 고스트 반대쪽으로 평소 이동속도의 {spd*100}%로 도망쳐요. 저스티스(천여주박)는 공포에 걸리지 않아요.'}
     ]
   },
   sandream: {
     name:'샌드림', color:'#e2b86b', outline:'#8a5a1f', dot:'#fff4d6', hp:90, weight:90, size:10, speed:50, regen:9,
     counts:[6,1,1],
     skills:[
-      {kind:'sSpear', name:'모래창', icon:'sSpear', w:10, h:30, dmg:9, adv:10, advSpd:180, cd:1, bar:SK1,
-       short:'내 모래 병사 모두가 조준 지점 쪽으로 {adv} 전진하며 창을 찌름: 병사마다 가로 {w} × 세로 {h} 안 모든 적 {dmg} 피해 (병사가 없으면 못 씀)',
-       desc:'내 모래 병사가 거리와 상관없이 모두 조준 지점 쪽으로 속도 {advSpd}로 {adv}만큼 돌진한 뒤 창을 찔러, 병사마다 가로 {w} × 세로 {h}의 직사각형 안의 모든 적에게 {dmg}의 피해를 줘요. 여러 병사의 창이 겹치는 적은 여러 번 맞아요. 병사가 없으면 쓸 수 없어요.'},
+      {kind:'sSpear', name:'모래창', icon:'sSpear', w:10, h:30, dmg:9, holdSpd:70, cd:1, bar:SK1,
+       short:'누르는 동안 내 모래 병사들이 각자 가장 가까운 적에게 다가감(속도 {holdSpd}) · 떼면 병사마다 가장 가까운 적 쪽으로 창을 찔러 가로 {w} × 세로 {h} 안 모든 적 {dmg} 피해',
+       desc:'버튼을 누르고 있는 동안 내 모래 병사들이 각자 가장 가까운 적을 향해 속도 {holdSpd}로 다가가요(창이 닿을 거리에 오면 멈춰요). 버튼을 떼면 병사마다 가장 가까운 적 쪽으로 창을 찔러 가로 {w} × 세로 {h} 안의 모든 적에게 {dmg}의 피해를 줘요(겹치면 여러 번). 병사가 없으면 못 써요.'},
       {kind:'sSoldier', name:'모래 병사', icon:'sSoldier', range:80, dur:8, max:3, size:10, gw:40, gspeed:150, gdmg:9, ammo:3, reload:6, cd:0.5, bar:'#e2b86b',
        short:'조준 지점(최대 {range})에 모래 병사({dur}초) · 세울 때 너비 {gw} 모래바람이 그쪽으로 {range}까지 날아가 {gdmg} 피해 · {ammo}번 충전(하나당 {reload}초) · 최대 {max}명',
        desc:'조준 지점(최대 거리 {range})에 모래 병사를 세워요. 병사는 {dur}초 동안 서 있고, 공격받지 않아요. 몸이 있어서 캐릭터는 병사를 뚫고 지나갈 수 없어요(실체 없는 고스트는 통과). 세우는 순간 너비 {gw}의 모래바람이 내 자리에서 그쪽으로 속도 {gspeed}로 {range}만큼 날아가 닿는 모든 적에게 {gdmg}의 피해를 줘요. {ammo}번 충전되고 하나당 {reload}초마다 다시 차요. 병사는 최대 {max}명이고, 더 세우면 가장 오래된 병사가 사라져요.'},
@@ -861,7 +861,7 @@ const CHARS = {
     ]
   },
   hostess: {
-    name:'호스티스', color:'#3b3b46', outline:'#e8e6df', dot:'#f2c14e', hp:160, weight:140, size:10, speed:60, regen:18,
+    name:'저스티스', color:'#3b3b46', outline:'#e8e6df', dot:'#f2c14e', hp:160, weight:140, size:10, speed:60, regen:18,
     counts:[6,1,1],
     passive:{kind:'hollow', name:'천여주박', icon:'hollow', healRed:0.5,
      short:'에너지 0: 봉인·둔화·저주·정신 공격·한기 같은 에너지 디버프에 면역 · 다른 이에게 받는 회복·보호막 -{healRed*100}%',
@@ -2028,7 +2028,7 @@ function cast(u, sk, h){
   if(u.dash) u.dash.dmg*=boost; if(u.blink) u.blink.mult=boost; if(u.leap) u.leap.mult=boost; if(u.dagger && (u.dagger.state==='fly'||u.dagger.state==='ret')) u.dagger.mult=boost;
 }
 function castInner(u, sk, h){
-  if(sk && !(STICK_STYLE[u.key]||{}).noAnim) u.anim={k:sk.kind, t:0, max:((STICK_STYLE[u.key]||{}).animMax||{})[sk.kind]||(sk.kind==='ePunch'?0.22:sk.kind==='copy'?0.5:0.32), face:u.face, h:sk.angle?sk.angle/2*Math.PI/180:null, dir:1};   // 졸라맨 동작
+  if(sk && !(STICK_STYLE[u.key]||{}).noAnim) u.anim={stage:sk.kind==='hCombo'?((u._hcForce!=null)?u._hcForce:hcStage(u)):0, k:sk.kind, t:0, max:((STICK_STYLE[u.key]||{}).animMax||{})[sk.kind]||(sk.kind==='ePunch'?0.22:sk.kind==='copy'?0.5:0.32), face:u.face, h:sk.angle?sk.angle/2*Math.PI/180:null, dir:1};   // 졸라맨 동작
   const ang=Math.atan2(u.aimY-u.y,u.aimX-u.x), dist=Math.hypot(u.aimX-u.x,u.aimY-u.y);
   const cs=Math.cos(ang), sn=Math.sin(ang);
   u.face=ang; u.idleT=0; u.sinceAtk=0;
@@ -2055,6 +2055,7 @@ function castInner(u, sk, h){
     if(K==='soulBlink'){ const f=soulBlinkDest(u); ev.en=1; ev.tx=+f.x.toFixed(1); ev.ty=+f.y.toFixed(1); }
     if(K==='zLeap'||K==='aPull'){ ev.zl=1; const tg=u.extra&&u.extra.target; ev.tg = tg===G.o ? 'opp' : 'x'; }
     if(K==='aBlink'){ const D=Math.min(dist,sk.range); ev.tx=+(u.x+cs*D).toFixed(1); ev.ty=+(u.y+sn*D).toFixed(1); }
+    if(K==='sSpear') ev.sp=mySoldiers(u).map(so=>[+so.x.toFixed(1),+so.y.toFixed(1)]);   // 다가간 병사 위치
     if(K==='research'){ const t=u._resT; ev.rs = (!t||t===u) ? 's' : t.owner ? 'm' : 'a'; }
     if(K==='mindAttack'){ const t=mindTarget(u,sk); if(t){ ev.tx=+t.x.toFixed(1); ev.ty=+t.y.toFixed(1); } }
     if(K==='possess'){ const t=possTarget(u,sk); if(t){ ev.tx=+t.x.toFixed(1); ev.ty=+t.y.toFixed(1); } }
@@ -2298,22 +2299,22 @@ function castInner(u, sk, h){
   } else if(K==='gnBless'){ // 제노바 기운 불어넣기
     const t=blessTarget(u,sk); heal(t,sk.heal); t.bless={t:sk.dur, red:sk.red};
     G.fx.push({type:'blessFx',x:t.x,y:t.y,r:t.r,t:0.5,max:0.5});
-  } else if(K==='hCombo'){ // 호스티스 연타: 1타 직사각형 → 2타 원 → 3타 긴 직사각형 + 넉백
+  } else if(K==='hCombo'){ // 저스티스 연타: 1타 직사각형 → 2타 원 → 3타 긴 직사각형 + 넉백
     const st=(u._hcForce!=null)?u._hcForce:hcStage(u); u._hcForce=null; const H=sk.hits[st];
     const hit=t=> H.shape==='circle' ? Math.hypot(t.x-u.x,t.y-u.y)-t.r<=H.r : circleInRect(t,u.x+cs*H.h/2,u.y+sn*H.h/2,ang,H.h/2,H.w/2);
     for(const t of foes) if(!t.air && hit(t)){ dealDamage(t,H.dmg); if(H.kb) knock(t,ang); }
     u.hc={n:(st+1)%sk.hits.length, t:G.time, win:sk.window};
     G.fx.push({type:'hHit',x:u.x,y:u.y,ang,shape:H.shape,w:H.w,h:H.h,r:H.r,last:st===sk.hits.length-1,t:0.22,max:0.22});
-  } else if(K==='hParry'){ // 호스티스 간파: 받아치기 자세
+  } else if(K==='hParry'){ // 저스티스 간파: 받아치기 자세
     u.parry={t:sk.win, sk}; u.dash=null;
-  } else if(K==='hSlam'){ // 호스티스 혼격일살: 돌진 → 처음 맞은 적과 함께 도약 → 착지 광역
+  } else if(K==='hSlam'){ // 저스티스 혼격일살: 돌진 → 처음 맞은 적과 함께 도약 → 착지 광역
     const mul=CAST_MULT, st={type:'streak',x1:u.x,y1:u.y,x2:u.x,y2:u.y,w:u.r*1.2,t:0.25,max:0.25}; G.fx.push(st);
     const d={dx:cs,dy:sn,remain:sk.dist,speed:sk.speed,dmg:sk.dmg,hitR:u.r,hitSet:new Set(),stopOnHit:true,streak:st};
     d.then=()=>{ if(d.hitT && !d.hitT.dead && !u.dead) startHCarry(u,d.hitT,sk,Math.atan2(d.dy,d.dx),mul); };
     u.dash=d;
   } else if(K==='sSpear'){ // 샌드림 모래창: 내 병사 모두가 조준 지점 쪽으로 찌름
-    for(const so of mySoldiers(u)){ const a0=Math.atan2(u.aimY-so.y,u.aimX-so.x), mv=Math.min(sk.adv,Math.hypot(u.aimX-so.x,u.aimY-so.y));   // 그 방향으로 돌진한 뒤 찌름
-      so.face=a0; so.rush={ang:a0, remain:mv, spd:sk.advSpd, tx:u.aimX, ty:u.aimY, sk, mul:CAST_MULT}; }
+    for(const so of mySoldiers(u)){ const t=soldierFoe(so,u), tx=t?t.x:u.aimX, ty=t?t.y:u.aimY;   // 떼는 순간: 병사마다 가장 가까운 적 쪽으로 찌름
+      soldierStab(so,{ang:Math.atan2(ty-so.y,tx-so.x), tx, ty, sk, mul:CAST_MULT}); }
   } else if(K==='sSoldier'){ // 샌드림 모래 병사 + 모래바람
     const D=Math.min(dist,sk.range), tx=clamp(u.x+cs*D,4,MAP-4), ty=clamp(u.y+sn*D,4,MAP-4);
     const own=ownerOf(u), L=mySoldiers(u); if(L.length>=sk.max){ const old=L[0]; old.dead=true; G.fx.push({type:'sDust',x:old.x,y:old.y,t:0.4,max:0.4}); }
@@ -2390,7 +2391,7 @@ let QUIET=false;   // 미니언끼리 싸울 때는 피해 숫자 생략
 function dealDamage(t, v, noShare){
   if(G.ending || t.dead || t.air || !auth(t)) return;
   if(untouch(t)) return;                      // 고스트 무적(맞은 뒤 2초)·빙의 중: 무적
-  if(t.parry && t.parry.t>0){ parrySuccess(t); return; }   // 호스티스 간파: 흘림
+  if(t.parry && t.parry.t>0){ parrySuccess(t); return; }   // 저스티스 간파: 흘림
   if(G.team && !noShare && t.c && !t.dummy){ // 설산전사 수호: 반지름 안 아군 피해의 50%를 대신 받음
     const g=G.fighters.find(f=>f!==t && !f.dead && f.shield && f.shield.share && f.team===t.team && Math.hypot(f.x-t.x,f.y-t.y)<=f.shield.r);
     if(g){ dealDamage(g, v*g.shield.share, true); v*=1-g.shield.share; } }
@@ -2428,7 +2429,7 @@ function heal(t, v, silent, selfRegen){
   if(G.ending || t.building || t.dead || t.decoy || t.linked || !auth(t)) return 0; // 신전·연동 중은 회복 불가
   if(t.curse) v*=1-t.curse.healRed;              // 따끔한 훈육: 받는 회복 -20%
   v*=possMul(t,true);                            // 고스트 빙의: 아군 +10% / 적 -10%
-  if(!selfRegen && hollowOn(t)) v*=1-hollowOf(t).healRed;   // 호스티스 천여주박: 받는 회복 -50%
+  if(!selfRegen && hollowOn(t)) v*=1-hollowOf(t).healRed;   // 저스티스 천여주박: 받는 회복 -50%
   const b=t.hp; t.hp=Math.min(t.maxHp,t.hp+v); const got=t.hp-b;
   if(!silent && got>0.05) G.texts.push({x:t.x+4, y:t.y-t.r, label:'+'+fmt(got), color:'#6dff7a', t:0.8, max:0.8});
   return got;
@@ -2851,7 +2852,7 @@ function aiSeaTarget(u,sk){ if(u.seaSword==null) u.seaSword=u; const cur=u.seaSw
   if(c) return c; if(cur!==u && (cur.dead || cur.hp>cur.maxHp*0.9)) return u; return null; }
 function aiBlessTarget(u,sk){ const c=[u,...alliesOf(u).filter(t=>t && !t.dead && t.maxHp && !t.building && !t.decoy && Math.hypot(t.x-u.x,t.y-u.y)-t.r<=sk.range)];
   return c.filter(t=>t.hp<t.maxHp*0.7).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0] || null; }
-// ===== 호스티스 =====
+// ===== 저스티스 =====
 const hollowOf=u=>u && u.c && ((u.c.passive && u.c.passive.kind==='hollow') ? u.c.passive : (u.c.passives||[]).find(q=>q.kind==='hollow'));
 const hollowOn=u=>!!hollowOf(u);   // 봉인돼도 꺼지지 않음 (에너지가 0이라 봉인할 게 없음)
 function hcStage(u){ return (u.hc && G.time-u.hc.t<=u.hc.win) ? u.hc.n : 0; }
@@ -2880,8 +2881,12 @@ function soldierStab(so,R){ const own=byId(so.owner), sk=R.sk; if(!own || G.endi
   const o=CAST_MULT; CAST_MULT=R.mul||1; try{ for(const t of foesOf(own)) if(!t.air && circleInRect(t,cx,cy,a2,sk.h/2,sk.w/2)) dealDamage(t,sk.dmg); } finally{ CAST_MULT=o; }
   G.fx.push({type:'sStab',x:so.x,y:so.y,ang:a2,w:sk.w,h:sk.h,t:0.25,max:0.25}); }
 const mySoldiers=u=>{ const me=ownerOf(u); return (G.soldiers||[]).filter(s=>!s.dead && s.owner===me); };
+function soldierFoe(so,own){ let best=null, bd=1e9; for(const t of foesOf(own)){ if(!t || t.dead || t.air || t.stealthT>0) continue; const dd=Math.hypot(t.x-so.x,t.y-so.y); if(dd<bd){ bd=dd; best=t; } } return best; }   // 병사에게 가장 가까운 적
 function updateSand(dt){
   if(G.soldiers){ for(const so of G.soldiers){ so.t-=dt; if(so.stabT>0) so.stabT-=dt;
+      { const own=byId(so.owner), hs=own&&!own.dead&&own.held?effSkill(own):null;   // 모래창 버튼을 누르는 동안: 가장 가까운 적에게 다가감
+        if(hs && hs.kind==='sSpear' && !so.rush){ const t=soldierFoe(so,own); if(t){ const dx=t.x-so.x, dy=t.y-so.y, dd=Math.hypot(dx,dy); so.face=Math.atan2(dy,dx); so.walkT=(so.walkT||0)+dt;
+          if(dd-t.r>hs.h*0.7){ const st=Math.min(hs.holdSpd*dt,dd-t.r-hs.h*0.7); so.x+=dx/dd*st; so.y+=dy/dd*st; if(circleHitsTerrain(so.x,so.y,so.r)) pushOut(so); so.x=clamp(so.x,so.r,MAP-so.r); so.y=clamp(so.y,so.r,MAP-so.r); } } } }
       if(so.rush && !so.dead){ const R=so.rush, st=Math.min(R.spd*dt,R.remain); so.x+=Math.cos(R.ang)*st; so.y+=Math.sin(R.ang)*st; R.remain-=st;
         const hitWall=circleHitsTerrain(so.x,so.y,so.r); if(hitWall){ pushOut(so); } so.x=clamp(so.x,so.r,MAP-so.r); so.y=clamp(so.y,so.r,MAP-so.r);
         if(R.remain<=1e-6 || hitWall){ so.rush=null; soldierStab(so,R); } } if(so.t<=0 && !so.dead){ so.dead=true; G.fx.push({type:'sDust',x:so.x,y:so.y,t:0.4,max:0.4}); } }
@@ -3476,7 +3481,7 @@ function aiPlan(u, sk, d){
     case 'hCombo': { const H=sk.hits[hcStage(u)]; const reach=H.shape==='circle'?H.r:H.h; return {lo:0, hi:reach*0.5, fire:d<=reach+r-1}; }
     case 'hParry': return {lo:0, hi:25, fire:d<=35};
     case 'hSlam': return {lo:15, hi:sk.dist+5, fire:d>=8 && d<=sk.dist+8};
-    case 'sSpear': { const t=u.ai&&u.ai.t; const near=!!(t && mySoldiers(u).some(so=>Math.hypot(t.x-so.x,t.y-so.y)-(t.r||5)<=sk.h)); return {lo:50, hi:100, fire:near}; }
+    case 'sSpear': { const t=u.ai&&u.ai.t; const near=!!(t && mySoldiers(u).some(so=>Math.hypot(t.x-so.x,t.y-so.y)-(t.r||5)<=sk.h)); return {lo:50, hi:140, fire:near}; }
     case 'sSoldier': return {lo:50, hi:100, fire:d<=sk.range+15, los:false};
     case 'sTornado': return {lo:40, hi:100, fire:d<=sk.range+sk.r*0.6};
     case 'possess': return {lo:15, hi:45, fire:!!aiPossTarget(u,sk)};
@@ -4405,7 +4410,7 @@ function drawAimHint(p,PX,PY,sx,sy){
   else if(K==='hParry'){ ctx.setLineDash([4,5]); ctx.beginPath(); ctx.arc(0,0,atk.cr*S,0,Math.PI*2); ctx.stroke(); }
   else if(K==='hSlam'){ const L1=atk.dist*S, L2=(atk.dist+atk.leapDist)*S; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(L1,0); ctx.stroke(); ctx.setLineDash([3,5]); ctx.beginPath(); ctx.moveTo(L1,0); ctx.quadraticCurveTo((L1+L2)/2,-18*S,L2,0); ctx.stroke(); ctx.beginPath(); ctx.arc(L2,0,atk.lr*S,0,Math.PI*2); ctx.fill(); ctx.stroke(); }
   else if(K==='sSpear'){ ctx.restore(); ctx.save(); if(!ready) ctx.setLineDash([5,5]);
-    for(const so of mySoldiers(p)){ const a2=Math.atan2(p.aimY-so.y,p.aimX-so.x); ctx.save(); ctx.translate(sx(so.x),sy(so.y)); ctx.rotate(a2); ctx.beginPath(); ctx.rect(0,-atk.w/2*S,atk.h*S,atk.w*S); ctx.fill(); ctx.stroke(); ctx.restore(); } }
+    for(const so of mySoldiers(p)){ const tf=soldierFoe(so,p), a2=tf?Math.atan2(tf.y-so.y,tf.x-so.x):Math.atan2(p.aimY-so.y,p.aimX-so.x); ctx.save(); ctx.translate(sx(so.x),sy(so.y)); ctx.rotate(a2); ctx.beginPath(); ctx.rect(0,-atk.w/2*S,atk.h*S,atk.w*S); ctx.fill(); ctx.stroke(); ctx.restore(); } }
   else if(K==='sSoldier'){ const L=Math.min(dist,atk.range)*S, hw=atk.gw/2*S; ctx.save(); ctx.globalAlpha*=0.5; ctx.beginPath(); ctx.rect(0,-hw,atk.range*S,2*hw); ctx.fill(); ctx.restore(); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(L,0); ctx.stroke(); ctx.beginPath(); ctx.arc(L,0,atk.size/2*S,0,Math.PI*2); ctx.fill(); ctx.stroke(); }
   else if(K==='sTornado'){ const L=Math.min(dist,atk.range)*S; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(L,0); ctx.stroke(); ctx.beginPath(); ctx.arc(L,0,atk.r*S,0,Math.PI*2); ctx.fill(); ctx.stroke(); }
   else if(K==='lSword'||K==='gTouch'||K==='gnStaff'){ const h=atk.angle/2*Math.PI/180; ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,atk.r*S,-h,h); ctx.closePath(); ctx.fill(); ctx.stroke(); }
@@ -4766,10 +4771,12 @@ function drawTerrain(sx,sy){
     if(at(cx,cy-1)!==T_BUSH){ ctx.fillStyle='#5ea84a'; ctx.beginPath(); ctx.arc(X+C*0.3+sway,Y,C*0.22,Math.PI,0); ctx.arc(X+C*0.75+sway,Y,C*0.18,Math.PI,0); ctx.fill(); } }
 }
 // ===== 졸라맨 (시험: 스페이스만) · 머리:몸통:다리 = 1:1:1 · 머리는 흰색 =====
-const STICK_KEYS={space:true, aqua:true, snow:true, healer:true, archer:true, ninja:true, sand:true, void:true, soul:true, robot:true, magician:true, scientist:true, berserker:true, zombie:true, assassin:true, electro:true, raito:true, ghost:true, sandream:true};
+const STICK_KEYS={space:true, aqua:true, snow:true, healer:true, archer:true, ninja:true, sand:true, void:true, soul:true, robot:true, magician:true, scientist:true, berserker:true, zombie:true, assassin:true, electro:true, raito:true, ghost:true, sandream:true, hostess:true};
 // 캐릭터별 졸라맨 꾸밈 (표준 = 스페이스: 흰 머리 · 검은 선) · 규칙: 옷(소매)이 덮는 곳은 팔·몸 선을 그리지 않음
 const STICK_STYLE={
   snow:{hair:'#4b4f57', hairDk:'#2e3137', robe:'#f4f6f8', robeDk:'#9aa3ad', emb:'#ffffff', embDk:'#1b1d22', cape:'#23262c', capeDk:'#0e0f12', poses:{rect:1,slam:1,fortify:1}, animMax:{rect:0.24, slam:0.55, fortify:0.45}},
+  hostess:{scale:1.1, lwMul:1.3, hair:'#141414', hairDk:'#000000', capOff:[0.4,0.36], tipGold:'#e3b23c', cape:'#6b4226', capeDk:'#141010', capeLong:true, barH:2.35,
+    poses:{hCombo:1, hParry:1}, noFist:{hParry:1}, animMax:{hCombo:0.3, hParry:0.5}},
   sandream:{nemes:true, hair:'#e2b86b', hairDk:'#8a6a2a', stripe:'#2f6fd6', capOff:[0.36,0.3], robe:'#dcb76e', robeDk:'#8a6a2a', obi:'#2f6fd6', robeTop:'#e8c886', robeTopDk:'#8a6a2a', collar:'#2f6fd6', sleeve:'#dcb76e', sleeveDk:'#8a6a2a', sleeveFull:true, armW:2.0,
     bands:{L:[[1.75,'#2f6fd6']], R:[[1.75,'#2f6fd6']]}, sandDust:true, weapon:'staff', staffShaft:'#c9a25a', staffShaftDk:'#6e5320', staffStripe:'#2f6fd6', orb:'#e2b86b', orbHi:'#fff2cc', orbGlow:'240,200,110', orbSand:true, barH:2.7,
     point:{sSpear:1, sSoldier:1}, raise:{sTornado:1}, poses:{sSpear:1, sSoldier:1, sTornado:1}, animMax:{sSpear:0.32, sSoldier:0.35, sTornado:0.45}},
@@ -4809,7 +4816,7 @@ function drawStick(u,x,y,r,face,hit){
   const mvx=u._sx==null?0:u.x-u._sx, mvy=u._sx==null?0:u.y-u._sy, mv=Math.hypot(mvx,mvy); u._sx=u.x; u._sy=u.y;
   const spd=dt>0?mv/dt:0; if(dt>0) u._walk=(u._walk||0)*0.8+Math.min(1,spd/25)*0.2; u._wph=(u._wph||0)+mv*0.32;
   if(u.anim){ u.anim.t+=dt; if(u.anim.t>u.anim.max) u.anim=null; }
-  const d=r*1.25, lw=Math.max(1.5,r*0.21)*((STICK_STYLE[u.key]||{}).lwMul||1); let ink=hit>0?'#e02424':((STICK_STYLE[u.key]||{}).ink||'#1b1d22');
+  const d=r*1.25*((STICK_STYLE[u.key]||{}).scale||1), lw=Math.max(1.5,r*0.21)*((STICK_STYLE[u.key]||{}).lwMul||1)*((STICK_STYLE[u.key]||{}).scale||1); let ink=hit>0?'#e02424':((STICK_STYLE[u.key]||{}).ink||'#1b1d22');
   const ST=STICK_STYLE[u.key]||{}, A=u.anim, sp=A&&ST.poses&&ST.poses[A.k]?A.k:null;
   const w=u._walk||0, ph=u._wph||0, k=A?A.t/A.max:0, roll=!!(u.dash&&u.dash.roll), dash=!!((u.dash&&sp!=='slam'&&!roll)||(u.leap&&u.leap.atk&&u.leap.atk.kind==='eLeap'));
   // ---- 자세 (각도는 라디안 · 다리/팔 swing: 앞으로 +, spread: 옆으로 벌림)
@@ -4821,7 +4828,10 @@ function drawStick(u,x,y,r,face,hit){
   else if(dash){ lean=0.5; legL=-0.85; legR=-0.35; armL=-1.1; fist={rel:0, ext:1.15, lift:0.1}; glow=0.9; bob=0.15; }
   else if(u.held){ fist={rel:0, ext:0.3, lift:0.15}; glow=0.4+0.3*Math.sin(now*18); lean=-0.1; }
   else if(A){ const rel=0;   // 스킬 중엔 몸이 조준 방향을 봄 → 주먹은 정면
-    if(A.k==='ePunch'||sp==='rect'||sp==='beam'){ const e=k<0.35?k/0.35:1-(k-0.35)/0.65*0.6; fist={rel, ext:0.4+0.8*e, lift:0.05}; glow=1-k; lean=0.25*e; legL=0.45; legR=-0.35; armL=-0.6; }
+    if(sp==='hCombo' && A.stage===2){ const e=k<0.3?k/0.3:1-(k-0.3)/0.7*0.5; fist={rel, ext:0.4+0.85*e, lift:0.08}; glow=1-k; lean=0.35*e; legL=0.6; legR=-0.45; legSp=0.16; armL=-0.7; }   // 3타: 강한 주먹 (스트라이크)
+    else if(sp==='hCombo' && A.stage===1){ fist=null; glow=0; lean=-0.15; legL=-0.2; legR=1.45; legSp=0.1; armL=0.5; armR=0.5; armSp=1.0; }   // 2타: 한 바퀴 돌려차기
+    else if(sp==='hCombo'){ fist=null; glow=0; lean=0.12; legL=0.35; legR=-0.3; legSp=0.15; }   // 1타: 잽
+    else if(A.k==='ePunch'||sp==='rect'||sp==='beam'){ const e=k<0.35?k/0.35:1-(k-0.35)/0.65*0.6; fist={rel, ext:0.4+0.8*e, lift:0.05}; glow=1-k; lean=0.25*e; legL=0.45; legR=-0.35; armL=-0.6; }
     else if(A.k==='copy'){ up=true; lean=-0.08; }
     else { fist={rel, ext:0.5+0.55*Math.sin(Math.min(1,k*1.6)*Math.PI/2), lift:0.1}; glow=0.6*(1-k); } }
   if(sp && ST.weapon && ST.weapon!=='bow'){ fist=null; if(ST.point&&ST.point[sp]) lean=0.12; if(sp==='shadowStep'){ legSp=0.2; } glow=0; lean=sp===ST.swing?0.12:sp==='aChain'?0.15*Math.min(1,k*3):sp==='zone'?(k<0.4?-0.08:0.14):sp==='calm'?-0.1:-0.15*k; if(w<0.3){ legL=0.25; legR=-0.2; } }
@@ -4829,6 +4839,9 @@ function drawStick(u,x,y,r,face,hit){
   if(sp && ST.throws){ fist=null; glow=0; }
   if(sp && ST.noFist && ST.noFist[sp]){ fist=null; glow=0; }
   if(ST.claw && (u.dash || sp==='dash')){ fist=null; glow=0; lean=0.55; legL=-0.7; legR=-0.25; }
+  const shoot=!!(ST.tipGold && (u.dash || u.carryT));   // 저스티스 혼격일살: 테이크다운을 노리는 주짓수 선수처럼 숙여 달림
+  if(shoot){ fist=null; glow=0; lean=0.78; bob=-0.2; legL=0.75*Math.sin(now*22)+0.25; legR=-0.75*Math.sin(now*22)+0.25; legSp=0.2; }
+  if(sp==='hParry'){ lean=-0.05; legSp=0.16; legL=0.3; legR=-0.25; }
   if(ST.weapon==='crescent' && (u.dash || sp)){ fist=null; glow=0; if(sp==='lMeteor' && A.t>0.8){ legSp=0.2; } }   // 암살자 돌진: 몸을 숙이고 할퀴며
   if(sp==='drain'){ const e=Math.min(1,k*1.4); lean=0.12-0.2*e; legSp=0.14; }
   if(sp==='eShock'){ lean=0.15; legL=0.3; legR=-0.25; legSp=0.14; }
@@ -4870,7 +4883,7 @@ function drawStick(u,x,y,r,face,hit){
   else if(spd>8 && !u.kb) tgt=Math.atan2(mvy,mvx);
   if(u._yaw==null||snap) u._yaw=tgt; else { const df=Math.atan2(Math.sin(tgt-u._yaw),Math.cos(tgt-u._yaw)); u._yaw+=Math.sign(df)*Math.min(Math.abs(df),16*dt); }
   face=u._yaw;
-  const spinE=(sp==='shadowStep'||sp==='soulBlink')?1-Math.pow(1-k,2):(sp==='lMeteor' && A.t>0.8)?1-Math.pow(1-Math.min(1,(A.t-0.8)/0.3),2):-1; if(spinE>=0) face+=spinE*Math.PI*2;   // 그림자 이동: 도착하자마자 한 바퀴 빠르게 돌며 벰
+  const spinE=(sp==='shadowStep'||sp==='soulBlink'||(sp==='hCombo'&&A.stage===1))?1-Math.pow(1-k,2):(sp==='lMeteor' && A.t>0.8)?1-Math.pow(1-Math.min(1,(A.t-0.8)/0.3),2):-1; if(spinE>=0) face+=spinE*Math.PI*2;   // 그림자 이동: 도착하자마자 한 바퀴 빠르게 돌며 벰
   // ---- 3D 관절 (앞 a, 옆 b(+ = 오른쪽), 위 c)
   const LS=ST.legScale||1, TS=ST.torsoScale||1, AS=ST.armScale||1;   // 키 비율 (머리 크기는 그대로)
   const hipY=(1+bob)*LS, hipL={a:0,b:-0.1,c:hipY}, hipR={a:0,b:0.1,c:hipY}, hipC={a:0,b:0,c:hipY};
@@ -4916,6 +4929,10 @@ function drawStick(u,x,y,r,face,hit){
     tL={a:aL0.a+A0.a+(A1.a-A0.a)*e, b:aL0.b-(A0.b+(A1.b-A0.b)*e), c:aL0.c+A0.c+(A1.c-A0.c)*e}; tR={a:aR0.a+A0.a+(A1.a-A0.a)*e, b:aR0.b+(A0.b+(A1.b-A0.b)*e), c:aR0.c+A0.c+(A1.c-A0.c)*e};
     pL={a:-0.3,b:-1,c:-0.5}; pR={a:-0.3,b:1,c:-0.5}; lean=ab?0.1:-0.15; }
   if(sp==='silence'){ const e=Math.min(1,k*3.5); tL={a:aL0.a+0.2*e, b:aL0.b-0.75*e, c:aL0.c+0.7*e-0.75*(1-e)}; tR={a:aR0.a+0.2*e, b:aR0.b+0.75*e, c:aR0.c+0.7*e-0.75*(1-e)}; pL={a:-0.3,b:-1,c:-0.5}; pR={a:-0.3,b:1,c:-0.5}; lean=-0.2*e; }   // 공허: 두 팔을 펼쳐 터뜨림
+  if(sp==='hCombo' && A.stage===0){ const e=k<0.35?k/0.35:1-(k-0.35)/0.65; tL={a:aL0.a+0.3+0.65*e, b:aL0.b+0.08, c:aL0.c+0.1}; pL={a:-0.5,b:-0.8,c:-0.4}; tR={a:aR0.a+0.32, b:aR0.b-0.1, c:aR0.c+0.3}; pR={a:-0.3,b:0.8,c:-0.6}; }   // 왼손 잽, 오른손은 턱 앞
+  if(sp==='hCombo' && A.stage===1){ tL={a:aL0.a+0.05, b:aL0.b-0.75, c:aL0.c+0.1}; pL={a:-1,b:0,c:-0.4}; tR={a:aR0.a+0.05, b:aR0.b+0.6, c:aR0.c+0.05}; pR={a:-1,b:0,c:-0.4}; }   // 돌려차기: 팔로 균형
+  if(sp==='hParry'){ tL={a:aL0.a+0.36, b:aL0.b+0.14, c:aL0.c+0.48}; tR={a:aR0.a+0.36, b:aR0.b-0.14, c:aR0.c+0.42}; pL={a:0.2,b:-0.6,c:-1}; pR={a:0.2,b:0.6,c:-1}; }   // 간파: 두 팔로 가드를 올림
+  if(shoot){ tL={a:aL0.a+0.75, b:aL0.b-0.15, c:aL0.c-0.45}; tR={a:aR0.a+0.75, b:aR0.b+0.15, c:aR0.c-0.45}; pL={a:-0.4,b:-1,c:0}; pR={a:-0.4,b:1,c:0}; }   // 다리를 잡으러 팔을 낮게 뻗음
   if(sp==='eShock'){ const e=Math.min(1,k*5); tR={a:aR0.a+0.95*e+0.2, b:aR0.b-0.05, c:aR0.c+0.1}; pR={a:-0.5,b:0.8,c:-0.4}; }   // 손을 앞으로 내밀어 전기를 쏨
   if(sp==='thunder'){ const e=Math.min(1,k*4); tR={a:aR0.a+0.2*e, b:aR0.b+0.15, c:aR0.c+0.95*e-0.7*(1-e)}; pR={a:-0.5,b:1,c:-0.3}; tL={a:aL0.a+0.4*e, b:aL0.b-0.3, c:aL0.c-0.3}; pL={a:-0.5,b:-1,c:-0.4}; }   // 손을 하늘로 들어 낙뢰를 부름
   if(sp==='thunderStep'){ const e=1-Math.min(1,k*2.5); tL={a:aL0.a+0.3, b:aL0.b-0.5*e-0.1, c:aL0.c-0.5}; tR={a:aR0.a+0.3, b:aR0.b+0.5*e+0.1, c:aR0.c-0.5}; pL={a:-0.3,b:-1,c:0}; pR={a:-0.3,b:1,c:0}; }
@@ -5084,9 +5101,9 @@ function drawStick(u,x,y,r,face,hit){
     const fly2=0.25*w+(u.dash||roll||spinE>=0?0.45:0), sLn=ST.scarfLen||1, tails=[-1,1].map(sg=>{ const pts=[]; for(let j=0;j<=5;j++){ const f=j/5*sLn; pts.push(P({a:nk.a-0.12-f*(0.35+fly2), b:sg*0.06+sg*f*0.08+Math.sin(now*9+j+sg)*0.04*f, c:nk.c-0.05-f*(0.45-fly2*0.6)})); } return pts; });
     segs.push({scarfTail:tails, z:P({a:nk.a-0.3,b:0,c:nk.c}).z-0.004}); segs.push({neckBand:convexHull(nr), z:segs.find(g=>g.head).z+0.001}); }
   if(ST.cape){ // 짧고 끝이 찢어진 망토: 어깨 뒤에서 허리까지
-    const fl=-0.08*w-(u.dash?0.3:0), bc=sh.c-0.82, cp=[P({a:-0.1,b:-0.28,c:sh.c-0.02}),P({a:-0.17,b:0,c:sh.c+0.04}),P({a:-0.1,b:0.28,c:sh.c-0.02})];
-    const jag=[0,0.16,0.03,0.2,0.05,0.13,0.0,0.18,0.02];
-    for(let i=0;i<jag.length;i++){ const t=i/(jag.length-1); cp.push(P({a:-0.3+fl+Math.sin(ph+i)*0.03*w, b:0.37-0.74*t, c:bc+jag[i]})); }
+    const fl=-0.08*w-(u.dash?0.3:0)-(ST.capeLong?0.12*w:0), bc=ST.capeLong?0.28+bob:sh.c-0.82, cp=[P({a:-0.1,b:-0.28,c:sh.c-0.02}),P({a:-0.17,b:0,c:sh.c+0.04}),P({a:-0.1,b:0.28,c:sh.c-0.02})];
+    const jag=ST.capeLong?[0,0.03,0,0.03,0,0.03,0,0.03,0]:[0,0.16,0.03,0.2,0.05,0.13,0.0,0.18,0.02];
+    for(let i=0;i<jag.length;i++){ const t=i/(jag.length-1); cp.push(P({a:-0.3+fl+Math.sin(ph+i)*0.03*w, b:(ST.capeLong?0.46:0.37)*(1-2*t), c:bc+jag[i]})); }
     segs.push({cape:cp, z:P({a:-0.3,b:0,c:sh.c-0.4}).z-0.004}); }
   if(wpn){ const uu=nrm(wpn.dir); let vv=wpn.v; const dv=vv.a*uu.a+vv.b*uu.b+vv.c*uu.c; vv=nrm({a:vv.a-dv*uu.a,b:vv.b-dv*uu.b,c:vv.c-dv*uu.c});
     const h=hR, top=add(h,uu,(1-wpn.grip)*wpn.len), butt=add(h,uu,-wpn.grip*wpn.len);
@@ -5153,7 +5170,7 @@ function drawStick(u,x,y,r,face,hit){
       continue; }   // 허리띠(닌자: 빨간 띠)
     if(g.scarfTail){ ctx.strokeStyle=ST.scarfDk||'#7a1218'; ctx.lineWidth=lw*1.25+1.4; for(const t of g.scarfTail){ ctx.beginPath(); t.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.stroke(); }
       ctx.strokeStyle=ST.scarf; ctx.lineWidth=lw*1.25; for(const t of g.scarfTail){ ctx.beginPath(); t.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.stroke(); } continue; }
-    if(g.cape){ ctx.fillStyle=ST.cape; ctx.strokeStyle=ST.capeDk; ctx.lineWidth=lw*0.5; ctx.beginPath(); g.cape.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.closePath(); ctx.fill(); ctx.stroke(); continue; }
+    if(g.cape){ ctx.fillStyle=ST.cape; ctx.strokeStyle=ST.capeDk; ctx.lineWidth=ST.capeLong?lw*0.6:lw*0.5; ctx.beginPath(); g.cape.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.closePath(); ctx.fill(); ctx.stroke(); continue; }
     if(g.bow){ const B=g.bow; ctx.strokeStyle='#7a4f28'; ctx.lineWidth=lw*0.95; ctx.beginPath(); ctx.moveTo(B.t.x,B.t.y); ctx.quadraticCurveTo(B.ct.x,B.ct.y,B.g.x,B.g.y); ctx.quadraticCurveTo(B.cb.x,B.cb.y,B.b.x,B.b.y); ctx.stroke();
       ctx.strokeStyle='rgba(245,240,225,0.95)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(B.t.x,B.t.y);   // 시위
       if(B.nock) ctx.lineTo(B.nock.x,B.nock.y); else if(B.snap!=null && B.snap<0.5){ const v=Math.sin(B.snap*40)*(0.5-B.snap)*d*0.25, mx=(B.t.x+B.b.x)/2, my=(B.t.y+B.b.y)/2; ctx.lineTo(mx+v,my); }
@@ -5304,7 +5321,8 @@ function drawStick(u,x,y,r,face,hit){
         ctx.strokeStyle=ink; ctx.lineWidth=lw; }
       const last=g.p.length-1;
       if(cov<last-1e-6){ const pts=sub2(cov,last); ctx.beginPath(); pts.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));
-        if(ST.inkEdge && !(hit>0)){ ctx.strokeStyle=ST.inkEdge; ctx.lineWidth=lw+1.6; ctx.stroke(); ctx.strokeStyle=ink; ctx.lineWidth=lw; ctx.stroke(); }   // 은색 선 (바닥에 묻히지 않게 어두운 테두리)
+        if(ST.tipGold && !(hit>0) && (g.hand||g.leg)){ ctx.stroke(); const tp=sub2(Math.max(cov,last-0.42),last); ctx.strokeStyle=ST.tipGold; ctx.beginPath(); tp.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.stroke(); ctx.strokeStyle=ink; }   // 팔다리 끝은 황금색
+        else if(ST.inkEdge && !(hit>0)){ ctx.strokeStyle=ST.inkEdge; ctx.lineWidth=lw+1.6; ctx.stroke(); ctx.strokeStyle=ink; ctx.lineWidth=lw; ctx.stroke(); }   // 은색 선 (바닥에 묻히지 않게 어두운 테두리)
         else if(ST.bandage && !(hit>0) && (g.hand||g.leg)){ ctx.strokeStyle=ST.bandage; ctx.stroke(); ctx.setLineDash([lw*0.35,lw*0.8]); ctx.strokeStyle=ST.bandageDk; ctx.lineWidth=lw*0.96; ctx.stroke(); ctx.setLineDash([]); ctx.strokeStyle=ink; ctx.lineWidth=lw; }   // 회색 붕대를 감은 듯한 줄무늬 팔다리
         else ctx.stroke();
         if(ST.energy){ ctx.strokeStyle=ST.energy.hot; ctx.globalAlpha*=0.55+0.3*Math.sin(now*14+g.z*9); ctx.lineWidth=Math.max(0.8,lw*0.3); ctx.stroke(); ctx.globalAlpha=ga; ctx.strokeStyle=ink; ctx.lineWidth=lw; } }
@@ -5716,7 +5734,7 @@ function sendMyState(){
 // 상대가 쓴 스킬을 내 화면에서 재현 (피해는 나와 내 신전에게만 들어감)
 function applyOppCast(ev){
   if(ev.cp){ copyPick(G.o,ev.cp[0],ev.cp[1],true); return; }   // 상대 스페이스 카피 (스킬 카드)
-  if(ev.pc){ return; }   // 상대 호스티스 간파 성공 (반격 없음)
+  if(ev.pc){ return; }   // 상대 저스티스 간파 성공 (반격 없음)
   const o=G.o, base=o.c.skills[ev.k]; if(!base) return;
   const sk = (ev.wa && base.wind2) ? base.wind2 : (ev.ss && base.step) ? base.step : (ev.rt && base.ret) ? base.ret : ev.b && base.bare ? base.bare : (ev.zl && base.recast) ? base.recast : (ev.sw && base.swap) ? base.swap : (ev.en && base.enh) ? base.enh : base;
   if(ev.zl) o._zTarget = ev.tg==='opp' ? G.p : null;   // 좀비 음파 다시 쓰기: 날아갈 대상
@@ -5733,6 +5751,7 @@ function applyOppCast(ev){
   if(sk.kind==='possess'){ if(typeof ev.tx!=='number') return; o.aimX=ev.tx; o.aimY=ev.ty; }
   if(sk.kind==='mSword'){ if(typeof ev.tx!=='number') return; o.aimX=ev.tx; o.aimY=ev.ty; }
   if(sk.kind==='aBlink' && typeof ev.tx==='number'){ o.aimX=ev.tx; o.aimY=ev.ty; }
+  if(sk.kind==='sSpear' && Array.isArray(ev.sp)){ const ss=mySoldiers(o); ev.sp.forEach((q,i)=>{ if(ss[i]){ ss[i].x=q[0]; ss[i].y=q[1]; } }); }
   if(ev.b2){ fireBolt('o',ev.x,ev.y,ev.a,base); return; } // 로봇 두 번째 탄환
   if(sk.kind==='soulBlink'){ if(typeof ev.tx!=='number') return; o.aimX=ev.tx; o.aimY=ev.ty; }
   if(sk.kind==='research') o._resT = ev.rs==='m' ? (G.minions.find(m=>!m.dead && m.owner===ownerOf(o))||o) : o;   // 연구 대상: 상대 몬스터 또는 상대 자신
