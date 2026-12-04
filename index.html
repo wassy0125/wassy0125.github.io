@@ -437,7 +437,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.05-n</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.05-o</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -532,7 +532,7 @@ body.rot #rotate{display:none!important}
     <div id="p2pBox">
       <button class="p2pBtn" id="p2pCreate">방 만들기</button>
       <div class="p2pOr">또는 친구의 방 코드 입력</div>
-      <div class="p2pRow"><input id="p2pCode" maxlength="4" placeholder="코드 4자리" autocomplete="off" aria-label="방 코드"><button class="p2pBtn" id="p2pJoin">참가</button></div>
+      <div class="p2pRow"><input id="p2pCode" maxlength="12" placeholder="코드 4자리" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" lang="en" aria-label="방 코드"><button class="p2pBtn" id="p2pJoin">참가</button></div>
       <div id="p2pShow"></div>
       <p class="sub" id="p2pStatus"></p>
     </div>
@@ -5684,36 +5684,58 @@ function p2pClosed(){
   if(net.st==='wait'||net.st==='inv'){ net.st='idle'; if($('waiting').classList.contains('on')){ openWaiting(); p2pStatus('상대와의 연결이 끊겼어요.'); } }
 }
 function p2pCode(){ const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c=''; for(let i=0;i<4;i++) c+=A[Math.floor(Math.random()*A.length)]; return c; }
+// 한글 자판으로 친 코드도 영문으로 바꿔 줌 (두벌식: ㅁ→A, ㅠ→B …), 코드에 없는 글자는 버림
+const KO2EN={'ㅂ':'Q','ㅈ':'W','ㄷ':'E','ㄱ':'R','ㅅ':'T','ㅛ':'Y','ㅕ':'U','ㅑ':'I','ㅐ':'O','ㅔ':'P','ㅁ':'A','ㄴ':'S','ㅇ':'D','ㄹ':'F','ㅎ':'G','ㅗ':'H','ㅓ':'J','ㅏ':'K','ㅣ':'L','ㅋ':'Z','ㅌ':'X','ㅊ':'C','ㅍ':'V','ㅠ':'B','ㅜ':'N','ㅡ':'M',
+  'ㅃ':'Q','ㅉ':'W','ㄸ':'E','ㄲ':'RR','ㅆ':'TT','ㅒ':'O','ㅖ':'P','ㅘ':'HK','ㅙ':'HO','ㅚ':'HL','ㅝ':'NJ','ㅞ':'NP','ㅟ':'NL','ㅢ':'ML','ㄳ':'RT','ㄵ':'SW','ㄶ':'SG','ㄺ':'FR','ㄻ':'FA','ㄼ':'FQ','ㄽ':'FT','ㄾ':'FX','ㄿ':'FV','ㅀ':'FG','ㅄ':'QT'};
+const KO_L='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', KO_V='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ', KO_T=['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+function normCode(v){ let out=''; for(const ch of (v||'')){ const c=ch.charCodeAt(0);
+    if(c>=0xAC00 && c<=0xD7A3){ const n=c-0xAC00; for(const j of [KO_L[Math.floor(n/588)], KO_V[Math.floor((n%588)/28)], KO_T[n%28]]) if(j) out+=KO2EN[j]||''; }
+    else if(KO2EN[ch]) out+=KO2EN[ch]; else out+=ch.toUpperCase(); }
+  return out.replace(/[^ABCDEFGHJKLMNPQRSTUVWXYZ23456789]/g,'').slice(0,4); }
+$('p2pCode').addEventListener('input',e=>{ if(e.isComposing) return; const v=normCode(e.target.value); if(v!==e.target.value) e.target.value=v; });
+$('p2pCode').addEventListener('compositionend',e=>{ e.target.value=normCode(e.target.value); });
+function p2pHostKeepAlive(peer){   // 방장이 코드를 보내러 다른 앱에 다녀오면 서버 연결이 끊길 수 있어서 다시 붙음
+  peer.on('disconnected',()=>{ if(!peer.destroyed && !net.room){ p2pStatus('서버와 다시 연결하는 중이에요…'); setTimeout(()=>{ try{ if(!peer.destroyed && peer.disconnected) peer.reconnect(); }catch(e){} },500); } });
+  const vis=()=>{ if(!document.hidden && !peer.destroyed && peer.disconnected && !net.room){ try{ peer.reconnect(); }catch(e){} } };
+  document.addEventListener('visibilitychange',vis); peer.on('close',()=>document.removeEventListener('visibilitychange',vis)); }
 $('p2pCreate').onclick=()=>{
   if(net.room) return;
+  if(net.p2pPeer && !net.p2pPeer.destroyed && net.p2pHostCode){ $('p2pShow').textContent=net.p2pHostCode; p2pStatus('친구에게 이 코드를 알려주세요. 친구가 참가하면 바로 연결돼요.'); return; }   // 이미 만든 방은 그대로 씀
   p2pStatus('방을 만드는 중이에요…');
   loadPeerJS().then(()=>{
     const make=(tries)=>{
       const code=p2pCode(), peer=new Peer('patternbattle-'+code,{debug:0});
-      peer.on('open',()=>{ $('p2pShow').textContent=code; p2pStatus('친구에게 이 코드를 알려주세요. 친구가 참가하면 바로 연결돼요.'); });
+      peer.on('open',()=>{ net.p2pHostCode=code; $('p2pShow').textContent=code; p2pStatus('친구에게 이 코드를 알려주세요. 친구가 참가하면 바로 연결돼요.'); });
       peer.on('connection',conn=>{ conn.on('open',()=>p2pConnected(peer,conn,peer.id)); });
-      peer.on('error',e=>{ if(e && e.type==='unavailable-id' && tries<3){ try{ peer.destroy(); }catch(_){} make(tries+1); } else p2pStatus('방을 만들지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.'); });
-      net.p2pPeer=peer;
+      peer.on('error',e=>{ const t=e&&e.type;
+        if(t==='unavailable-id' && tries<3){ try{ peer.destroy(); }catch(_){} make(tries+1); }
+        else if(t==='network'||t==='server-error'||t==='socket-error'||t==='socket-closed'){ p2pStatus('서버 연결이 잠깐 끊겼어요. 다시 연결하는 중이에요…'); setTimeout(()=>{ try{ if(!peer.destroyed && peer.disconnected) peer.reconnect(); }catch(_){} },1000); }
+        else p2pStatus('방을 만들지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요. ('+(t||'오류')+')'); });
+      p2pHostKeepAlive(peer); net.p2pPeer=peer;
     };
     make(0);
   }).catch(()=>p2pStatus('연결 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'));
 };
 $('p2pJoin').onclick=()=>{
   if(net.room) return;
-  const code=($('p2pCode').value||'').trim().toUpperCase();
-  if(code.length!==4){ p2pStatus('코드 4자리를 입력해 주세요.'); return; }
+  const code=normCode($('p2pCode').value); $('p2pCode').value=code;
+  if(code.length!==4){ p2pStatus('코드 4자리를 입력해 주세요. (영어 대문자와 숫자 2~9)'); return; }
+  if(net.p2pHostCode===code){ p2pStatus('내가 만든 방 코드예요. 친구 화면에서 이 코드를 입력해야 해요.'); return; }
   p2pStatus('연결하는 중이에요…');
   loadPeerJS().then(()=>{
-    const peer=new Peer(undefined,{debug:0});
-    peer.on('open',id=>{
+    if(net.p2pJoinPeer){ try{ net.p2pJoinPeer.destroy(); }catch(_){} }
+    const peer=new Peer(undefined,{debug:0}); net.p2pJoinPeer=peer; let tries=0, done=false, timer=null;
+    const attempt=()=>{ if(done||peer.destroyed) return; tries++;
       const conn=peer.connect('patternbattle-'+code,{serialization:'json',reliable:true});
-      conn.on('open',()=>p2pConnected(peer,conn,id));
-      setTimeout(()=>{ if(!net.room) p2pStatus('연결하지 못했어요. 코드를 확인해 주세요.'); },8000);
-    });
-    peer.on('error',e=>p2pStatus(e && e.type==='peer-unavailable' ? '그 코드의 방이 없어요. 코드를 확인해 주세요.' : '연결하지 못했어요. 인터넷 연결을 확인해 주세요.'));
+      conn.on('open',()=>{ if(done) return; done=true; clearTimeout(timer); net.p2pJoinPeer=null; p2pConnected(peer,conn,peer.id); });
+      clearTimeout(timer); timer=setTimeout(()=>{ if(done) return; try{ conn.close(); }catch(_){} if(tries<4){ p2pStatus('연결하는 중이에요… (다시 시도 '+tries+'/3)'); attempt(); } else p2pStatus('연결하지 못했어요. 친구가 방 화면을 켜 둔 채로 있는지 확인하고 다시 눌러 주세요.'); },6000); };
+    peer.on('open',attempt);
+    peer.on('error',e=>{ const t=e&&e.type; if(done) return;
+      if(t==='peer-unavailable'){ if(tries<4){ p2pStatus('방을 찾는 중이에요… (다시 시도 '+tries+'/3)'); clearTimeout(timer); timer=setTimeout(attempt,1500); } else p2pStatus('그 코드의 방이 없어요. 코드를 확인하고, 친구가 방 화면을 켜 두고 있는지 확인해 주세요.'); }
+      else p2pStatus('연결하지 못했어요. 인터넷 연결을 확인해 주세요. ('+(t||'오류')+')'); });
   }).catch(()=>p2pStatus('연결 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'));
 };
-$('p2pCode').addEventListener('keydown',e=>{ e.stopPropagation(); if(e.key==='Enter') $('p2pJoin').click(); });
+$('p2pCode').addEventListener('keydown',e=>{ e.stopPropagation(); if(e.key==='Enter' && !e.isComposing) $('p2pJoin').click(); });
 
 // ---- 매칭 대기 ----
 function openWaiting(){
