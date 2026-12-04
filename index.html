@@ -437,7 +437,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.05-f</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.05-g</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -849,9 +849,9 @@ const CHARS = {
     name:'샌드림', color:'#e2b86b', outline:'#8a5a1f', dot:'#fff4d6', hp:90, weight:90, size:10, speed:50, regen:9,
     counts:[6,1,1],
     skills:[
-      {kind:'sSpear', name:'모래창', icon:'sSpear', w:10, h:30, dmg:9, holdSpd:70, cd:1, bar:SK1,
-       short:'누르는 동안 내 모래 병사들이 각자 가장 가까운 적에게 다가감(속도 {holdSpd}) · 떼면 병사마다 가장 가까운 적 쪽으로 창을 찔러 가로 {w} × 세로 {h} 안 모든 적 {dmg} 피해',
-       desc:'버튼을 누르고 있는 동안 내 모래 병사들이 각자 가장 가까운 적을 향해 속도 {holdSpd}로 다가가요(창이 닿을 거리에 오면 멈춰요). 버튼을 떼면 병사마다 가장 가까운 적 쪽으로 창을 찔러 가로 {w} × 세로 {h} 안의 모든 적에게 {dmg}의 피해를 줘요(겹치면 여러 번). 병사가 없으면 못 써요.'},
+      {kind:'sSpear', name:'모래창', icon:'sSpear', w:10, h:30, dmg:9, holdSpd:70, adv:10, advSpd:180, cd:1, bar:SK1,
+       short:'누르는 동안 내 모래 병사들이 각자 가장 가까운 적에게 다가감(속도 {holdSpd}) · 떼는 순간 병사마다 가장 가까운 적 쪽으로 속도 {advSpd}로 {adv} 돌진하며 창을 찔러 가로 {w} × 세로 {h} 안 모든 적 {dmg} 피해',
+       desc:'버튼을 누르고 있는 동안 내 모래 병사들이 각자 가장 가까운 적을 향해 속도 {holdSpd}로 다가가요(창이 닿을 거리에 오면 멈춰요). 버튼을 떼는 순간 병사마다 가장 가까운 적 쪽으로 속도 {advSpd}로 {adv} 돌진하며 창을 찔러 가로 {w} × 세로 {h} 안의 모든 적에게 {dmg}의 피해를 줘요(겹치면 여러 번). 병사가 없으면 못 써요.'},
       {kind:'sSoldier', name:'모래 병사', icon:'sSoldier', range:80, dur:8, max:3, size:10, gw:40, gspeed:150, gdmg:9, ammo:3, reload:6, cd:0.5, bar:'#e2b86b',
        short:'조준 지점(최대 {range})에 모래 병사({dur}초) · 세울 때 너비 {gw} 모래바람이 그쪽으로 {range}까지 날아가 {gdmg} 피해 · {ammo}번 충전(하나당 {reload}초) · 최대 {max}명',
        desc:'조준 지점(최대 거리 {range})에 모래 병사를 세워요. 병사는 {dur}초 동안 서 있고, 공격받지 않아요. 몸이 있어서 캐릭터는 병사를 뚫고 지나갈 수 없어요(실체 없는 고스트는 통과). 세우는 순간 너비 {gw}의 모래바람이 내 자리에서 그쪽으로 속도 {gspeed}로 {range}만큼 날아가 닿는 모든 적에게 {gdmg}의 피해를 줘요. {ammo}번 충전되고 하나당 {reload}초마다 다시 차요. 병사는 최대 {max}명이고, 더 세우면 가장 오래된 병사가 사라져요.'},
@@ -2313,8 +2313,8 @@ function castInner(u, sk, h){
     d.then=()=>{ if(d.hitT && !d.hitT.dead && !u.dead) startHCarry(u,d.hitT,sk,Math.atan2(d.dy,d.dx),mul); };
     u.dash=d;
   } else if(K==='sSpear'){ // 샌드림 모래창: 내 병사 모두가 조준 지점 쪽으로 찌름
-    for(const so of mySoldiers(u)){ const t=soldierFoe(so,u), tx=t?t.x:u.aimX, ty=t?t.y:u.aimY;   // 떼는 순간: 병사마다 가장 가까운 적 쪽으로 찌름
-      soldierStab(so,{ang:Math.atan2(ty-so.y,tx-so.x), tx, ty, sk, mul:CAST_MULT}); }
+    for(const so of mySoldiers(u)){ const t=soldierFoe(so,u), tx=t?t.x:u.aimX, ty=t?t.y:u.aimY, a0=Math.atan2(ty-so.y,tx-so.x);   // 떼는 순간: 가장 가까운 적 쪽으로 돌진하며 찌름
+      so.face=a0; so.rush={ang:a0, remain:Math.min(sk.adv,Math.hypot(tx-so.x,ty-so.y)), spd:sk.advSpd, tx, ty, sk, mul:CAST_MULT}; }
   } else if(K==='sSoldier'){ // 샌드림 모래 병사 + 모래바람
     const D=Math.min(dist,sk.range), tx=clamp(u.x+cs*D,4,MAP-4), ty=clamp(u.y+sn*D,4,MAP-4);
     const own=ownerOf(u), L=mySoldiers(u); if(L.length>=sk.max){ const old=L[0]; old.dead=true; G.fx.push({type:'sDust',x:old.x,y:old.y,t:0.4,max:0.4}); }
@@ -2891,6 +2891,10 @@ function updateSand(dt){
         const hitWall=circleHitsTerrain(so.x,so.y,so.r); if(hitWall){ pushOut(so); } so.x=clamp(so.x,so.r,MAP-so.r); so.y=clamp(so.y,so.r,MAP-so.r);
         if(R.remain<=1e-6 || hitWall){ so.rush=null; soldierStab(so,R); } } if(so.t<=0 && !so.dead){ so.dead=true; G.fx.push({type:'sDust',x:so.x,y:so.y,t:0.4,max:0.4}); } }
     G.soldiers=G.soldiers.filter(s=>!s.dead);
+    // 병사끼리 겹치지 않게 서로 밀어냄
+    for(let it=0;it<2;it++) for(let i=0;i<G.soldiers.length;i++) for(let j=i+1;j<G.soldiers.length;j++){ const a=G.soldiers[i], c=G.soldiers[j], dx=c.x-a.x, dy=c.y-a.y, d=Math.hypot(dx,dy), min=a.r+c.r;
+      if(d<min){ const nx=d>1e-6?dx/d:Math.cos(i*2.4), ny=d>1e-6?dy/d:Math.sin(i*2.4), push=(min-d)/2; a.x-=nx*push; a.y-=ny*push; c.x+=nx*push; c.y+=ny*push;
+        for(const q of [a,c]){ if(circleHitsTerrain(q.x,q.y,q.r)) pushOut(q); q.x=clamp(q.x,q.r,MAP-q.r); q.y=clamp(q.y,q.r,MAP-q.r); } } }
     // 몸 충돌: 병사는 그대로, 캐릭터만 밀려남 (실체 없음·비행·돌진·도약 중엔 통과)
     for(const f of G.fighters){ if(!f || f.dead || f.remote || f.air || f.dash || f.leap || f.poss || phase(f)) continue;
       for(const so of G.soldiers){ const dx=f.x-so.x, dy=f.y-so.y, d=Math.hypot(dx,dy), min=f.r+so.r; if(d<min && d>1e-6){ f.x+=dx/d*(min-d); f.y+=dy/d*(min-d); pushOut(f); } } } }
