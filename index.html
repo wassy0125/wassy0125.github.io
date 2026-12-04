@@ -437,7 +437,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.05-d</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.05-e</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -837,7 +837,7 @@ const CHARS = {
       {kind:'gTouch', name:'원혼의 손길', icon:'gTouch', r:32, angle:160, dmg:10, chillDur:3, slow:0.1, stacks:3, stun:1, cd:0.8, bar:SK1,
        short:'반지름 {r} {angle}° 부채꼴 안 모든 적 {dmg} 피해 + 한기 1겹(겹마다 이동속도 -{slow*100}%, {chillDur}초) · {stacks}겹이면 {stun}초 기절',
        desc:'바라보는 방향 반지름 {r}, 중심각 {angle}°의 부채꼴 안의 모든 적에게 {dmg}의 피해를 주고 한기를 1겹 쌓아요. 한기는 겹마다 이동속도를 {slow*100}% 늦추고, 마지막으로 쌓인 뒤 {chillDur}초 동안 유지돼요. {stacks}겹이 쌓이면 한기가 터지며 {stun}초 동안 기절해요.'},
-      {kind:'possess', name:'빙의', icon:'possess', range:60, pick:30, dur:5, heal:6, dps:4, amp:0.1, cd:12, bar:'#b69cff',
+      {kind:'possess', name:'빙의', icon:'possess', range:60, pick:30, dur:5, heal:6, dps:3, amp:0.1, cd:12, bar:'#b69cff',
        short:'최대 {range} 안, 포인터 {pick} 안 가장 가까운 아군·적에게 최대 {dur}초 빙의 · 아군: 초당 {heal} 회복, 이로운 효과 +{amp*100}% · 해로운 효과 -{amp*100}% · 적: 초당 {dps} 피해, 반대',
        desc:'떼는 순간 포인터에서 {pick} 안의 가장 가까운 아군이나 적(나에게서 {range} 안)에게 빙의해요. 빙의하는 동안 고스트는 대상 몸속에 들어가 보이지 않고 무적이에요. 아군에게 빙의하면 초당 {heal}씩 회복시키고, 대상이 받는 회복·보호막이 {amp*100}% 커지며 받는 피해·기절 시간이 {amp*100}% 줄어요. 적에게 빙의하면 초당 {dps}의 피해를 주고, 대상이 받는 회복·보호막이 {amp*100}% 줄며 받는 피해·기절 시간이 {amp*100}% 늘어요. 최대 {dur}초이고, 빙의 중에 이 버튼을 다시 누르면 바로 나와요. 대상이 쓰러져도 나와요.'},
       {kind:'gFear', name:'공포', icon:'gFear', r:50, dmg:6, dur:1.5, spd:0.6, cd:14, bar:'#8f7ad6',
@@ -931,15 +931,15 @@ const CHARS = {
     name:'제4 보일렌스', color:'#7a5a3a', outline:'#c0392b', dot:'#ffcf8a', hp:160, weight:160, size:10, speed:50, regen:16,
     counts:[6,1,1],
     skills:[
-      {kind:'gSmash', name:'내려찍기', icon:'gSmash', r:30, off:25, delay:0.4, dmg:14, cd:1, bar:SK1,
-       short:'{delay}초 예고 뒤 앞쪽 반지름 {r} 원 안 모든 적 {dmg} 피해 (변신 중엔 예고·쿨타임 없음)',
-       desc:'도끼를 들어 올려 {delay}초 뒤 앞쪽(나에게서 {off} 앞) 반지름 {r}의 원을 내려찍어 안의 모든 적에게 {dmg}의 피해를 줘요. 떨어질 자리에 예고 표시가 보여요. 변신 중에는 예고 없이 바로 내려찍고, 쿨타임도 없어요.'},
+      {kind:'gSmash', name:'내려찍기', icon:'gSmash', r:30, off:25, delay:0.4, dmg:14, cd:1, giantCd:0.6, bar:SK1,
+       short:'{delay}초 예고 뒤 앞쪽 반지름 {r} 원 안 모든 적 {dmg} 피해 (변신 중엔 예고 없이 바로 · 쿨타임 {giantCd}초)',
+       desc:'도끼를 들어 올려 {delay}초 뒤 앞쪽(나에게서 {off} 앞) 반지름 {r}의 원을 내려찍어 안의 모든 적에게 {dmg}의 피해를 줘요. 떨어질 자리에 예고 표시가 보여요. 변신 중에는 {delay}초 예고 없이 바로 내려찍고, 쿨타임은 {giantCd}초예요.'},
       {kind:'gRock', name:'바위 던지기', icon:'gRock', range:80, speed:120, size:16, dmg:12, kbTime:0.6, kbBase:45, cd:8, bar:'#a0806a',
        short:'지름 {size} 바위를 {range}까지 던짐(속도 {speed}) · 처음 맞은 적 {dmg} 피해 + 큰 넉백',
        desc:'크고 느린 바위(지름 {size})를 조준 방향으로 속도 {speed}, 사거리 {range}로 던져요. 처음 맞은 적에게 {dmg}의 피해를 주고 크게 밀쳐내요.'},
       {kind:'gRage', name:'변신', icon:'gRage', r:50, spin:1.5, tick:0.5, n:3, dmg:5, slow:0.2, slowDur:2, dur:6, hp:200, weight:200, speed:55, cd:20, bar:'#c0392b',
-       short:'{spin}초 동안 도끼를 휘둘러 반경 {r} 안 적에게 {tick}초마다 {dmg} 피해(3번) + {slowDur}초 둔화 {slow*100}% → {dur}초 변신(체력 {hp}, 무게 {weight}, 이동속도 {speed}, 내려찍기 쿨타임 없음)',
-       desc:'{spin}초 동안 도끼를 휘둘러 나에게서 {r} 안의 모든 적에게 {tick}초마다 {dmg}의 피해를 주고(모두 3번) 맞을 때마다 {slowDur}초 동안 이동속도를 {slow*100}% 늦춰요. 휘두르기가 끝나면 {dur}초 동안 변신해요: 최대 체력 {hp}(늘어난 만큼 체력도 참), 무게 {weight}, 이동속도 {speed}, 내려찍기 쿨타임 없음. {dur}초 뒤 원래대로 돌아와요(체력은 원래 최대치를 넘지 않게).'}
+       short:'{spin}초 동안 도끼를 휘둘러 반경 {r} 안 적에게 {tick}초마다 {dmg} 피해(3번) + {slowDur}초 둔화 {slow*100}% → {dur}초 변신(체력 {hp}, 무게 {weight}, 이동속도 {speed}, 내려찍기 예고 없음·쿨타임 0.6초)',
+       desc:'{spin}초 동안 도끼를 휘둘러 나에게서 {r} 안의 모든 적에게 {tick}초마다 {dmg}의 피해를 주고(모두 3번) 맞을 때마다 {slowDur}초 동안 이동속도를 {slow*100}% 늦춰요. 휘두르기가 끝나면 {dur}초 동안 변신해요: 최대 체력 {hp}(늘어난 만큼 체력도 참), 무게 {weight}, 이동속도 {speed}, 내려찍기를 예고 없이 바로 쓰고 쿨타임 0.6초. {dur}초 뒤 원래대로 돌아와요(체력은 원래 최대치를 넘지 않게).'}
     ]
   },
   boil6: {
@@ -1958,7 +1958,7 @@ function cdOf(u,sk,k){   // 쓰고 난 뒤 그 스킬의 쿨타임
   if(sk.step) c = (u.dagger && u.dagger.state==='fly') ? sk.cd : (u.dagger && u.dagger.state==='hand') ? sk.pickCd : 0;   // 닌자: 던진 뒤 cd, 단검을 쥐면 pickCd (돌아오는 중엔 도착할 때 걸림)
   if(sk.swap && u.vAwakeT>0) c=sk.swap.cd;                        // 각성 방출로 바뀐 스킬: 방출 쿨타임
   else if(sk.enh && myZone(u)) c=sk.enh.cd;                       // 영혼 검격 강화: 강화 쿨타임
-  if(sk.kind==='gSmash' && u.giant) c=0;                         // 제4 보일렌스 변신: 내려찍기 쿨타임 없음
+  if(sk.kind==='gSmash' && u.giant) c=sk.giantCd??0.6;           // 제4 보일렌스 변신: 내려찍기 예고 없음 + 쿨타임 0.6초
   if(sk.kind==='pFly' && u.nova) c*=0.5;                          // 제6 보일렌스 초신성: 비행 돌격 쿨타임 절반
   return c*chargeMul(u); }
 function cdLeft(u){
@@ -4766,10 +4766,13 @@ function drawTerrain(sx,sy){
     if(at(cx,cy-1)!==T_BUSH){ ctx.fillStyle='#5ea84a'; ctx.beginPath(); ctx.arc(X+C*0.3+sway,Y,C*0.22,Math.PI,0); ctx.arc(X+C*0.75+sway,Y,C*0.18,Math.PI,0); ctx.fill(); } }
 }
 // ===== 졸라맨 (시험: 스페이스만) · 머리:몸통:다리 = 1:1:1 · 머리는 흰색 =====
-const STICK_KEYS={space:true, aqua:true, snow:true, healer:true, archer:true, ninja:true, sand:true, void:true, soul:true, robot:true, magician:true, scientist:true, berserker:true, zombie:true, assassin:true, electro:true, raito:true, ghost:true};
+const STICK_KEYS={space:true, aqua:true, snow:true, healer:true, archer:true, ninja:true, sand:true, void:true, soul:true, robot:true, magician:true, scientist:true, berserker:true, zombie:true, assassin:true, electro:true, raito:true, ghost:true, sandream:true};
 // 캐릭터별 졸라맨 꾸밈 (표준 = 스페이스: 흰 머리 · 검은 선) · 규칙: 옷(소매)이 덮는 곳은 팔·몸 선을 그리지 않음
 const STICK_STYLE={
   snow:{hair:'#4b4f57', hairDk:'#2e3137', robe:'#f4f6f8', robeDk:'#9aa3ad', emb:'#ffffff', embDk:'#1b1d22', cape:'#23262c', capeDk:'#0e0f12', poses:{rect:1,slam:1,fortify:1}, animMax:{rect:0.24, slam:0.55, fortify:0.45}},
+  sandream:{nemes:true, hair:'#e2b86b', hairDk:'#8a6a2a', stripe:'#2f6fd6', capOff:[0.36,0.3], robe:'#dcb76e', robeDk:'#8a6a2a', obi:'#2f6fd6', robeTop:'#e8c886', robeTopDk:'#8a6a2a', collar:'#2f6fd6', sleeve:'#dcb76e', sleeveDk:'#8a6a2a', sleeveFull:true, armW:2.0,
+    bands:{L:[[1.75,'#2f6fd6']], R:[[1.75,'#2f6fd6']]}, sandDust:true, weapon:'staff', staffShaft:'#c9a25a', staffShaftDk:'#6e5320', staffStripe:'#2f6fd6', orb:'#e2b86b', orbHi:'#fff2cc', orbGlow:'240,200,110', orbSand:true, barH:2.7,
+    point:{sSpear:1, sSoldier:1}, raise:{sTornado:1}, poses:{sSpear:1, sSoldier:1, sTornado:1}, animMax:{sSpear:0.32, sSoldier:0.35, sTornado:0.45}},
   ghost:{ghostForm:true, fill:'#ece4ff', edge:'#9a8bd0', eye:'#4e3f80'},
   raito:{ink:'#cdd3db', inkEdge:'#5f6670', hair:'#8f959e', hairDk:'#555b64', glasses:'#2f6fd6', weapon:'crescent', swing:'lSword', trailCol:'140,200,255',
     noFist:{lSword:1, lMeteor:1, lDash:1}, poses:{lSword:1, lMeteor:1, lDash:1}, animMax:{lSword:0.28, lMeteor:1.15, lDash:0.3}},
@@ -4952,7 +4955,7 @@ function drawStick(u,x,y,r,face,hit){
       wpn={dir:{a:0.06,b:0,c:1}, grip:0.3, len:2.7, v:{a:1,b:0,c:0}}; }
     if(ST.point && ST.point[sp]){ const e=Math.min(1,k*4);   // 지팡이로 대상을 가리킴
       tR={a:aR0.a+0.3+0.55*e, b:aR0.b+0.1, c:aR0.c-0.5+0.75*e}; pR={a:-0.5,b:0.8,c:-0.4}; wpn={dir:{a:0.2+0.75*e,b:0,c:1-0.45*e}, grip:0.3, len:2.6, v:{a:1,b:0,c:0}}; }
-    if(sp==='spiritWorld'){ const e=Math.min(1,k*3); tR={a:aR0.a+0.25, b:aR0.b+0.1, c:aR0.c-0.4+0.95*e}; pR={a:-0.5,b:1,c:-0.3}; tL={a:aL0.a+0.3*e, b:aL0.b-0.6*e, c:aL0.c-0.7+0.8*e}; pL={a:-0.3,b:-1,c:-0.5}; }   // 지팡이를 치켜들고 사라짐
+    if(sp==='spiritWorld' || (ST.raise&&ST.raise[sp])){ const e=Math.min(1,k*3); tR={a:aR0.a+0.25, b:aR0.b+0.1, c:aR0.c-0.4+0.95*e}; pR={a:-0.5,b:1,c:-0.3}; tL={a:aL0.a+0.3*e, b:aL0.b-0.6*e, c:aL0.c-0.7+0.8*e}; pL={a:-0.3,b:-1,c:-0.5}; }   // 지팡이를 치켜들고 사라짐
     if(sp==='calm'){ const e=Math.min(1,k*3); tL={a:aL0.a+0.45*e, b:aL0.b-0.4*e, c:aL0.c-0.75*(1-e)+0.55*e}; pL={a:-0.3,b:-1,c:-0.5}; }   // 왼손을 펼쳐 듦
     if(sp==='aChain'){ const wind={a:-0.45,b:-0.4,c:0.45}, thr={a:0.95,b:0.05,c:0.12}, e=k<0.3?0:Math.min(1,(k-0.3)/0.3);   // 왼손으로 낫을 뒤에서 앞으로 던짐
       tL={a:aL0.a+wind.a+(thr.a-wind.a)*e, b:aL0.b+wind.b+(thr.b-wind.b)*e, c:aL0.c+wind.c+(thr.c-wind.c)*e}; pL={a:-0.4,b:-0.7,c:-0.4}; }
@@ -5171,13 +5174,15 @@ function drawStick(u,x,y,r,face,hit){
     if(g.halo){ ctx.lineWidth=lw*2.2; ctx.strokeStyle='rgba(255,214,90,0.3)'; ctx.beginPath(); g.halo.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.closePath(); ctx.stroke();
       ctx.lineWidth=lw*0.8; ctx.strokeStyle=ST.halo; ctx.stroke(); continue; }
     if(g.wpn && ST.weapon==='staff'){ const W2=g.wpn;
-      if(ST.staffShaft){ ctx.strokeStyle='#8a93b8'; ctx.lineWidth=lw*0.95; ctx.beginPath(); ctx.moveTo(W2.butt.x,W2.butt.y); ctx.lineTo(W2.top.x,W2.top.y); ctx.stroke();   // 파랑·하양 마법 지팡이
-        ctx.strokeStyle=ST.staffShaft; ctx.lineWidth=lw*0.7; ctx.stroke(); ctx.strokeStyle=ST.staffStripe; ctx.setLineDash([lw*0.9,lw*0.9]); ctx.stroke(); ctx.setLineDash([]); }
+      if(ST.staffShaft){ ctx.strokeStyle=ST.staffShaftDk||'#8a93b8'; ctx.lineWidth=lw*0.95; ctx.beginPath(); ctx.moveTo(W2.butt.x,W2.butt.y); ctx.lineTo(W2.top.x,W2.top.y); ctx.stroke();   // 파랑·하양 마법 지팡이
+        ctx.strokeStyle=ST.staffShaft; ctx.lineWidth=lw*0.7; ctx.stroke(); ctx.strokeStyle=ST.staffStripe; ctx.setLineDash(ST.orbSand?[lw*0.5,lw*7]:[lw*0.9,lw*0.9]); ctx.stroke(); ctx.setLineDash([]); }
       else { ctx.strokeStyle='#8a6a3a'; ctx.lineWidth=lw*0.8; ctx.beginPath(); ctx.moveTo(W2.butt.x,W2.butt.y); ctx.lineTo(W2.top.x,W2.top.y); ctx.stroke(); }
       const o=W2.orb, oR=lw*1.45, gl=0.3+(sp?0.35*(1-k):0)+0.08*Math.sin(now*3);
       ctx.fillStyle=`rgba(${ST.orbGlow||'255,220,90'},${gl})`; ctx.beginPath(); ctx.arc(o.x,o.y,oR*2,0,Math.PI*2); ctx.fill();
       const og=ctx.createRadialGradient(o.x-oR*0.35,o.y-oR*0.35,oR*0.1,o.x,o.y,oR); og.addColorStop(0,ST.orbHi||'#fffbe0'); og.addColorStop(1,ST.orb||'#f2c230');
       ctx.fillStyle=og; ctx.strokeStyle=ST.orb?'#1c2a70':'#b8921a'; ctx.lineWidth=Math.max(1,lw*0.4); ctx.beginPath(); ctx.arc(o.x,o.y,oR,0,Math.PI*2); ctx.fill(); ctx.stroke();
+      if(ST.orbSand){ ctx.fillStyle='rgba(140,100,40,0.7)'; for(let i=0;i<5;i++){ const a=now*2+i*1.3, rr=oR*0.55*((i*7)%3)/2; ctx.beginPath(); ctx.arc(o.x+Math.cos(a)*rr,o.y+Math.sin(a)*rr,Math.max(0.6,oR*0.12),0,Math.PI*2); ctx.fill(); }   // 모래 구슬 속 알갱이
+        ctx.strokeStyle='rgba(255,240,200,0.8)'; ctx.lineWidth=1; ctx.beginPath(); ctx.arc(o.x,o.y,oR*0.7,now*3,now*3+2.2); ctx.stroke(); }
       if(sp==='zone' && k>0.48){ const q=(k-0.48)/0.52; ctx.strokeStyle=`rgba(255,215,90,${1-q})`; ctx.lineWidth=2; ctx.beginPath(); ctx.ellipse(W2.butt.x,W2.butt.y,d*(0.25+q*1.1),d*(0.09+q*0.38),0,0,Math.PI*2); ctx.stroke(); }   // 바닥을 친 자리
       continue; }
     if(g.cres){ const Q=g.cres;   // 반달 무기
@@ -5214,6 +5219,9 @@ function drawStick(u,x,y,r,face,hit){
       if(g.neck){ ctx.fillStyle=ST.scarf; ctx.strokeStyle='#7a1218'; ctx.lineWidth=lw*0.5; poly(g.neck); ctx.fill(); ctx.stroke(); }
       continue; }
     if(g.robe){ ctx.fillStyle=ST.robe; ctx.strokeStyle=ST.robeDk; ctx.lineWidth=lw*0.6; ctx.beginPath(); g.robe.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.closePath(); ctx.fill(); ctx.stroke();
+      if(ST.sandDust){ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for(const q of g.robe){ x0=Math.min(x0,q.x); x1=Math.max(x1,q.x); y0=Math.min(y0,q.y); y1=Math.max(y1,q.y); }   // 옷에 모래알 결
+        ctx.save(); ctx.clip(); ctx.fillStyle='rgba(150,110,45,0.45)'; for(let i=0;i<22;i++){ const rx=((i*0.618+0.13)%1), ry=((i*0.382+0.71)%1); ctx.beginPath(); ctx.arc(x0+(x1-x0)*rx,y0+(y1-y0)*ry,Math.max(0.7,lw*0.22),0,Math.PI*2); ctx.fill(); }
+        ctx.strokeStyle='rgba(255,240,205,0.55)'; ctx.lineWidth=1; for(let i=0;i<3;i++){ const yy=y0+(y1-y0)*(0.35+i*0.22); ctx.beginPath(); ctx.moveTo(x0,yy); ctx.quadraticCurveTo((x0+x1)/2,yy-(y1-y0)*0.06,x1,yy+(y1-y0)*0.03); ctx.stroke(); } ctx.restore(); }
       if(g.emb){ const ga=ctx.globalAlpha; ctx.globalAlpha=ga*g.emb.a; ctx.fillStyle=ST.emb; ctx.strokeStyle=ST.embDk; ctx.lineWidth=Math.max(1,lw*0.35);
         ctx.beginPath(); g.emb.disc.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.lineWidth=Math.max(1,lw*0.4); ctx.beginPath(); g.emb.drag.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.stroke(); ctx.globalAlpha=ga; }
@@ -5228,6 +5236,9 @@ function drawStick(u,x,y,r,face,hit){
     const ga=ctx.globalAlpha; if(back) ctx.globalAlpha=ga*0.72;
     ctx.strokeStyle=ink; ctx.lineWidth=lw;
     if(g.head){ const R=d*0.5*0.92+0.0;
+      if(ST.nemes) for(const sg of [-1,1]){ const t0=P({a:head.a-0.05,b:head.b+sg*0.4,c:head.c+0.05}), t1=P({a:head.a-0.12,b:head.b+sg*0.42,c:head.c+0.05}), b0=P({a:sh.a+0.02,b:sg*0.32,c:sh.c-0.38}), b1=P({a:sh.a-0.18,b:sg*0.34,c:sh.c-0.38});   // 파라오 두건처럼 양옆으로 늘어진 천
+        ctx.fillStyle=ST.hair; ctx.strokeStyle=ST.hairDk; ctx.lineWidth=Math.max(1,lw*0.45); ctx.beginPath(); ctx.moveTo(t0.x,t0.y); ctx.lineTo(b0.x,b0.y); ctx.lineTo(b1.x,b1.y); ctx.lineTo(t1.x,t1.y); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle=ST.stripe; ctx.lineWidth=Math.max(1,lw*0.3); for(const f of [0.3,0.55,0.8]){ ctx.beginPath(); ctx.moveTo(t0.x+(b0.x-t0.x)*f,t0.y+(b0.y-t0.y)*f); ctx.lineTo(t1.x+(b1.x-t1.x)*f,t1.y+(b1.y-t1.y)*f); ctx.stroke(); } }
       let tufts=null; if(ST.shaggy){ tufts=[];   // 덥수룩한 머리: 머리 둘레에 몽글몽글한 머리 뭉치 + 삐죽한 앞머리 (뒤쪽 뭉치는 머리 뒤에)
         const add3=(o,v,m)=>({a:o.a+v.a*m,b:o.b+v.b*m,c:o.c+v.c*m});
         for(let i=0;i<16;i++){ const az=i/16*Math.PI*2, ca=Math.cos(az), el=ca<-0.3?(i%2?0.05:0.55):(i%2?0.5:0.85), n={a:ca*Math.cos(el), b:Math.sin(az)*Math.cos(el), c:Math.sin(el)};
@@ -5250,6 +5261,7 @@ function drawStick(u,x,y,r,face,hit){
         if(ST.beads) ST.beads.forEach((col,bi)=>{ const q=P({a:head.a-0.05+bi*0.12, b:head.b+0.43-bi*0.03, c:head.c+0.2-bi*0.17}); if(q.z>=J.head.z-0.06){ ctx.fillStyle=col; ctx.strokeStyle='rgba(0,0,0,0.5)'; ctx.lineWidth=0.8; ctx.beginPath(); ctx.arc(q.x,q.y,lw*0.72,0,Math.PI*2); ctx.fill(); ctx.stroke(); } }); }   // 붕대에 단 구슬 장식
       if(ST.hair){ const co=ST.capOff||[0.45,0.42], c2=P({a:head.a-co[0],b:0,c:head.c+co[1]}), ox=c2.x-J.head.x, oy=c2.y-J.head.y;   // 머리카락: 뒤통수·정수리를 덮음
         ctx.save(); ctx.beginPath(); ctx.arc(J.head.x,J.head.y,R,0,Math.PI*2); ctx.clip(); ctx.fillStyle=ST.hair; ctx.beginPath(); ctx.arc(J.head.x+ox,J.head.y+oy,R*1.02,0,Math.PI*2); ctx.fill(); ctx.strokeStyle=ST.hairDk; ctx.lineWidth=Math.max(1,lw*0.5); ctx.stroke();
+        if(ST.nemes){ ctx.strokeStyle=ST.stripe; ctx.lineWidth=Math.max(1,lw*0.35); for(const sc of [1.1,1.22,1.36]){ ctx.beginPath(); ctx.arc(J.head.x+ox*sc,J.head.y+oy*sc,R*1.02,0,Math.PI*2); ctx.stroke(); } }   // 두건의 얇은 파란 띠
         if(ST.streak && sf>-0.35){ ctx.strokeStyle=ST.streak; ctx.lineWidth=Math.max(1.2,lw*0.7); ctx.beginPath(); ctx.arc(J.head.x+ox*1.12,J.head.y+oy*1.12,R*1.02,0,Math.PI*2); ctx.stroke(); }   // 머리선을 따라 보라 한 줄
         ctx.restore(); }
       if(ST.inkEdge && !(hit>0)){ ctx.strokeStyle=ST.inkEdge; ctx.lineWidth=lw+1.6; ctx.beginPath(); ctx.arc(J.head.x,J.head.y,R,0,Math.PI*2); ctx.stroke(); }
@@ -5313,6 +5325,8 @@ function drawStick(u,x,y,r,face,hit){
       for(let c3=-1;c3<=1;c3++){ ctx.strokeStyle=`rgba(200,120,255,${al})`; ctx.lineWidth=Math.max(1.2,lw*0.55); ctx.beginPath();
         for(let i=0;i<=8;i++){ const th=1.1-2.2*e*i/8, q=P({a:aR0.a+0.65+0.25*Math.cos(th)+0.15, b:aR0.b+0.75*Math.sin(th), c:aR0.c+0.35-0.55*e*i/8+c3*0.12}); i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y); } ctx.stroke(); } }
     if(u.dash){ u._csp=(u._csp||0)+mv; if(u._csp>4){ u._csp=0; G.fx.push({type:'clawSpark',x:u.x,y:u.y,ang:trueDir==null?face:trueDir,t:0.35,max:0.35,seed:Math.random()*100,big:!!u.dash.emp}); } } }   // 지나간 자리에 남는 보라 스파크
+  if(ST.sandDust){ for(let i=0;i<5;i++){ const ph2=(now*0.7+i/5)%1, bx2=x+Math.sin(i*2.7+now*1.3)*d*(0.4+0.3*ph2), by2=footY-d*(1.0-ph2*0.95);   // 몸에서 흘러내리는 모래알
+      ctx.fillStyle=`rgba(214,176,100,${0.8*(1-ph2)})`; ctx.beginPath(); ctx.arc(bx2,by2,Math.max(0.8,lw*0.3),0,Math.PI*2); ctx.fill(); } }
   if(ST.crackle){ const zap=(x0,y0,n,len,al)=>{ for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, L2=len*(0.5+Math.random()*0.7); let px2=x0, py2=y0;   // 번개 스파크
         for(const [col,wd] of [['rgba(255,220,60,'+0.45*al+')',3.2],[i%2?'rgba(255,255,255,'+al+')':'rgba(255,230,80,'+al+')',1.3]]){ ctx.strokeStyle=col; ctx.lineWidth=wd; ctx.beginPath(); ctx.moveTo(x0,y0); px2=x0; py2=y0;
           for(let j=1;j<=3;j++){ const jt=(Math.random()-0.5)*1.1; px2=x0+Math.cos(a+jt)*L2*j/3; py2=y0+Math.sin(a+jt)*L2*j/3; ctx.lineTo(px2,py2); } ctx.stroke(); } } };
