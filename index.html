@@ -437,7 +437,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.04-b</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.04-c</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -4594,7 +4594,7 @@ function drawStick(u,x,y,r,face,hit){
   const mv=u._sx==null?0:Math.hypot(u.x-u._sx,u.y-u._sy); u._sx=u.x; u._sy=u.y;
   const spd=dt>0?mv/dt:0; u._walk=(u._walk||0)*0.8+Math.min(1,spd/25)*0.2; u._ph=(u._ph||0)+mv*0.32;
   if(u.anim){ u.anim.t+=dt; if(u.anim.t>u.anim.max) u.anim=null; }
-  const dir=Math.cos(face)>=0?1:-1, d=r*1.25, L=d, hr=d/2, lw=Math.max(2,r*0.26), ink=hit>0?'#e02424':'#1b1d22';
+  const dir=Math.cos(face)>=0?1:-1, d=r*1.25, L=d, hr=d/2, lw=Math.max(1.5,r*0.21), ink=hit>0?'#e02424':'#1b1d22';
   const w=u._walk, ph=u._ph, A=u.anim, k=A?A.t/A.max:0, dash=!!(u.dash||(u.leap&&u.leap.atk&&u.leap.atk.kind==='eLeap'));
   let lean=0, bob=-Math.abs(Math.sin(ph))*d*0.12*w+Math.sin(now*2.2)*d*0.03*(1-w);
   let legA=Math.sin(ph)*0.65*w+0.12*(1-w), legB=-legA, armA=-Math.sin(ph)*0.6*w+0.5, armB=Math.sin(ph)*0.6*w-0.5;
@@ -4623,7 +4623,7 @@ function drawStick(u,x,y,r,face,hit){
   else limb(sh.x,sh.y+lw*0.4,armA,L*0.95);
   if(dash){ ctx.strokeStyle='rgba(120,200,255,0.55)'; ctx.lineWidth=Math.max(1.5,lw*0.6); for(let i=0;i<3;i++){ const oy=hipY-L*0.5+(i-1)*L*0.45; ctx.beginPath(); ctx.moveTo(x-dir*L*(0.9+i*0.2),oy); ctx.lineTo(x-dir*L*(1.7+i*0.3),oy); ctx.stroke(); } ctx.strokeStyle=ink; ctx.lineWidth=lw; }
   // 머리 (흰색)
-  ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(hd.x,hd.y,hr,0,Math.PI*2); ctx.fill(); ctx.lineWidth=Math.max(1.5,lw*0.8); ctx.stroke();
+  ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(hd.x,hd.y,hr,0,Math.PI*2); ctx.fill(); ctx.lineWidth=lw; ctx.stroke();   // 머리 테두리 = 몸통 굵기
   ctx.lineCap='butt';
 }
 function drawUnit(x,y,r,face,color,hit,opt={}){
