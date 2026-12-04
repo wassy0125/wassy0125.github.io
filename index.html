@@ -437,7 +437,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.04-v</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.04-w</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -4531,9 +4531,10 @@ function drawMyProj(pr,sx,sy){
     ctx.strokeStyle='rgba(216,255,107,0.9)'; ctx.lineWidth=2; for(let i=0;i<2;i++){ const rr=R*(1.3+((t*3+i*0.5)%1)*0.9); ctx.beginPath(); ctx.arc(X,Y,rr,0,Math.PI*2); ctx.stroke(); } return; }
   if(pr.sword){ const sp=Math.hypot(pr.vx,pr.vy), ux=pr.vx/sp, uy=pr.vy/sp, L=pr.laser*S*1.3, px=-uy, py=ux, t=performance.now()/1000; // 광전사: 날아가는 뾰족한 막대기 (불꽃 꼬리)
     for(let i=0;i<3;i++){ const f=0.6+i*0.25, wob=Math.sin(t*30+i)*S*0.8; ctx.fillStyle=`rgba(255,${120+i*40},40,${0.5-i*0.12})`; ctx.beginPath(); ctx.arc(X-ux*L*f+px*wob,Y-uy*L*f+py*wob,pr.r*S*(0.9-i*0.2),0,Math.PI*2); ctx.fill(); }
-    ctx.lineCap='round'; ctx.strokeStyle='#1e120c'; ctx.lineWidth=pr.r*0.9*S+1.2; ctx.beginPath(); ctx.moveTo(X-ux*L,Y-uy*L); ctx.lineTo(X,Y); ctx.stroke();
-    ctx.strokeStyle='#4a2c1c'; ctx.lineWidth=pr.r*0.9*S; ctx.stroke(); ctx.lineCap='butt';
-    const tl=pr.r*S*1.6, tw=pr.r*S*0.55; ctx.fillStyle='#c9ccd6'; ctx.strokeStyle='#4f5563'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(X+ux*tl,Y+uy*tl); ctx.lineTo(X+px*tw,Y+py*tw); ctx.lineTo(X-px*tw,Y-py*tw); ctx.closePath(); ctx.fill(); ctx.stroke(); return; }
+    const bw=pr.r*S*0.5, hx=X-ux*L*0.78, hy=Y-uy*L*0.78;   // 날아가는 검붉은 검
+    ctx.lineCap='round'; ctx.strokeStyle='#120406'; ctx.lineWidth=pr.r*0.8*S; ctx.beginPath(); ctx.moveTo(X-ux*L,Y-uy*L); ctx.lineTo(hx,hy); ctx.stroke();
+    ctx.strokeStyle='#2a0a0e'; ctx.lineWidth=pr.r*0.5*S; ctx.beginPath(); ctx.moveTo(hx+px*bw*2.2,hy+py*bw*2.2); ctx.lineTo(hx-px*bw*2.2,hy-py*bw*2.2); ctx.stroke(); ctx.lineCap='butt';
+    ctx.fillStyle='#4a0c16'; ctx.strokeStyle='#1e0408'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(hx+px*bw,hy+py*bw); ctx.lineTo(X-ux*pr.r*S*0.6+px*bw*0.9,Y-uy*pr.r*S*0.6+py*bw*0.9); ctx.lineTo(X+ux*pr.r*S*0.6,Y+uy*pr.r*S*0.6); ctx.lineTo(X-ux*pr.r*S*0.6-px*bw*0.9,Y-uy*pr.r*S*0.6-py*bw*0.9); ctx.lineTo(hx-px*bw,hy-py*bw); ctx.closePath(); ctx.fill(); ctx.stroke(); return; }
   if(pr.bw){ const R=pr.r*S, t=performance.now()/1000; // 세뇌 구체
     ctx.fillStyle='rgba(210,60,195,0.22)'; ctx.beginPath(); ctx.arc(X,Y,R,0,Math.PI*2); ctx.fill();
     ctx.strokeStyle='rgba(255,107,232,0.85)'; ctx.lineWidth=2; ctx.stroke();
@@ -4725,7 +4726,7 @@ const STICK_KEYS={space:true, aqua:true, snow:true, healer:true, archer:true, ni
 // 캐릭터별 졸라맨 꾸밈 (표준 = 스페이스: 흰 머리 · 검은 선) · 규칙: 옷(소매)이 덮는 곳은 팔·몸 선을 그리지 않음
 const STICK_STYLE={
   snow:{hair:'#4b4f57', hairDk:'#2e3137', robe:'#f4f6f8', robeDk:'#9aa3ad', emb:'#ffffff', embDk:'#1b1d22', cape:'#23262c', capeDk:'#0e0f12', poses:{rect:1,slam:1,fortify:1}, animMax:{rect:0.24, slam:0.55, fortify:0.45}},
-  berserker:{hair:'#e0262f', hairDk:'#7a0d12', spiky:true, robe:'#5a0f1a', robeDk:'#2e060c', robeLong:true, sleeveFull:true, armW:2.1, weapon:'spear', swing:'bSword', trailCol:'230,60,70', barH:2.75,
+  berserker:{hair:'#e0262f', hairDk:'#7a0d12', spiky:true, robe:'#5a0f1a', robeDk:'#2e060c', robeLong:true, sleeveFull:true, armW:2.1, weapon:'spear', blade:true, swing:'bSword', trailCol:'230,60,70', barH:2.4,
     noFist:{bKnives:1}, poses:{bSword:1, bRush:1, bKnives:1}, animMax:{bSword:0.32, bRush:0.3, bKnives:0.3}},
   scientist:{legScale:0.78, torsoScale:0.8, armScale:0.85, barH:1.65, hair:'#8a3fd0', hairDk:'#4e1f80', shaggy:true, puff:1.45, robe:'#f6f7f9', robeDk:'#aab2bd', sleeveFull:true, armW:2.2, coatLine:'#c3c9d2',
     throws:{syringe:'R'}, noFist:{research:1, summon:1}, poses:{syringe:1, research:1, summon:1}, animMax:{syringe:0.26, research:0.35, summon:0.4}},
@@ -4907,6 +4908,7 @@ function drawStick(u,x,y,r,face,hit){
     if(bzThrowReady){ tR={a:aR0.a-0.4, b:aR0.b+0.18, c:aR0.c+0.38}; pR={a:-0.2,b:1,c:-0.6}; tL={a:aL0.a+0.75, b:aL0.b-0.05, c:aL0.c+0.15}; pL={a:0,b:-1,c:-0.4}; wpn={dir:{a:1,b:-0.08,c:0.22}, grip:0.45, len:2.4, v:{a:0,b:0,c:1}}; }   // 창 던지기 준비
     else if(bzRushHold || dash){ tR={a:aR0.a+0.55, b:aR0.b-0.02, c:aR0.c-0.3}; pR={a:-0.5,b:0.8,c:-0.4}; tL={a:aL0.a+0.6, b:aL0.b+0.15, c:aL0.c-0.25}; pL={a:-0.5,b:-0.8,c:-0.4}; wpn={dir:{a:1,b:0,c:0.06}, grip:0.3, len:2.4, v:{a:0,b:0,c:1}}; }   // 창을 앞으로 겨눔
     if(sp==='bSword' && A.thr){ const e=Math.min(1,k*3.5); tR={a:aR0.a-0.4+1.35*e, b:aR0.b+0.18-0.2*e, c:aR0.c+0.38-0.3*e}; pR={a:-0.3,b:1,c:-0.5}; wpn=e<0.55?{dir:{a:1,b:-0.08,c:0.22-0.2*e}, grip:0.45, len:2.4, v:{a:0,b:0,c:1}}:null; trail=null; }   // 던짐: 손을 떠난 뒤엔 안 보임
+    if(ST.blade && !bzThrowReady && !bzRushHold && !dash && !sp && !naruto){ tR={a:aR0.a+0.25, b:aR0.b+0.14, c:aR0.c-0.6}; pR={a:-0.6,b:0.7,c:-0.4}; wpn={dir:{a:0.55,b:0.3,c:-0.75}, grip:0.15, len:1.8, v:{a:0,b:0,c:1}}; }   // 평소: 검을 아래로 비스듬히
     if(sp==='bKnives'){ const e=Math.sin(Math.min(1,k*2)*Math.PI/2); tL={a:aL0.a+0.1, b:aL0.b-0.85*e, c:aL0.c+0.05}; pL={a:-1,b:0,c:-0.5}; tR={a:aR0.a+0.1, b:aR0.b+0.85*e, c:aR0.c+0.05}; pR={a:-1,b:0,c:-0.5}; } }   // 단검 흩뿌리기: 팔을 확 펼침
   if(naruto){ tL={a:aL0.a-0.82, b:aL0.b-0.12, c:aL0.c-0.28}; tR={a:aR0.a-0.82, b:aR0.b+0.12, c:aR0.c-0.28}; pL={a:0,b:0,c:-1}; pR={a:0,b:0,c:-1};   // 팔을 뒤로 쭉
     if(wpn) wpn.dir={a:-1,b:0.1,c:-0.25}; }
@@ -5001,7 +5003,7 @@ function drawStick(u,x,y,r,face,hit){
     const armRz=segs.find(g=>g.hand==='R').z;
     if(ST.weapon==='dagger'){ const D3=(m,n)=>P({a:h.a+uu.a*m+vv.a*n, b:h.b+uu.b*m+vv.b*n, c:h.c+uu.c*m+vv.c*n});
       segs.push({dagger:{h0:D3(-0.1,0), h1:D3(0.07,0), gL:D3(0.07,0.09), gR:D3(0.07,-0.09), bL:D3(0.1,0.06), bR:D3(0.1,-0.06), tip:D3(0.55,0)}, z:segs.find(g=>g.hand==='R').z+0.0005}); }
-    else segs.push({wpn:{butt:P(butt), top:P(top), base:B(-0.12,0), tip:B(0.6,0), belly:B(0.18,0.46), heel:B(-0.12,0.17), orb:B(0.12,0)}, z:armRz-0.0005}); }
+    else segs.push({wpn:{hand:P(h), len:wpn.len, butt:P(butt), top:P(top), base:B(-0.12,0), tip:B(0.6,0), belly:B(0.18,0.46), heel:B(-0.12,0.17), orb:B(0.12,0)}, z:armRz-0.0005}); }
   segs.sort((A2,B2)=>A2.z-B2.z);
   ctx.lineCap='round'; ctx.lineJoin='round';
   if(dash){ const ta=trueDir==null?face:trueDir, bx=-Math.cos(ta), by=-Math.sin(ta); ctx.strokeStyle=ST.energy?`rgba(${ST.energy.glow},0.6)`:'rgba(120,200,255,0.55)'; ctx.lineWidth=Math.max(1.5,lw*0.7);
@@ -5079,6 +5081,15 @@ function drawStick(u,x,y,r,face,hit){
       const og=ctx.createRadialGradient(o.x-oR*0.35,o.y-oR*0.35,oR*0.1,o.x,o.y,oR); og.addColorStop(0,ST.orbHi||'#fffbe0'); og.addColorStop(1,ST.orb||'#f2c230');
       ctx.fillStyle=og; ctx.strokeStyle=ST.orb?'#1c2a70':'#b8921a'; ctx.lineWidth=Math.max(1,lw*0.4); ctx.beginPath(); ctx.arc(o.x,o.y,oR,0,Math.PI*2); ctx.fill(); ctx.stroke();
       if(sp==='zone' && k>0.48){ const q=(k-0.48)/0.52; ctx.strokeStyle=`rgba(255,215,90,${1-q})`; ctx.lineWidth=2; ctx.beginPath(); ctx.ellipse(W2.butt.x,W2.butt.y,d*(0.25+q*1.1),d*(0.09+q*0.38),0,0,Math.PI*2); ctx.stroke(); }   // 바닥을 친 자리
+      continue; }
+    if(g.wpn && ST.blade){ const W2=g.wpn, dx=W2.top.x-W2.butt.x, dy=W2.top.y-W2.butt.y, L=Math.hypot(dx,dy)||1, ux=dx/L, uy=dy/L, pu=L/W2.len, h=W2.hand, px=-uy, py=ux;   // 날까지 검붉은 검
+      const at=(m,n)=>({x:h.x+ux*pu*m+px*n, y:h.y+uy*pu*m+py*n}), bw=lw*0.55;
+      ctx.lineCap='round'; const hb=at(-0.24,0), hf=at(0.05,0); ctx.strokeStyle='#120406'; ctx.lineWidth=lw*0.9; ctx.beginPath(); ctx.moveTo(hb.x,hb.y); ctx.lineTo(hf.x,hf.y); ctx.stroke();   // 손잡이
+      const g1=at(0.06,lw*1.1), g2=at(0.06,-lw*1.1); ctx.strokeStyle='#2a0a0e'; ctx.lineWidth=lw*0.6; ctx.beginPath(); ctx.moveTo(g1.x,g1.y); ctx.lineTo(g2.x,g2.y); ctx.stroke();   // 코등이
+      const b0=at(0.08,bw), b1=at(0.08,-bw), tip=at(1.6,0), m0=at(1.35,bw*0.9), m1=at(1.35,-bw*0.9);
+      ctx.fillStyle='rgba(200,30,50,0.3)'; ctx.beginPath(); ctx.moveTo(b0.x,b0.y); ctx.lineTo(m0.x,m0.y); ctx.lineTo(tip.x,tip.y); ctx.lineTo(m1.x,m1.y); ctx.lineTo(b1.x,b1.y); ctx.closePath(); ctx.lineWidth=lw*0.9; ctx.strokeStyle='rgba(200,30,50,0.3)'; ctx.stroke();   // 붉은 기운
+      ctx.fillStyle='#4a0c16'; ctx.strokeStyle='#1e0408'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(b0.x,b0.y); ctx.lineTo(m0.x,m0.y); ctx.lineTo(tip.x,tip.y); ctx.lineTo(m1.x,m1.y); ctx.lineTo(b1.x,b1.y); ctx.closePath(); ctx.fill(); ctx.stroke();   // 검붉은 날
+      const e0=at(0.1,0), e1=at(1.45,0); ctx.strokeStyle='#8a1a2a'; ctx.lineWidth=Math.max(0.8,lw*0.25); ctx.beginPath(); ctx.moveTo(e0.x,e0.y); ctx.lineTo(e1.x,e1.y); ctx.stroke();   // 날 가운데 결
       continue; }
     if(g.wpn && ST.weapon==='spear'){ const W2=g.wpn, dx=W2.top.x-W2.butt.x, dy=W2.top.y-W2.butt.y, L=Math.hypot(dx,dy)||1, ux=dx/L, uy=dy/L;   // 뾰족한 막대기: 거친 나무 자루 + 뾰족한 쇠 끝
       ctx.lineCap='round'; ctx.strokeStyle='#1e120c'; ctx.lineWidth=lw*0.95+1.2; ctx.beginPath(); ctx.moveTo(W2.butt.x,W2.butt.y); ctx.lineTo(W2.top.x,W2.top.y); ctx.stroke();
