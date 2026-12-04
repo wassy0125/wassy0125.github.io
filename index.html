@@ -437,7 +437,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.05-k</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.05-l</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -928,7 +928,7 @@ const CHARS = {
     ]
   },
   boil4: {
-    name:'사이온', color:'#7a5a3a', outline:'#c0392b', dot:'#ffcf8a', hp:160, weight:160, size:10, speed:50, regen:16,
+    name:'자이온', color:'#7a5a3a', outline:'#c0392b', dot:'#ffcf8a', hp:160, weight:160, size:10, speed:50, regen:16,
     counts:[6,1,1],
     skills:[
       {kind:'gSmash', name:'내려찍기', icon:'gSmash', r:30, off:25, delay:0.4, dmg:14, cd:1, giantCd:0.6, bar:SK1,
@@ -943,7 +943,7 @@ const CHARS = {
     ]
   },
   boil6: {
-    name:'제6 보일렌스', color:'#1f3a93', outline:'#e74c3c', dot:'#ffd54f', hp:130, weight:110, size:10, speed:55, regen:10,
+    name:'호일드', color:'#1f3a93', outline:'#e74c3c', dot:'#ffd54f', hp:130, weight:110, size:10, speed:55, regen:10,
     counts:[6,1,1],
     skills:[
       {kind:'pShot', name:'광자탄', icon:'pShot', range:110, speed:220, size:5, dmg:10, cd:0.6, bar:SK1,
@@ -1958,8 +1958,8 @@ function cdOf(u,sk,k){   // 쓰고 난 뒤 그 스킬의 쿨타임
   if(sk.step) c = (u.dagger && u.dagger.state==='fly') ? sk.cd : (u.dagger && u.dagger.state==='hand') ? sk.pickCd : 0;   // 닌자: 던진 뒤 cd, 단검을 쥐면 pickCd (돌아오는 중엔 도착할 때 걸림)
   if(sk.swap && u.vAwakeT>0) c=sk.swap.cd;                        // 각성 방출로 바뀐 스킬: 방출 쿨타임
   else if(sk.enh && myZone(u)) c=sk.enh.cd;                       // 영혼 검격 강화: 강화 쿨타임
-  if(sk.kind==='gSmash' && u.giant) c=sk.giantCd??0.6;           // 사이온 변신: 내려찍기 예고 없음 + 쿨타임 0.6초
-  if(sk.kind==='pFly' && u.nova) c*=0.5;                          // 제6 보일렌스 초신성: 비행 돌격 쿨타임 절반
+  if(sk.kind==='gSmash' && u.giant) c=sk.giantCd??0.6;           // 자이온 변신: 내려찍기 예고 없음 + 쿨타임 0.6초
+  if(sk.kind==='pFly' && u.nova) c*=0.5;                          // 호일드 초신성: 비행 돌격 쿨타임 절반
   return c*chargeMul(u); }
 function cdLeft(u){
   if(xOn(u)) return Math.max(0,u.extra.cd-u.sinceAtk);           // 처치 보너스·다시 쓰기
@@ -2247,21 +2247,21 @@ function castInner(u, sk, h){
   } else if(K==='aWake'){ // 궁수 각성: dur초 동안 바람 화살 + 비행 + 초당 회복
     u.wake={t:sk.dur, heal:sk.heal, acc:0}; u.flyT=Math.max(u.flyT||0,sk.dur); u.flyUp=0;
     windPuff(u.x,u.y,16); G.fx.push({type:'research',x:u.x,y:u.y,t:0.5,max:0.5,col:'255,207,74'});
-  } else if(K==='gSmash'){ // 사이온 내려찍기: 예고 뒤 앞쪽 원
+  } else if(K==='gSmash'){ // 자이온 내려찍기: 예고 뒤 앞쪽 원
     const bx=clamp(u.x+cs*sk.off,4,MAP-4), by=clamp(u.y+sn*sk.off,4,MAP-4);
     if(u.giant){ for(const t of foes) if(!t.air && Math.hypot(t.x-bx,t.y-by)-t.r<=sk.r) dealDamage(t,sk.dmg);   // 변신 중: 예고 없이 바로
       G.fx.push({type:'smashFx',x:bx,y:by,r:sk.r,t:0.4,max:0.4}); G.impactT=Math.max(G.impactT,0.06); }
     else G.bolts.push({owner:ownerOf(u), x:bx, y:by, t:sk.delay, max:sk.delay, sk, mul:CAST_MULT, smash:true});
-  } else if(K==='gRock'){ // 사이온 바위 던지기
+  } else if(K==='gRock'){ // 자이온 바위 던지기
     spawnProj(u.id,u.x,u.y,ang,{speed:sk.speed,size:sk.size,range:sk.range,dmg:sk.dmg}); const pr=G.projs[G.projs.length-1]; pr.rock=true; pr.rockKb={t:sk.kbTime,b:sk.kbBase};
-  } else if(K==='gRage'){ // 사이온 변신: 도끼 휘두르기 → 변신
+  } else if(K==='gRage'){ // 자이온 변신: 도끼 휘두르기 → 변신
     u.axeSpin={t:0, n:0, sk, mul:CAST_MULT};
-  } else if(K==='pShot'){ // 제6 보일렌스 광자탄 (초신성: 관통 + 1.5배)
+  } else if(K==='pShot'){ // 호일드 광자탄 (초신성: 관통 + 1.5배)
     const nv=!!u.nova; spawnProj(u.id,u.x,u.y,ang,{speed:sk.speed,size:sk.size,range:sk.range,dmg:sk.dmg*(nv?1+u.nova.sk.dmgUp:1),pierce:nv}); const pr=G.projs[G.projs.length-1]; pr.photon=true; if(nv) pr.pierce=true;
-  } else if(K==='pFly'){ // 제6 보일렌스 비행 돌격
+  } else if(K==='pFly'){ // 호일드 비행 돌격
     const st={type:'streak',x1:u.x,y1:u.y,x2:u.x,y2:u.y,w:u.r*1.4,t:0.3,max:0.3,col:'255,213,79'}; G.fx.push(st);
     u.dash={dx:cs,dy:sn,remain:sk.dist,speed:sk.speed,dmg:sk.dmg,hitR:u.r+3,hitSet:new Set(),fly:true,side:true,streak:st};
-  } else if(K==='pNova'){ // 제6 보일렌스 초신성
+  } else if(K==='pNova'){ // 호일드 초신성
     u.nova={t:sk.dur, sk}; G.fx.push({type:'novaFx',x:u.x,y:u.y,r:u.r,t:0.5,max:0.5});
   } else if(K==='mBubble'){ // 멜 물방울: 맞으면 주변에 튐
     spawnProj(u.id,u.x,u.y,ang,{speed:sk.speed,size:sk.size,range:sk.range,dmg:sk.dmg}); const pr=G.projs[G.projs.length-1]; pr.bubble=sk;
@@ -2406,7 +2406,7 @@ function dealDamage(t, v, noShare){
   mult*=possMul(t,false);                     // 고스트 빙의: 아군 -10% / 적 +10%
   if(t.bless) mult*=1-t.bless.red;            // 제노바 기운 불어넣기 -15%
   { const ss=seaSwordOf(t); if(ss) mult*=1-ss.red; }   // 멜 바다의 검 -10%
-  if(t.nova) mult*=1-t.nova.sk.red;            // 제6 보일렌스 초신성 -30%
+  if(t.nova) mult*=1-t.nova.sk.red;            // 호일드 초신성 -30%
   if(rootedOn(t)) mult*=1-passiveOf(t,'rooted').red;   // 드롱크 뿌리내림 -30%
   const z=!t.building && myZone(t); if(z) mult*=1-z.reduce;   // 영혼 영역 안 -15%
   let d=v*mult*CAST_MULT;
@@ -2794,7 +2794,7 @@ function updateVortex(dt){
 }
 // 영혼 세계로: 은신 + 분신 (분신 = 시작 위치 중심으로 내 위치를 ±rot° 돌린 곳)
 function updateRegen(){ for(const r of G.regen){ if(G.time<r.at) continue; r.done=true; if(!r.u.dead && !(r.u.silenceT>0)) heal(r.u,r.amt,undefined,true); } /* 봉인 중에 돌아온 회복은 사라짐 */ G.regen=G.regen.filter(r=>!r.done); }
-// ===== 사이온: 도끼 휘두르기 · 변신 =====
+// ===== 자이온: 도끼 휘두르기 · 변신 =====
 function updateAxeSpin(u,dt){ const A=u.axeSpin, sk=A.sk; if(u.dead){ u.axeSpin=null; return; } A.t+=dt;
   while(A.n<sk.n && A.t>=sk.tick*(A.n+1)){ A.n++; const o=CAST_MULT; CAST_MULT=A.mul||1;
     try{ for(const t of foesOf(u)) if(!t.dead && !t.air && Math.hypot(t.x-u.x,t.y-u.y)-t.r<=sk.r){ dealDamage(t,sk.dmg); if(auth(t) && !hollowOn(t) && !t.building) t.slowFx={t:sk.slowDur, amt:sk.slow}; } } finally{ CAST_MULT=o; }
@@ -3153,7 +3153,7 @@ function endGame(win, sub){
 
 // ================= 매 프레임 =================
 function moveSpeed(u){
-  let s=u.giant ? u.giant.speed : u.c.speed;   // 사이온 변신: 이동속도 55
+  let s=u.giant ? u.giant.speed : u.c.speed;   // 자이온 변신: 이동속도 55
   const sk=effSkill(u);
   if(sk.kind==='arrow' && u.held && canAct(u)){ const t=Math.min(sk.maxT,u.holdT); s=u.c.speed-(u.c.speed-sk.slowTo)*(t/sk.maxT); } // 충전할수록 느려짐
   if(u.awakeOn) s=sk.speed;                                                    // 궁수 각성 50
