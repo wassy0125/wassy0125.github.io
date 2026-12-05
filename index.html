@@ -437,7 +437,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.06-m</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.06-n</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -5023,7 +5023,7 @@ function drawTerrain(sx,sy){
 const STICK_KEYS={space:true, aqua:true, snow:true, healer:true, archer:true, ninja:true, sand:true, void:true, soul:true, robot:true, magician:true, scientist:true, berserker:true, zombie:true, assassin:true, electro:true, raito:true, ghost:true, sandream:true, hostess:true, genova:true, drongk:true, mel:true, boil4:true, boil6:true, gasser:true, wninja:true, sandSoldier:true};
 // 캐릭터별 졸라맨 꾸밈 (표준 = 카피 전사: 흰 머리 · 검은 선) · 규칙: 옷(소매)이 덮는 곳은 팔·몸 선을 그리지 않음
 const STICK_STYLE={
-  wninja:{robe:'#3f9d4a', robeDk:'#1f5e2a', sleeveFull:true, armW:2.0, hoodBack:true, weapon:'wSword', swordHilt:'#1f4d2b', swordCol:'215,230,240', barH:2.3,
+  wninja:{hair:'#17181c', hairDk:'#000000', robe:'#3f9d4a', robeDk:'#1f5e2a', sleeveFull:true, armW:2.0, hoodBack:true, weapon:'wSword', swordHilt:'#1f4d2b', swordCol:'215,230,240', barH:2.3,
     poses:{wSlash:1, wBolt:1, wJudge:1}, noFist:{wSlash:1, wBolt:1, wJudge:1}, animMax:{wSlash:0.28, wBolt:0.5, wJudge:0.45}},
   snow:{hair:'#4b4f57', hairDk:'#2e3137', robe:'#f4f6f8', robeDk:'#9aa3ad', emb:'#ffffff', embDk:'#1b1d22', cape:'#23262c', capeDk:'#0e0f12', poses:{rect:1,slam:1,fortify:1}, animMax:{rect:0.24, slam:0.55, fortify:0.45}},
   sandSoldier:{ink:'#c9a25a', headFill:'#e3c88a', grain:['#8a6a2a','#fff0c8'], shirt:'#2f6fd6', shirtDk:'#173f8f', sleeveFrac:0, slim:0.95, pauldron:{col:'#3a7be0', rim:'#173f8f'}, shW:1.2,
