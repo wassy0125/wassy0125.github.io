@@ -437,7 +437,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.05-w</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.05-x</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -901,7 +901,7 @@ const CHARS = {
     name:'독가스 분사자', color:'#3f6b3a', outline:'#6b4a2a', dot:'#b6ff7a', hp:125, weight:110, size:10, speed:50, regen:12,
     counts:[6,1,1],
     skills:[
-      {kind:'psSpray', name:'독가스 분사', icon:'psSpray', n:3, spread:45, speed:90, range:60, r0:6, r1:14, linger:0.4, dmg:11, heal:6, tick:0.5, cd:1.2, bar:SK1,
+      {kind:'psSpray', name:'독가스 분사', icon:'psSpray', n:3, spread:45, speed:75, range:60, r0:6, r1:20, linger:0.4, dmg:11, heal:6, tick:0.5, cd:1.2, bar:SK1,
        short:'구름 {n}개를 중심각 {spread}° 부채꼴로 뿜음(속도 {speed}, 거리 {range}, 반지름 {r0}→{r1}, 끝에서 {linger}초 머묾, 벽에 막힘) · 닿은 적 {tick}초마다 {dmg} 피해, 아군 {heal} 회복',
        desc:'기계에서 독가스 구름 {n}개를 중심각 {spread}°의 부채꼴로 나란히 뿜어요. 구름은 속도 {speed}로 {range}만큼 나아가며 반지름 {r0}에서 {r1}로 점점 커지고, 다 나아간 뒤 {linger}초 머물다 사라져요. 구름은 각각 벽에 막혀요. 한 번 뿜은 구름에 닿은 적은 {tick}초마다 {dmg}의 피해를 입고(구름 여러 개에 닿아도 한 번), 아군은 {heal}씩 회복해요.'},
       {kind:'psLink', name:'연결', icon:'psLink', speed:200, range:80, hitDmg:6, dps:4, hps:4, dur:8, cd:12, bar:'#7bd34a',
@@ -2312,7 +2312,7 @@ function castInner(u, sk, h){
     G.fx.push({type:'dVineFx',x:tx,y:ty,r:sk.r,t:0.6,max:0.6});
   } else if(K==='psSpray'){ // 독가스 분사자 독가스 분사: 구름 3개가 부채꼴로 커지며 나아감
     const half=sk.spread/2*Math.PI/180, cl=[]; for(let i=0;i<sk.n;i++){ const a=ang+(sk.n>1?-half+2*half*i/(sk.n-1):0); cl.push({x:u.x+Math.cos(a)*(u.r+2), y:u.y+Math.sin(a)*(u.r+2), ang:a, d:0, stop:false}); }
-    (G.gasSprays||(G.gasSprays=[])).push({owner:ownerOf(u), u, sk, clouds:cl, t:0, next:new Map(), mul:CAST_MULT});
+    if(!u._gasNext) u._gasNext=new Map(); (G.gasSprays||(G.gasSprays=[])).push({owner:ownerOf(u), u, sk, clouds:cl, t:0, next:u._gasNext, mul:CAST_MULT});   // 피해 간격은 시전자 기준으로 공유: 구름·분사가 겹쳐도 0.5초에 한 번
   } else if(K==='psLink'){ // 독가스 분사자 연결: 줄을 쏘아 처음 닿은 아군·적과 연결
     if(u.gasLink) u.gasLink.dead=true;
     (G.gasShots||(G.gasShots=[])).push({u, sk, x:u.x+cs*u.r, y:u.y+sn*u.r, ang, d:0, mul:CAST_MULT});
@@ -4524,7 +4524,7 @@ function drawAimHint(p,PX,PY,sx,sy){
   else if(K==='aRage'){ const L=atk.dist*S; ctx.setLineDash([4,5]); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(L,0); ctx.stroke(); ctx.setLineDash([]); ctx.beginPath(); ctx.arc(L/2,0,atk.wr*S,0,Math.PI*2); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.arc(L,0,p.r*S,0,Math.PI*2); ctx.stroke(); }
   else if(K==='dVine'){ const L=Math.min(dist,atk.range)*S; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(L,0); ctx.stroke(); ctx.beginPath(); ctx.arc(L,0,atk.r*S,0,Math.PI*2); ctx.fill(); ctx.stroke(); }
   else if(K==='dForest'){ ctx.beginPath(); ctx.arc(0,0,atk.r*S,0,Math.PI*2); ctx.fill(); ctx.stroke(); }
-  else if(K==='psSpray'){ const h=atk.spread/2*Math.PI/180; for(let i=0;i<atk.n;i++){ const a=-h+2*h*i/(atk.n-1); ctx.save(); ctx.rotate(a); ctx.beginPath(); ctx.moveTo(p.r*S,0); ctx.lineTo(atk.range*S,0); ctx.stroke(); ctx.beginPath(); ctx.arc(atk.range*S,0,atk.r1*S,0,Math.PI*2); ctx.fill(); ctx.stroke(); ctx.restore(); } }
+  else if(K==='psSpray'){ const h=atk.spread/2*Math.PI/180+Math.atan2(atk.r1,atk.range), R2=(atk.range+atk.r1)*S; ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,R2,-h,h); ctx.closePath(); ctx.fill(); ctx.stroke(); }   // 구름이 닿는 범위 전체를 부채꼴로
   else if(K==='psLink'){ ctx.setLineDash([4,4]); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(atk.range*S,0); ctx.stroke(); }
   else if(K==='psZone'){ ctx.beginPath(); ctx.arc(0,0,atk.r*S,0,Math.PI*2); ctx.fill(); ctx.stroke(); }
   else if(K==='gnVault'){ const L=atk.dist*S; ctx.setLineDash([3,5]); ctx.beginPath(); ctx.moveTo(0,0); ctx.quadraticCurveTo(L/2,-16*S,L,0); ctx.stroke(); ctx.setLineDash([]); ctx.beginPath(); ctx.arc(L,0,p.r*S,0,Math.PI*2); ctx.fill(); ctx.stroke(); }
