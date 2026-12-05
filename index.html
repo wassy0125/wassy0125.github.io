@@ -437,7 +437,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.06-k</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.06-l</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -893,9 +893,9 @@ const CHARS = {
       {kind:'gnStaff', name:'봉 휘두르기', icon:'gnStaff', r:32, angle:160, dmg:11, ls:2, lsMax:6, cd:0.75, bar:SK1,
        short:'반지름 {r} {angle}° 부채꼴 안 모든 적 {dmg} 피해 · 맞힌 적 하나당 내가 {ls} 회복(최대 {lsMax})',
        desc:'봉을 크게 휘둘러 바라보는 방향 반지름 {r}, 중심각 {angle}°의 부채꼴 안의 모든 적에게 {dmg}의 피해를 줘요. 맞힌 적 하나당 내가 {ls}씩 회복해요(한 번에 최대 {lsMax}).'},
-      {kind:'gnVault', name:'봉 짚고 넘기', icon:'gnVault', dist:80, time:0.35, cd:7, bar:'#9be3b5',
-       short:'조준 방향으로 {dist}를 {time}초에 뛰어넘음 · 넘는 동안 공격받지 않고 벽도 넘음',
-       desc:'봉을 땅에 짚고 조준 방향으로 {dist}만큼 {time}초 동안 뛰어넘어요. 넘는 동안은 공격받지 않고, 벽도 넘을 수 있어요(벽 위에 떨어지면 가장 가까운 빈자리로). 피해는 없어요.'},
+      {kind:'gnVault', name:'봉 짚고 넘기', icon:'gnVault', dist:80, time:0.35, lr:15, ldmg:15, cd:7, bar:'#9be3b5',
+       short:'조준 방향으로 {dist}를 {time}초에 뛰어넘음 · 넘는 동안 공격받지 않고 벽도 넘음 · 착지 지점 반지름 {lr} 안 적 {ldmg} 피해',
+       desc:'봉을 땅에 짚고 조준 방향으로 {dist}만큼 {time}초 동안 뛰어넘어요. 넘는 동안은 공격받지 않고, 벽도 넘을 수 있어요(벽 위에 떨어지면 가장 가까운 빈자리로). 착지하면 착지 지점 반지름 {lr} 안의 모든 적에게 {ldmg}의 피해를 줘요.'},
       {kind:'gnBless', name:'기운 불어넣기', icon:'gnBless', range:70, pick:30, heal:20, red:0.15, dur:3, cd:12, bar:'#6dff7a',
        short:'포인터 {pick} 안 가장 가까운 아군(나에게서 {range} 안, 없으면 나) {heal} 회복 + {dur}초 받는 피해 -{red*100}%',
        desc:'떼는 순간 포인터에서 {pick} 안의 가장 가까운 아군(나에게서 {range} 안)에게 기운을 불어넣어요. 해당하는 아군이 없으면 나에게 써요. 대상은 즉시 {heal} 회복하고, {dur}초 동안 받는 피해가 {red*100}% 줄어요.'}
@@ -2367,7 +2367,7 @@ function castInner(u, sk, h){
     G.fx.push({x:u.x,y:u.y,ang,r:sk.r,angle:sk.angle,t:0.24,max:0.24,color:'155,227,181',sweep:true});
   } else if(K==='gnVault'){ // 봉술사 봉 짚고 넘기: 벽도 넘는 짧은 도약
     const tx=clamp(u.x+cs*sk.dist,u.r,MAP-u.r), ty=clamp(u.y+sn*sk.dist,u.r,MAP-u.r), D=Math.hypot(tx-u.x,ty-u.y);
-    u.leap=makeLeap(u.x,u.y,tx,ty,ang,Math.max(D,1),{kind:'gnVault',speed:Math.max(D,1)/sk.time,heightK:0.5},null); u.leap.T=sk.time; u.air=true; u.dash=null; u.kb=null;
+    u.leap=makeLeap(u.x,u.y,tx,ty,ang,Math.max(D,1),{kind:'gnVault',speed:Math.max(D,1)/sk.time,heightK:0.5,lr:sk.lr,ldmg:sk.ldmg},null); u.leap.T=sk.time; u.air=true; u.dash=null; u.kb=null;
   } else if(K==='gnBless'){ // 봉술사 기운 불어넣기
     const t=blessTarget(u,sk); heal(t,sk.heal); { const ga=gasAmp(t,true); t.bless={t:sk.dur*ga, red:sk.red}; }
     G.fx.push({type:'blessFx',x:t.x,y:t.y,r:t.r,t:0.5,max:0.5});
@@ -2666,7 +2666,7 @@ function landLeap(u){
   u.leap=null; u.air=false; u.z=0;
   const f=freeSpotNear(L.tx,L.ty,u.r); u.x=f.x; u.y=f.y;
   if(atk.kind==='hSlam'){ hLand(u,L); return; }
-  if(atk.kind==='gnVault'){ G.fx.push({type:'sDust',x:u.x,y:u.y,t:0.35,max:0.35}); return; }
+  if(atk.kind==='gnVault'){ G.fx.push({type:'sDust',x:u.x,y:u.y,t:0.35,max:0.35}); /* 착지 지점 반지름 lr 안 적 피해 */ const lm=L.mult||1; for(const t of foesOf(u)) if(!t.dead && !t.air && Math.hypot(t.x-u.x,t.y-u.y)-t.r<=(atk.lr||0)) dealDamage(t,(atk.ldmg||0)*lm); return; }
   if(atk.kind==='eLeap'){ energyBurst(u.x,u.y,10,40); return; } // 에너지 돌진: 피해는 돌진 중에
   impactFx(L.tx,L.ty,L.ang,atk);
   const hits=foesOf(u).filter(t=>!t.dead && !t.air && circleInRect(t,L.tx,L.ty,L.ang,atk.h/2,atk.w/2)).sort((m,n)=>n.hp-m.hp);
