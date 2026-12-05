@@ -437,7 +437,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.05-y</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.05-z</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -855,9 +855,9 @@ const CHARS = {
       {kind:'sSpear', name:'모래창', icon:'sSpear', w:10, h:30, dmg:9, holdSpd:70, adv:10, advSpd:180, cd:1, bar:SK1,
        short:'누르는 동안 내 모래 병사들이 각자 가장 가까운 적에게 다가감(속도 {holdSpd}) · 떼는 순간 병사마다 가장 가까운 적 쪽으로 속도 {advSpd}로 {adv} 돌진하며 창을 찔러 가로 {w} × 세로 {h} 안 모든 적 {dmg} 피해',
        desc:'버튼을 누르고 있는 동안 내 모래 병사들이 각자 가장 가까운 적을 향해 속도 {holdSpd}로 다가가요(창이 닿을 거리에 오면 멈춰요). 버튼을 떼는 순간 병사마다 가장 가까운 적 쪽으로 속도 {advSpd}로 {adv} 돌진하며 창을 찔러 가로 {w} × 세로 {h} 안의 모든 적에게 {dmg}의 피해를 줘요(겹치면 여러 번). 병사가 없으면 못 써요.'},
-      {kind:'sSoldier', name:'모래 병사', icon:'sSoldier', range:80, dur:8, max:3, size:10, gw:40, gspeed:150, gdmg:9, ammo:3, reload:6, cd:0.5, bar:'#e2b86b',
-       short:'조준 지점(최대 {range})에 모래 병사({dur}초) · 세울 때 너비 {gw} 모래바람이 그쪽으로 {range}까지 날아가 {gdmg} 피해 · {ammo}번 충전(하나당 {reload}초) · 최대 {max}명',
-       desc:'조준 지점(최대 거리 {range})에 모래 병사를 세워요. 병사는 {dur}초 동안 서 있고, 공격받지 않아요. 몸이 있어서 캐릭터는 병사를 뚫고 지나갈 수 없어요(실체 없는 고스트는 통과). 세우는 순간 너비 {gw}의 모래바람이 내 자리에서 그쪽으로 속도 {gspeed}로 {range}만큼 날아가 닿는 모든 적에게 {gdmg}의 피해를 줘요. {ammo}번 충전되고 하나당 {reload}초마다 다시 차요. 병사는 최대 {max}명이고, 더 세우면 가장 오래된 병사가 사라져요.'},
+      {kind:'sSoldier', name:'모래 병사', icon:'sSoldier', range:80, dur:8, max:3, size:10, hp:50, gw:40, gspeed:150, gdmg:9, ammo:3, reload:6, cd:0.5, bar:'#e2b86b',
+       short:'조준 지점(최대 {range})에 모래 병사({dur}초, 체력 {hp}) · 세울 때 너비 {gw} 모래바람이 그쪽으로 {range}까지 날아가 {gdmg} 피해 · {ammo}번 충전(하나당 {reload}초) · 최대 {max}명',
+       desc:'조준 지점(최대 거리 {range})에 모래 병사를 세워요. 병사는 {dur}초 동안 서 있고, 체력이 {hp}라서 적의 공격을 받으면 부서질 수 있어요. 몸이 있어서 캐릭터는 병사를 뚫고 지나갈 수 없어요(실체 없는 고스트는 통과). 세우는 순간 너비 {gw}의 모래바람이 내 자리에서 그쪽으로 속도 {gspeed}로 {range}만큼 날아가 닿는 모든 적에게 {gdmg}의 피해를 줘요. {ammo}번 충전되고 하나당 {reload}초마다 다시 차요. 병사는 최대 {max}명이고, 더 세우면 가장 오래된 병사가 사라져요.'},
       {kind:'sTornado', name:'토네이도', icon:'sTornado', range:80, r:60, dmg:14, pull:1, pullSpd:60, cd:14, bar:'#c9a25a',
        short:'조준 지점(최대 {range})에 반지름 {r} 토네이도: 안의 적 {dmg} 피해 + {pull}초 동안 가운데로 끌어당김(가벼울수록 빨리)',
        desc:'조준 지점(최대 거리 {range})에 반지름 {r}의 토네이도를 일으켜요. 안에 있는 모든 적에게 {dmg}의 피해를 주고, {pull}초 동안 가운데로 끌어당겨요. 끌려가는 속도는 무게 100 기준 초당 {pullSpd}이고, 가벼울수록 빠르고 무거울수록 느려요(무게에 반비례).'}
@@ -1933,7 +1933,7 @@ function foeUnits(u){
   for(const c of G.clones) if(!c.dead && teamOf(c)!==tm) a.push(c);
   return a.filter(t=>!allyOf(t,u));
 }
-function foesOf(u){ const a=foeUnits(u), tm=teamOf(u); for(const t of G.totems) if(!t.dead && teamOf(t)!==tm) a.push(t); return a; }
+function foesOf(u){ const a=foeUnits(u), tm=teamOf(u); for(const t of G.totems) if(!t.dead && teamOf(t)!==tm) a.push(t); for(const t of (G.soldiers||[])) if(!t.dead && teamOf(t)!==tm) a.push(t); return a; }   // 모래 병사(체력 있음)도 공격받음
 function nearestFoe(u,x,y,pred){ let best=null,bd=Infinity; for(const t of foeUnits(u)){ if(pred && !pred(t)) continue; const d=Math.hypot(t.x-x,t.y-y); if(d<bd){ bd=d; best=t; } } return best; }
 const curSkill=u=>u.c.skills[u.pat[u.pi]];
 const xOn=u=>!!(u.extra && u.extra.k===u.pat[u.pi]);   // 처치 보너스(extra)는 그 스킬 버튼을 눌렀을 때만 (다른 스킬은 평소대로)
@@ -2350,7 +2350,7 @@ function castInner(u, sk, h){
   } else if(K==='sSoldier'){ // 모래 군주 모래 병사 + 모래바람
     const D=Math.min(dist,sk.range), tx=clamp(u.x+cs*D,4,MAP-4), ty=clamp(u.y+sn*D,4,MAP-4);
     const own=ownerOf(u), L=mySoldiers(u); if(L.length>=sk.max){ const old=L[0]; old.dead=true; G.fx.push({type:'sDust',x:old.x,y:old.y,t:0.4,max:0.4}); }
-    { const sp=freeSpotNear(tx,ty,sk.size/2); (G.soldiers||(G.soldiers=[])).push({owner:own, x:sp.x, y:sp.y, r:sk.size/2, t:sk.dur, max:sk.dur, face:ang, stabT:0, born:G.time}); }
+    { const sp=freeSpotNear(tx,ty,sk.size/2); u._sidN=(u._sidN||0)+1; (G.soldiers||(G.soldiers=[])).push({owner:own, sid:u._sidN, soldier:true, building:true, hp:sk.hp, maxHp:sk.hp, weight:Infinity, hit:0, poisons:[], dead:false, z:0, x:sp.x, y:sp.y, r:sk.size/2, t:sk.dur, max:sk.dur, face:ang, stabT:0, born:G.time}); }
     G.waves.push({owner:u.id,x:u.x,y:u.y,ang,w:sk.gw,u0:0,u1:sk.range,speed:sk.gspeed,dmg:sk.gdmg,t:0,hit:new Set(),sand:true});
     G.fx.push({type:'sDust',x:tx,y:ty,t:0.4,max:0.4});
   } else if(K==='sTornado'){ // 모래 군주 토네이도: 피해 + 가운데로 끌어당김
@@ -2952,9 +2952,10 @@ function soldierStab(so,R){ const own=byId(so.owner), sk=R.sk; if(!own || G.endi
   const o=CAST_MULT; CAST_MULT=R.mul||1; try{ for(const t of foesOf(own)) if(!t.air && circleInRect(t,cx,cy,a2,sk.h/2,sk.w/2)) dealDamage(t,sk.dmg); } finally{ CAST_MULT=o; }
   G.fx.push({type:'sStab',x:so.x,y:so.y,ang:a2,w:sk.w,h:sk.h,t:0.25,max:0.25}); }
 const mySoldiers=u=>{ const me=ownerOf(u); return (G.soldiers||[]).filter(s=>!s.dead && s.owner===me); };
-function soldierFoe(so,own){ let best=null, bd=1e9; for(const t of foesOf(own)){ if(!t || t.dead || t.air || t.stealthT>0) continue; const dd=Math.hypot(t.x-so.x,t.y-so.y); if(dd<bd){ bd=dd; best=t; } } return best; }   // 병사에게 가장 가까운 적
+function soldierFoe(so,own){ let best=null, bd=1e9; for(const t of foesOf(own)){ if(!t || t.dead || t.air || t.building || t.stealthT>0) continue; const dd=Math.hypot(t.x-so.x,t.y-so.y); if(dd<bd){ bd=dd; best=t; } } return best; }   // 병사에게 가장 가까운 적
 function updateSand(dt){
-  if(G.soldiers){ for(const so of G.soldiers){ so.t-=dt; if(so.stabT>0) so.stabT-=dt;
+  if(G.soldiers){ for(const so of G.soldiers){ so.t-=dt; if(so.stabT>0) so.stabT-=dt; if(so.hit>0) so.hit=Math.max(0,so.hit-dt);
+      if(!so.dead && so.hp<=0){ so.dead=true; G.fx.push({type:'sDust',x:so.x,y:so.y,t:0.4,max:0.4}); continue; }   // 체력이 다하면 부서짐
       { const own=byId(so.owner), hs=own&&!own.dead&&own.held?effSkill(own):null;   // 모래창 버튼을 누르는 동안: 가장 가까운 적에게 다가감
         if(hs && hs.kind==='sSpear' && !so.rush){ const t=soldierFoe(so,own); if(t){ const dx=t.x-so.x, dy=t.y-so.y, dd=Math.hypot(dx,dy); so.face=Math.atan2(dy,dx); so.walkT=(so.walkT||0)+dt;
           if(dd-t.r>hs.h*0.7){ const st=Math.min(hs.holdSpd*dt,dd-t.r-hs.h*0.7); so.x+=dx/dd*st; so.y+=dy/dd*st; if(circleHitsTerrain(so.x,so.y,so.r)) pushOut(so); so.x=clamp(so.x,so.r,MAP-so.r); so.y=clamp(so.y,so.r,MAP-so.r); } } } }
@@ -4153,7 +4154,9 @@ function render(){
     const st=so.stabT>0?(so.stabT/0.25):0, L=R*1.4+st*10*S, c=Math.cos(so.face), sn=Math.sin(so.face);
     ctx.strokeStyle='#8a5a1f'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(X-c*R*0.6,Y-sn*R*0.6); ctx.lineTo(X+c*L,Y+sn*L); ctx.stroke();
     ctx.fillStyle='#fff4d6'; ctx.beginPath(); ctx.arc(X+c*L,Y+sn*L,2.2,0,Math.PI*2); ctx.fill();
-    ctx.strokeStyle='rgba(255,244,214,0.85)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(X,Y,R+3,-Math.PI/2,-Math.PI/2+Math.PI*2*k); ctx.stroke(); }
+    ctx.strokeStyle='rgba(255,244,214,0.85)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(X,Y,R+3,-Math.PI/2,-Math.PI/2+Math.PI*2*k); ctx.stroke();
+    if(so.hit>0){ ctx.fillStyle=`rgba(255,80,60,${0.5*so.hit/HIT_TIME})`; ctx.beginPath(); ctx.arc(X,Y,R,0,Math.PI*2); ctx.fill(); }   /* 맞으면 붉게 번쩍 */
+    if(so.maxHp && so.hp<so.maxHp){ const bw=R*2.2, bh=3, bx=X-bw/2, by=Y-R-9; ctx.fillStyle='rgba(0,0,0,0.55)'; ctx.fillRect(bx-1,by-1,bw+2,bh+2); ctx.fillStyle=mine?'#6dd36d':'#e0564a'; ctx.fillRect(bx,by,bw*Math.max(0,so.hp/so.maxHp),bh); }   /* 병사 체력바 */ }
   // 에너지 폭파 예고
   for(const b of G.bolts){ const k=b.t/b.max, X=sx(b.x), Y=sy(b.y), R=b.sk.r*S;
     if(b.smash){ ctx.fillStyle=`rgba(192,57,43,${0.1+0.2*(1-k)})`; ctx.beginPath(); ctx.arc(X,Y,R,0,Math.PI*2); ctx.fill();   // 내려찍기 예고
@@ -5741,7 +5744,7 @@ function drawBar(x,y,w,h,ratio,color,label,fs=11){
 // claude.ai 안에서 열면 같은 링크를 연 사람끼리 자동 매칭(room presence, 초당 약 30회 공유),
 // 파일로 열면 방 코드(PeerJS P2P). 매칭 → 둘 다 30초 패턴 설정 → 둘 다 준비되면 전투.
 const net={room:null, pending:true, me:null, st:'idle', inv:null, invT:0, opp:null, mid:null, seed:0, host:false, oppCh:null, waitT:0};
-const PKEYS=['st','opp','mid','seed','ch','x','y','f','hp','mhp','dead','atk','fl','pl','dg','tm','bs','cp','lk','mn','ah','ax','ay'];
+const PKEYS=['st','opp','mid','seed','ch','x','y','f','hp','mhp','dead','atk','fl','pl','dg','tm','bs','cp','lk','mn','ah','ax','ay','sd'];
 function pres(obj){
   if(!net.room) return;
   const patch={}; for(const k of PKEYS) patch[k]= (k in obj) ? obj[k] : null;
@@ -5956,6 +5959,7 @@ function sendMyState(){
     lk:p.linked?{h:+p.linked.hp.toFixed(1),t:+p.linked.t.toFixed(1)}:null,
     mn:mn?{i:mn.mid,x:+mn.x.toFixed(1),y:+mn.y.toFixed(1),hp:+mn.hp.toFixed(1),f:+mn.face.toFixed(2)}:null,
     ah:!!p.held, ax:+p.aimX.toFixed(1), ay:+p.aimY.toFixed(1),
+    sd:(G.soldiers||[]).filter(so=>so.owner==='p'&&!so.dead).map(so=>[so.sid,+so.hp.toFixed(1)]),
     x:+p.x.toFixed(2), y:+p.y.toFixed(2), f:+p.face.toFixed(3), hp:+p.hp.toFixed(2), mhp:p.maxHp, dead:p.dead||(p.hp<=0&&!p.linked), bs:+(p.barrier||0).toFixed(1),
     atk:G.atkLog, fl:statusFlags(p),
     pl:(sk.kind==='arrow' && p.held && p.holdT>0) ? +Math.min(1,p.holdT/sk.maxT).toFixed(2) : 0,
@@ -6035,6 +6039,8 @@ function readOpponent(dt){
     const t2=G.totems.find(t=>t.owner==='o'&&!t.dead);
     if(t2 && T){ if(tm.hp < t2.hp-0.05 && Math.abs(t2.hp-tm.hp-T.decay)>0.05){ t2.hit=HIT_TIME; } t2.hp=tm.hp; }
   } else if(ot && G.time-(ot.born||0)>0.6) totemBreak(ot);
+  if(Array.isArray(pr.sd) && G.soldiers){ const mp=new Map(pr.sd.map(q=>[q[0],q[1]]));   // 상대 모래 병사 체력은 상대 화면 기준
+    for(const so of G.soldiers) if(so.owner==='o' && !so.dead){ if(mp.has(so.sid)){ const h=mp.get(so.sid); if(h<so.hp-0.05) so.hit=HIT_TIME; so.hp=h; } else if(G.time-so.born>0.6){ so.hp=0; } } }
   if(Array.isArray(pr.atk)) for(const ev of pr.atk){ if(ev && typeof ev.n==='number' && ev.n>o.lastN && typeof ev.k==='number'){ o.lastN=ev.n; applyOppCast(ev); } }
   if(pr.dead===true && !G.ending){ o.hp=0; startEnding(true); }
 }
