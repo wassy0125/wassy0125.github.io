@@ -437,7 +437,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.06-f</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.06-g</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -2343,7 +2343,7 @@ function castInner(u, sk, h){
     G.fx.push({type:'dVineFx',x:tx,y:ty,r:sk.r,t:0.6,max:0.6});
   } else if(K==='psSpray'){ // 독가스 분사자 독가스 분사: 구름 3개가 부채꼴로 커지며 나아감
     const half=sk.spread/2*Math.PI/180, cl=[]; for(let i=0;i<sk.n;i++){ const a=ang+(sk.n>1?-half+2*half*i/(sk.n-1):0); cl.push({x:u.x+Math.cos(a)*(u.r+2), y:u.y+Math.sin(a)*(u.r+2), ang:a, d:0, stop:false}); }
-    if(!u._gasNext) u._gasNext=new Map(); (G.gasSprays||(G.gasSprays=[])).push({owner:ownerOf(u), u, sk, clouds:cl, t:0, next:u._gasNext, mul:CAST_MULT});   // 피해 간격은 시전자 기준으로 공유: 구름·분사가 겹쳐도 0.5초에 한 번
+    if(!u._gasNext) u._gasNext=new Map(); (G.gasSprays||(G.gasSprays=[])).push({owner:ownerOf(u), u, sk, clouds:cl, t:0, hit:new Set(), next:u._gasNext, mul:CAST_MULT});   // 피해 간격은 시전자 기준으로 공유: 구름·분사가 겹쳐도 0.5초에 한 번
   } else if(K==='psLink'){ // 독가스 분사자 연결: 줄을 쏘아 처음 닿은 아군·적과 연결
     if(u.gasLink) u.gasLink.dead=true;
     (G.gasShots||(G.gasShots=[])).push({u, sk, x:u.x+cs*u.r, y:u.y+sn*u.r, ang, d:0, mul:CAST_MULT});
@@ -2916,8 +2916,8 @@ function updateGas(dt){
         if(circleHitsTerrain(nx,ny,1,true)){ c.stop=true; continue; } c.x=nx; c.y=ny; c.d+=st; }
       if(own && !own.dead){ const touch=t=>P.clouds.some(c=>Math.hypot(t.x-c.x,t.y-c.y)-t.r<=c.r);
         const o=CAST_MULT; CAST_MULT=P.mul||1;
-        try{ for(const t of foesOf(own)) if(!t.dead && !t.air && touch(t) && G.time>=(P.next.get(t)||0)){ P.next.set(t,G.time+sk.tick); dealDamage(t,sk.dmg); }
-          for(const a of alliesOf(own)) if(a && !a.dead && a.maxHp && !a.building && touch(a) && G.time>=(P.next.get(a)||0)){ P.next.set(a,G.time+sk.tick); heal(a,sk.heal); } } finally{ CAST_MULT=o; } } }
+        try{ for(const t of foesOf(own)) if(!t.dead && !t.air && touch(t) && !P.hit.has(t) && G.time>=(P.next.get(t)||0)){ P.hit.add(t); P.next.set(t,G.time+sk.tick); dealDamage(t,sk.dmg); }
+          for(const a of alliesOf(own)) if(a && !a.dead && a.maxHp && !a.building && touch(a) && !P.hit.has(a) && G.time>=(P.next.get(a)||0)){ P.hit.add(a); P.next.set(a,G.time+sk.tick); heal(a,sk.heal); } } finally{ CAST_MULT=o; } } }
     G.gasSprays=G.gasSprays.filter(P=>P.t < P.sk.range/P.sk.speed + P.sk.linger); }
   if(G.gasShots){ for(const S2 of G.gasShots){ const u=S2.u, sk=S2.sk; if(!u || u.dead){ S2.done=true; continue; }
       const st=Math.min(sk.speed*dt, sk.range-S2.d), nx=S2.x+Math.cos(S2.ang)*st, ny=S2.y+Math.sin(S2.ang)*st;
