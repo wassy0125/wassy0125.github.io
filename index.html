@@ -437,7 +437,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.05-q</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.05-r</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -871,9 +871,9 @@ const CHARS = {
      desc:'타고난 에너지가 0이라 봉인, 둔화, 저주(따끔한 훈육·마녀의 저주), 정신 공격, 한기 같은 에너지 디버프가 걸리지 않아요. 대신 다른 이에게 받는 회복과 보호막이 {healRed*100}% 줄어요(스스로의 정지 재생은 그대로).'},
     skills:[
       {kind:'hCombo', name:'연타', icon:'hCombo', cd:0.45, window:1.2, w:20, h:30, dmg:10,
-       hits:[{shape:'rect',w:20,h:30,dmg:10},{shape:'circle',r:30,dmg:12},{shape:'rect',w:20,h:45,dmg:15,kb:true}], bar:SK1,
-       short:'3타 콤보: 1타 가로 20 × 세로 30 10 피해 → 2타 내 주위 반지름 30 12 피해 → 3타 가로 20 × 세로 45 15 피해 + 넉백 · {window}초 안에 이어야 함',
-       desc:'쓸 때마다 다음 타로 이어지는 3타 콤보예요. 1타는 앞쪽 가로 20 × 세로 30 직사각형, 2타는 내 주위 반지름 30 원, 3타는 앞쪽 가로 20 × 세로 45 직사각형 안의 모든 적을 쳐요. 피해는 10 → 12 → 15이고, 3타는 넉백이 있어요. 앞 타격 뒤 {window}초 안에 이어 쓰지 않으면 1타부터 다시 시작해요.'},
+       hits:[{shape:'rect',w:20,h:30,dmg:10,lunge:20,lungeSpeed:180},{shape:'circle',r:30,dmg:12},{shape:'rect',w:20,h:45,dmg:15,kb:true}], bar:SK1,
+       short:'3타 콤보: 1타 앞으로 20 이동(속도 180) 뒤 가로 20 × 세로 30 10 피해 → 2타 내 주위 반지름 30 12 피해 → 3타 가로 20 × 세로 45 15 피해 + 넉백 · {window}초 안에 이어야 함',
+       desc:'쓸 때마다 다음 타로 이어지는 3타 콤보예요. 1타는 조준 방향으로 속도 180으로 20 이동한 뒤 앞쪽 가로 20 × 세로 30 직사각형, 2타는 내 주위 반지름 30 원, 3타는 앞쪽 가로 20 × 세로 45 직사각형 안의 모든 적을 쳐요. 피해는 10 → 12 → 15이고, 3타는 넉백이 있어요. 앞 타격 뒤 {window}초 안에 이어 쓰지 않으면 1타부터 다시 시작해요.'},
       {kind:'hParry', name:'간파', icon:'hParry', win:0.5, succCd:1, cd:9, bar:'#f2c14e',
        short:'{win}초 받아치기 자세 · 그 사이 맞으면 피해 없음 + 쿨타임이 {succCd}초로 줄어듦',
        desc:'{win}초 동안 받아치기 자세를 잡아요(그동안은 움직이거나 다른 스킬을 쓸 수 없어요). 자세 중에 공격을 받으면 그 공격을 흘려 피해·기절·넉백을 받지 않아요. 성공하면 간파의 쿨타임이 {succCd}초로 줄어 곧바로 다시 쓸 수 있어요. 실패하면 쿨타임 {cd}초.'},
@@ -2307,9 +2307,10 @@ function castInner(u, sk, h){
   } else if(K==='hCombo'){ // 무투가 연타: 1타 직사각형 → 2타 원 → 3타 긴 직사각형 + 넉백
     const st=(u._hcForce!=null)?u._hcForce:hcStage(u); u._hcForce=null; const H=sk.hits[st];
     const hit=t=> H.shape==='circle' ? Math.hypot(t.x-u.x,t.y-u.y)-t.r<=H.r : circleInRect(t,u.x+cs*H.h/2,u.y+sn*H.h/2,ang,H.h/2,H.w/2);
-    for(const t of foes) if(!t.air && hit(t)){ dealDamage(t,H.dmg); if(H.kb) knock(t,ang); }
+    const strike=()=>{ if(u.dead) return; for(const t of foesOf(u)) if(!t.dead && !t.air && hit(t)){ dealDamage(t,H.dmg); if(H.kb) knock(t,ang); }
+      G.fx.push({type:'hHit',x:u.x,y:u.y,ang,shape:H.shape,w:H.w,h:H.h,r:H.r,last:st===sk.hits.length-1,t:0.22,max:0.22}); };
     u.hc={n:(st+1)%sk.hits.length, t:G.time, win:sk.window};
-    G.fx.push({type:'hHit',x:u.x,y:u.y,ang,shape:H.shape,w:H.w,h:H.h,r:H.r,last:st===sk.hits.length-1,t:0.22,max:0.22});
+    if(H.lunge) lungeThen(u,cs,sn,H.lunge,H.lungeSpeed,strike); else strike();   // 1타: 앞으로 20 이동한 뒤 타격
   } else if(K==='hParry'){ // 무투가 간파: 받아치기 자세
     u.parry={t:sk.win, sk}; u.dash=null;
   } else if(K==='hSlam'){ // 무투가 혼격일살: 돌진 → 처음 맞은 적과 함께 도약 → 착지 광역
@@ -3493,7 +3494,7 @@ function aiPlan(u, sk, d){
     case 'dForest': return {lo:0, hi:40, fire:d<=sk.r};
     case 'gnVault': return {lo:40, hi:90, fire:(d>=30 && d<=sk.dist+50) || u.holdT>0.8};   // 붙으러 들어갈 때 (멈춰 있지 않게)
     case 'gnBless': return {lo:20, hi:70, fire:!!aiBlessTarget(u,sk)};
-    case 'hCombo': { const H=sk.hits[hcStage(u)]; const reach=H.shape==='circle'?H.r:H.h; return {lo:0, hi:reach*0.5, fire:d<=reach+r-1}; }
+    case 'hCombo': { const H=sk.hits[hcStage(u)]; const reach=(H.shape==='circle'?H.r:H.h)+(H.lunge||0); return {lo:0, hi:reach*0.5, fire:d<=reach+r-1}; }
     case 'hParry': return {lo:0, hi:25, fire:d<=35};
     case 'hSlam': return {lo:15, hi:sk.dist+5, fire:d>=8 && d<=sk.dist+8};
     case 'sSpear': { const t=u.ai&&u.ai.t; const near=!!(t && mySoldiers(u).some(so=>Math.hypot(t.x-so.x,t.y-so.y)-(t.r||5)<=sk.h)); return {lo:50, hi:140, fire:near}; }
@@ -4902,7 +4903,7 @@ function drawStick(u,x,y,r,face,hit){
   if(ST.energy && sp==='pShot'){ const e=k<0.25?k/0.25:1; fist={rel:0, ext:0.4+0.75*e, lift:0.18}; glow=1-k*0.7; lean=-0.08; legL=0.25; legR=-0.2; }   // 광자탄: 손바닥을 앞으로 내밀어 쏨
   const vaultQ=(ST.vault && u.leap && u.leap.atk && u.leap.atk.kind===ST.vault)?Math.min(1,u.leap.t/u.leap.T):-1;
   if(vaultQ>=0){ fist=null; glow=0; if(vaultQ<0.45){ const e=vaultQ/0.45; lean=-0.35*e; legL=1.1*e; legR=0.9*e; } else { const e=Math.min(1,(vaultQ-0.45)/0.3); lean=-0.35+0.6*e; legL=1.1-1.6*e; legR=0.9-1.3*e; } }
-  const shoot=!!(ST.tipGold && (u.dash || u.carryT));   // 무투가 혼격일살: 테이크다운을 노리는 주짓수 선수처럼 숙여 달림
+  const shoot=!!(ST.tipGold && ((u.dash && !u.dash.noHit) || u.carryT));   // 연타 1타의 짧은 이동은 제외   // 무투가 혼격일살: 테이크다운을 노리는 주짓수 선수처럼 숙여 달림
   if(shoot){ fist=null; glow=0; lean=0.78; bob=-0.2; legL=0.75*Math.sin(now*22)+0.25; legR=-0.75*Math.sin(now*22)+0.25; legSp=0.2; }
   if(sp==='hParry'){ lean=-0.05; legSp=0.16; legL=0.3; legR=-0.25; }
   if(ST.weapon==='crescent' && (u.dash || sp)){ fist=null; glow=0; if(sp==='lMeteor' && A.t>0.8){ legSp=0.2; } }   // 암살자 돌진: 몸을 숙이고 할퀴며
