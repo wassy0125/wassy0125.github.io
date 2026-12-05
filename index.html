@@ -437,7 +437,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.06-e</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.06-f</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -1435,6 +1435,37 @@ function genPvpTerrain(seed){
 }
 // 칸 종류: 0 빈칸, 1 벽(이동·투사체 막음), 2 강(걸어서 못 건넘, 투사체·도약·비행은 지나감), 3 수풀(숨음)
 const T_WALL=1, T_WATER=2, T_BUSH=3, T_BARRIER=4;
+// ---------- 1:1 맵 (AI 대전·PVP): 가로 400 × 세로 600, 나는 아래 · 상대는 위 ----------
+// [x, y, 너비, 높이, 종류]는 왼쪽 위 4분의 1(x 0~19, y 0~29칸) 기준 → 상하·좌우로 뒤집어 채움 (가운데를 돌려도 같은 맵이라 PVP에서 둘 다 아래에서 시작)
+const DUEL={map:600, w:400, spawnY:45};
+const DUEL_MAPS=[
+  {id:'d_fort', name:'돌벽 미로', sub:'벽이 많아 숨고 파고들기 좋은 맵', rects:[
+    [3,6,5,1,'W'], [11,8,1,4,'W'], [15,11,3,1,'W'], [1,13,2,5,'W'], [6,15,5,1,'W'], [6,15,1,3,'W'], [14,17,1,5,'W'], [3,22,4,1,'W'], [9,21,2,3,'W'],
+    [17,25,3,1,'W'], [5,27,1,3,'W'], [12,28,3,2,'W'], [0,2,3,2,'B'], [12,24,2,2,'B']]},
+  {id:'d_plain', name:'트인 들판', sub:'벽이 적어 멀리서 쏘기 좋은 맵', rects:[
+    [8,9,3,1,'W'], [15,18,1,2,'W'], [3,24,3,1,'X'], [16,27,2,1,'X'], [1,3,2,2,'B'], [10,21,2,2,'B']]},
+  {id:'d_river', name:'강과 수풀', sub:'강·수풀·결계로 변수가 많은 맵', rects:[
+    [0,29,4,1,'R'], [7,29,13,1,'R'], [1,17,4,4,'B'], [11,12,3,3,'B'], [14,22,4,2,'B'], [0,26,3,2,'B'],
+    [8,19,1,3,'W'], [16,9,1,2,'W'], [4,9,4,1,'X'], [10,25,3,1,'X']]},
+];
+const DUEL_SPAWNS=[[DUEL.map/2, DUEL.map-DUEL.spawnY],[DUEL.map/2, DUEL.spawnY]];   // 나 아래 · 상대 위
+function genDuelTerrain(seed){
+  MAP=DUEL.map; GN=MAP/CELL; grid=new Uint8Array(GN*GN);
+  const x0=(MAP-DUEL.w)/2; setPlay(x0,0,x0+DUEL.w,MAP);
+  const def=DUEL_MAPS[Math.abs(seed|0)%DUEL_MAPS.length], TC={W:T_WALL, R:T_WATER, B:T_BUSH, X:T_BARRIER};
+  const cw=PC.x1-PC.x0, ch=PC.y1-PC.y0, put=(x,y,v)=>{ if(x<0||y<0||x>=cw||y>=ch) return; grid[(PC.y0+y)*GN+PC.x0+x]=v; };
+  for(const [rx,ry,w,h,k] of def.rects){ const v=TC[k];
+    for(let y=ry;y<ry+h;y++)for(let x=rx;x<rx+w;x++){ put(x,y,v); put(cw-1-x,y,v); put(x,ch-1-y,v); put(cw-1-x,ch-1-y,v); } }
+  return def;
+}
+// PVP: 둘 다 자기 화면에서 아래에 있으므로, 상대가 보낸 좌표는 맵 가운데를 기준으로 돌려서(180°) 씀
+const rfx=v=>MAP-v, rfa=a=>a+Math.PI;
+function reflEv(ev){ const e={...ev}; if(typeof e.x==='number'){ e.x=rfx(e.x); e.y=rfx(e.y); } if(typeof e.a==='number') e.a=rfa(e.a); if(typeof e.tx==='number'){ e.tx=rfx(e.tx); e.ty=rfx(e.ty); } if(Array.isArray(e.sp)) e.sp=e.sp.map(q=>[rfx(q[0]),rfx(q[1])]); return e; }
+function reflPres(pr){ const r={...pr}; if(typeof r.x==='number'){ r.x=rfx(r.x); r.y=rfx(r.y); } if(typeof r.f==='number') r.f=rfa(r.f); if(typeof r.ax==='number'){ r.ax=rfx(r.ax); r.ay=rfx(r.ay); }
+  if(r.mn && typeof r.mn==='object' && typeof r.mn.x==='number') r.mn={...r.mn, x:rfx(r.mn.x), y:rfx(r.mn.y), f:typeof r.mn.f==='number'?rfa(r.mn.f):r.mn.f};
+  if(r.dg && typeof r.dg==='object' && typeof r.dg.x==='number') r.dg={...r.dg, x:rfx(r.dg.x), y:rfx(r.dg.y), la:typeof r.dg.la==='number'?rfa(r.dg.la):r.dg.la};
+  if(r.tm && typeof r.tm==='object' && typeof r.tm.x==='number') r.tm={...r.tm, x:rfx(r.tm.x), y:rfx(r.tm.y)};
+  return r; }
 // 지형 규칙 · 벽: 걷기·돌진·투사체 모두 막음 · 강: 걷기만 막음 (돌진·투사체 통과) · 결계: 걷기·돌진 막음 (투사체 통과) · 수풀: 안 보임
 function solid(cx,cy){ if(outCell(cx,cy)) return true; const v=grid[cy*GN+cx]; return v===T_WALL||v===T_WATER||v===T_BARRIER; }
 function solidD(cx,cy){ if(outCell(cx,cy)) return true; const v=grid[cy*GN+cx]; return v===T_WALL||v===T_BARRIER; }   // 돌진
@@ -3183,9 +3214,10 @@ function respawnDummy(d){
 // ================= 시작·끝 =================
 function startBattle(key,pat,oKey,oPat,opt={}){
   const pvp=!!opt.pvp;
-  genPvpTerrain(pvp ? opt.seed : Math.floor(Math.random()*1e9));
-  const a=PVP_SPAWNS[pvp&&!opt.host?1:0], b=PVP_SPAWNS[pvp&&!opt.host?0:1];
   const train=!!opt.training;
+  let a, b, duel=null;
+  if(train){ genPvpTerrain(Math.floor(Math.random()*1e9)); a=PVP_SPAWNS[0]; b=PVP_SPAWNS[1]; }   // 훈련장은 예전 맵
+  else { duel=genDuelTerrain(pvp ? opt.seed : Math.floor(Math.random()*1e9)); a=DUEL_SPAWNS[0]; b=DUEL_SPAWNS[1]; }   // 1:1: 나는 아래, 상대는 위 (PVP도 둘 다 자기가 아래)
   const p=makeFighter('p',key,a[0],a[1],pat), o=makeFighter('o',train?'dummy':oKey,b[0],b[1],train?[0]:oPat);
   applyEquip(p,myEquip); if(pvp) applyEquip(o,opt.oppEq);
   p.face=Math.atan2(b[1]-a[1],b[0]-a[0]); o.face=p.face+Math.PI;
@@ -3198,6 +3230,7 @@ function startBattle(key,pat,oKey,oPat,opt={}){
   SU=null; held=false; spaceHeld=false; touchId=null; cam.x=p.x; cam.y=p.y;
   $('result').classList.remove('on'); showScreen('game'); buildPatternBar(); syncCamUI();
   syncTeamHud(); if(pvp) sendMyState();
+  if(duel) toast(duel.name+' · '+duel.sub);
   running=true; last=performance.now(); requestAnimationFrame(loop);
 }
 function quitGame(){ if(!G) return; if(G.mode==='pvp') netIdle(); running=false; held=false; spaceHeld=false; G=null; closeSkillInfo(); showScreen('lobby'); }
@@ -6002,7 +6035,7 @@ function applyOppCast(ev){
   o.dw=null; o.pi=0; o.extra=null;
 }
 function readOpponent(dt){
-  const o=G.o, pr=oppPresence();
+  const o=G.o, pr0=oppPresence(), pr=pr0?reflPres(pr0):pr0;   // 상대 좌표는 돌려서 내 화면 기준으로
   if(!pr || pr.st!=='play' || pr.mid!==G.mid){ o.goneT+=dt; if(o.goneT>1.5 && !G.ending) endGame(true,'상대가 게임을 나갔어요'); return; }
   o.goneT=0;
   if(typeof pr.x==='number'){ o.rx=pr.x; o.ry=pr.y; }
@@ -6048,7 +6081,7 @@ function readOpponent(dt){
   } else if(ot && G.time-(ot.born||0)>0.6) totemBreak(ot);
   if(Array.isArray(pr.sd) && G.soldiers){ const mp=new Map(pr.sd.map(q=>[q[0],q[1]]));   // 상대 모래 병사 체력은 상대 화면 기준
     for(const so of G.soldiers) if(so.owner==='o' && !so.dead){ if(mp.has(so.sid)){ const h=mp.get(so.sid); if(h<so.hp-0.05) so.hit=HIT_TIME; so.hp=h; } else if(G.time-so.born>0.6){ so.hp=0; } } }
-  if(Array.isArray(pr.atk)) for(const ev of pr.atk){ if(ev && typeof ev.n==='number' && ev.n>o.lastN && typeof ev.k==='number'){ o.lastN=ev.n; applyOppCast(ev); } }
+  if(Array.isArray(pr.atk)) for(const ev of pr.atk){ if(ev && typeof ev.n==='number' && ev.n>o.lastN && typeof ev.k==='number'){ o.lastN=ev.n; applyOppCast(reflEv(ev)); } }
   if(pr.dead===true && !G.ending){ o.hp=0; startEnding(true); }
 }
 // ================= 팀전 (3:3 녹아웃) =================
