@@ -437,7 +437,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.05-x</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.05-y</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -2900,17 +2900,17 @@ function updateGas(dt){
   if(G.gasLinks){ for(const L of G.gasLinks){ if(L.dead) continue; const u=L.u, t=L.t;
       if(!u || u.dead || !t || t.dead || Math.hypot(t.x-u.x,t.y-u.y)>L.sk.range){ L.dead=true; continue; }
       L.left-=dt; if(L.left<=0){ L.dead=true; continue; } L.acc+=dt;
-      while(L.acc>=0.5){ L.acc-=0.5; const o=CAST_MULT; CAST_MULT=L.mul; try{ if(L.foe) dealDamage(t,L.sk.dps*0.5); else heal(t,L.sk.hps*0.5,true); } finally{ CAST_MULT=o; } } }
+      while(L.acc>=1){ L.acc-=1; const o=CAST_MULT; CAST_MULT=L.mul; try{ if(L.foe) dealDamage(t,L.sk.dps); else heal(t,L.sk.hps); } finally{ CAST_MULT=o; } } }
     G.gasLinks=G.gasLinks.filter(L=>{ if(L.dead && L.u && L.u.gasLink===L) L.u.gasLink=null; return !L.dead; }); }
   if(G.gasZones){ for(const z of G.gasZones){ const o=z.u; z.t-=dt; if(!o || o.dead){ z.t=0; continue; } z.acc+=dt;
-      while(z.acc>=0.5){ z.acc-=0.5; const m=CAST_MULT; CAST_MULT=z.mul; GAS_SKIP=true;
-        try{ for(const t of foesOf(o)) if(!t.dead && !t.air && Math.hypot(t.x-o.x,t.y-o.y)-t.r<=z.r) dealDamage(t,z.dps*0.5);
-          for(const a of [o,...alliesOf(o)]) if(a && !a.dead && a.maxHp && !a.building && Math.hypot(a.x-o.x,a.y-o.y)-a.r<=z.r) heal(a,z.hps*0.5,true); } finally{ CAST_MULT=m; GAS_SKIP=false; } } }
+      while(z.acc>=1){ z.acc-=1; const m=CAST_MULT; CAST_MULT=z.mul; GAS_SKIP=true;
+        try{ for(const t of foesOf(o)) if(!t.dead && !t.air && Math.hypot(t.x-o.x,t.y-o.y)-t.r<=z.r) dealDamage(t,z.dps);
+          for(const a of [o,...alliesOf(o)]) if(a && !a.dead && a.maxHp && !a.building && Math.hypot(a.x-o.x,a.y-o.y)-a.r<=z.r) heal(a,z.hps); } finally{ CAST_MULT=m; GAS_SKIP=false; } } }
     G.gasZones=G.gasZones.filter(z=>z.t>0); }
 }
 function updateForest(dt){ if(!G.forests) return;
   for(const f of G.forests){ f.t-=dt; f.acc+=dt; const o=byId(f.owner);
-    while(f.acc>=0.5){ f.acc-=0.5; if(!o) continue; for(const a of [o,...alliesOf(o)]) if(a && !a.dead && a.maxHp && !a.building && Math.hypot(a.x-f.x,a.y-f.y)-a.r<=f.r) heal(a,f.heal*0.5,true); }
+    while(f.acc>=1){ f.acc-=1; if(!o) continue; for(const a of [o,...alliesOf(o)]) if(a && !a.dead && a.maxHp && !a.building && Math.hypot(a.x-f.x,a.y-f.y)-a.r<=f.r) heal(a,f.heal); }
     if(Math.random()<0.5){ const an=Math.random()*Math.PI*2, rr=f.r*Math.sqrt(Math.random()); G.drops.push({x:f.x+Math.cos(an)*rr,y:f.y+Math.sin(an)*rr,vx:0,vy:-12,r:1,t:0.6,max:0.6,col:Math.random()<0.5?'124,194,106':'184,242,140'}); } }
   G.forests=G.forests.filter(f=>f.t>0); }
 // ===== 봉술사 =====
@@ -3000,7 +3000,7 @@ function endPossess(u){ const P=u.poss; if(!P) return; u.poss=null;
 function updatePossess(u,dt){ const P=u.poss; if(!P) return; const t=P.t;
   if(u.dead || !t || t.dead || G.ending){ endPossess(u); return; }
   u.x=t.x; u.y=t.y; P.left-=dt; P.age+=dt; P.acc+=dt;
-  while(P.acc>=0.5){ P.acc-=0.5; if(P.ally) heal(t,P.sk.heal*0.5); else dealDamage(t,P.sk.dps*0.5); }
+  while(P.acc>=1){ P.acc-=1; if(P.ally) heal(t,P.sk.heal); else dealDamage(t,P.sk.dps); }
   if(P.left<=0) endPossess(u); }
 const ghostSk=u=>u.c && u.c.skills.find(s=>s.kind==='ghostForm');
 function gGauge(u,sk){ if(u.gGauge==null) u.gGauge=sk.gauge*(1-START_CD); return u.gGauge; }
@@ -3269,7 +3269,7 @@ function tickFighter(u,dt){
   if(hollowOn(u)){ u.silenceT=0; u.curse=null; u.mind=null; u.hex=null; u.slowFx=null; u.chill=null; u.rootT=0; }   // 천여주박: 에너지 디버프 즉시 풀림
   if(u.poss) updatePossess(u,dt);
   { const ph=phase(u); if(u._ph && !ph && !u.remote && !u.leap && circleHitsTerrain(u.x,u.y,u.r)){ const f=freeSpotNear(u.x,u.y,u.r); u.x=f.x; u.y=f.y; } u._ph=ph; }   // 실체가 다시 생기면 벽 밖으로
-  if(u.zZone && !u.remote){ const Z=u.zZone; Z.t-=dt; Z.acc+=dt; while(Z.acc>=0.5){ Z.acc-=0.5; if(Z.sk.heal && zIn(u)) heal(u,Z.sk.heal*0.5); } if(Z.t<=0) u.zZone=null; }
+  if(u.zZone && !u.remote){ const Z=u.zZone; Z.t-=dt; Z.acc+=dt; while(Z.acc>=1){ Z.acc-=1; if(Z.sk.heal && zIn(u)) heal(u,Z.sk.heal); } if(Z.t<=0) u.zZone=null; }
   if(u.linked && !u.remote){ u.linked.t-=dt; if(u.linked.t<=0){ u.hp=Math.max(1,u.linked.hp); u.linked=null; G.fx.push({type:'linkOn',x:u.x,y:u.y,t:0.6,max:0.6}); G.texts.push({x:u.x,y:u.y-u.r-6,label:'부활!',color:'#c7ff9a',t:1.2,max:1.2}); } }
   if(u.flyT>0){ u.flyT=Math.max(0,u.flyT-dt);
     if(u.flyT<=0 && !u.remote && circleHitsTerrain(u.x,u.y,u.r)){ const f=freeSpotNear(u.x,u.y,u.r); u.x=f.x; u.y=f.y; } if(Math.random()<0.7) G.drops.push({x:u.x+(Math.random()-0.5)*4,y:u.y+u.r*0.6,vx:(Math.random()-0.5)*15,vy:30,r:0.9,t:0.25,max:0.25,col:u.wake?(Math.random()<0.5?'143,240,168':'235,255,240'):(Math.random()<0.5?'255,170,60':'255,230,120')}); }
@@ -3296,9 +3296,8 @@ function tickFighter(u,dt){
   const sk=effSkill(u);
   if(sk.kind==='awaken' && u.held && canAct(u) && u.awakeUsed){ // 궁수 각성: 누르는 동안 회복
     u.awakeOn=true; u.awakeUsed=true;
-    u.healAcc+=heal(u,sk.heal*dt,true);
-    if(u.healAcc>=5){ G.texts.push({x:u.x+4,y:u.y-u.r,label:'+'+fmt(u.healAcc),color:'#6dff7a',t:0.8,max:0.8}); u.healAcc=0; }
-  } else u.awakeOn=false;
+    u.awakeTick=(u.awakeTick||0)+dt; while(u.awakeTick>=1){ u.awakeTick-=1; heal(u,sk.heal); }   // 누르는 동안 1초마다 회복
+  } else { u.awakeOn=false; u.awakeTick=0; }
   // 체력 재생: 3초 동안 멈춰 있으면(누르지 않고, 맞지 않고) 1초마다 캐릭터별 재생량
   if(u.held || u.dash || u.leap || u.kb || (u.mv && (u.mv.x||u.mv.y))) u.idleT=0; else u.idleT+=dt;
   if(!G.ending){ u.regenT+=dt; while(u.regenT>=1){ u.regenT-=1; if(u.idleT>=CFG.regenDelay) heal(u,u.c.regen,true); } }
@@ -6136,7 +6135,7 @@ function koUpdate(dt){
   K.t+=dt;
   // 독구름
   for(const f of G.fighters){ if(f.dead) continue;
-    if(inPoison(f.x,f.y)){ f.poisAcc=(f.poisAcc||0)+dt; while(f.poisAcc>=0.5){ f.poisAcc-=0.5; trueDamage(f,KO.poisonDps*0.5); G.texts.push({x:f.x,y:f.y-f.r,label:fmt(KO.poisonDps*0.5),color:'#b6ff7a',t:0.6,max:0.6}); } }
+    if(inPoison(f.x,f.y)){ f.poisAcc=(f.poisAcc||0)+dt; while(f.poisAcc>=1){ f.poisAcc-=1; trueDamage(f,KO.poisonDps); G.texts.push({x:f.x,y:f.y-f.r,label:fmt(KO.poisonDps),color:'#b6ff7a',t:0.6,max:0.6}); } }
     else f.poisAcc=0; }
   for(const f of G.fighters) if(!f.dead && f.hp<=0 && !f.linked) killFighter(f);
   const aliveA=G.fighters.some(f=>f.team==='A'&&!f.dead), aliveB=G.fighters.some(f=>f.team==='B'&&!f.dead);
