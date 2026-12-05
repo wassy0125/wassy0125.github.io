@@ -437,7 +437,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.06-g</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.06-h</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -804,7 +804,7 @@ const CHARS = {
     name:'일렉트로', color:'#ffe14a', outline:'#2f6fd6', dot:'#1b2a4a', hp:90, weight:90, size:10, speed:50, regen:9,
     counts:[3,1,1],
     skills:[
-      {kind:'eShock', name:'전기 공격', icon:'eShock', range:80, w:10, dmg:12, jump:60, gap:0.3, chains:3, shock:0.4, cd:1, bar:SK1,
+      {kind:'eShock', name:'전기 공격', icon:'eShock', range:80, w:10, dmg:10, jump:60, gap:0.3, chains:3, shock:0.4, cd:1.1, bar:SK1,
        short:'거리 {range} 에너지 빔, 처음 맞은 적 {dmg} 피해 → {gap}초마다 {jump} 안 가장 가까운 다른 적에게 튀어 {dmg} 피해(최대 {chains}번) · 맞은 적 모두 감전({shock}초 기절 + 시전 중인 스킬 끊김)',
        desc:'조준 방향으로 거리 {range}의 에너지 빔을 바로 쏴요(너비 {w}, 벽에 막혀요). 처음 맞은 적에게 {dmg}의 피해를 주고, {gap}초 뒤 그 적에서 {jump} 안의 가장 가까운 다른 적에게 전기가 튀어 {dmg}의 피해를 줘요. 이렇게 최대 {chains}번까지 연쇄돼요(이미 맞은 적에게는 다시 튀지 않아요). 전기에 맞은 적은 모두 감전돼서 {shock}초 동안 기절하고, 누르고 있거나 시전 중이던 스킬이 끊겨요.'},
       {kind:'thunder', name:'낙뢰', icon:'thunder', range:80, r:20, dmg:20, cd:10, bar:'#ffe14a',
