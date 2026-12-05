@@ -437,7 +437,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.06-b</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.06-c</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -2957,7 +2957,7 @@ function hLand(u,L){ const sk=L.atk.sk, m=L.mult||1, t=u.carryT; u.carryT=null;
 // ===== 모래 군주 =====
 function soldierStab(so,R){ const own=byId(so.owner), sk=R.sk; if(!own || G.ending) return;
   const a2=Math.hypot(R.tx-so.x,R.ty-so.y)>4 ? Math.atan2(R.ty-so.y,R.tx-so.x) : R.ang, c2=Math.cos(a2), s2=Math.sin(a2), cx=so.x+c2*sk.h/2, cy=so.y+s2*sk.h/2;
-  so.face=a2; so.stabT=0.25;
+  so.face=a2; so.stabT=0.25; so.anim={k:'stab', t:0, max:0.3, face:a2};
   const o=CAST_MULT; CAST_MULT=R.mul||1; try{ for(const t of foesOf(own)) if(!t.air && circleInRect(t,cx,cy,a2,sk.h/2,sk.w/2)) dealDamage(t,sk.dmg); } finally{ CAST_MULT=o; }
   G.fx.push({type:'sStab',x:so.x,y:so.y,ang:a2,w:sk.w,h:sk.h,t:0.25,max:0.25}); }
 const mySoldiers=u=>{ const me=ownerOf(u); return (G.soldiers||[]).filter(s=>!s.dead && s.owner===me); };
@@ -2966,6 +2966,7 @@ function spawnSandSoldier(u){ const P=passiveOf(u,'sandSoldier'); if(!P) return;
   u._sidN=(u._sidN||0)+1; (G.soldiers||(G.soldiers=[])).push({owner:ownerOf(u), sid:u._sidN, soldier:true, building:true, weight:Infinity, hit:0, poisons:[], dead:false, z:0, x:sp.x, y:sp.y, r:P.size/2, t:Infinity, max:Infinity, face:a, stabT:0, born:G.time}); }
 function sandCtrlAng(u,so){ if(u.ai){ const t=u.ai.t; if(t && !t.dead) return Math.atan2(t.y-so.y,t.x-so.x); } return Math.atan2(u.aimY-u.y,u.aimX-u.x); }   // 끄는 방향 (AI는 병사에서 목표 쪽)
 function updateSand(dt){
+  for(const so of (G.soldiers||[])) if(!so.dead && !isFinite(so.max)){ const ow=byId(so.owner); if(!ow || ow.dead || (!ow.remote && !passiveOf(ow,'sandSoldier'))){ so.dead=true; G.fx.push({type:'sDust',x:so.x,y:so.y,t:0.4,max:0.4}); } }   // 모래 군주가 쓰러지면 병사도 무너짐
   for(const u of (G.fighters||[])){ if(!u || u.dead || !passiveOf(u,'sandSoldier')) continue; if(u.sCtrlT>0) u.sCtrlT=Math.max(0,u.sCtrlT-dt);
     if(!u.remote && !mySoldiers(u).length) spawnSandSoldier(u);   // 모래 병사 하나를 데리고 시작
     const so=mySoldiers(u)[0], hs=u.held?effSkill(u):null;
@@ -4166,11 +4167,8 @@ function render(){
     ctx.strokeStyle=`rgba(201,162,90,${0.5+0.4*k})`; ctx.lineWidth=2.5;
     for(let i=0;i<4;i++){ const rr=R*(0.25+i*0.22); ctx.beginPath(); ctx.arc(X,Y,rr,a0*(1+i*0.3)+i,a0*(1+i*0.3)+i+Math.PI*1.2); ctx.stroke(); } }
   for(const so of (G.soldiers||[])){ const X=sx(so.x), Y=sy(so.y), R=(so.r||5)*S, k=so.t/so.max, mine=so.owner===ownerOf(p) || (G.team && sameTeam(byId(so.owner),p));
-    ctx.fillStyle='rgba(0,0,0,0.18)'; ctx.beginPath(); ctx.ellipse(X,Y+R*0.8,R*0.9,R*0.35,0,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle='#e2b86b'; ctx.strokeStyle=mine?'#8a5a1f':'#b03a2e'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(X,Y,R,0,Math.PI*2); ctx.fill(); ctx.stroke();
-    const st=so.stabT>0?(so.stabT/0.25):0, L=R*1.4+st*10*S, c=Math.cos(so.face), sn=Math.sin(so.face);
-    ctx.strokeStyle='#8a5a1f'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(X-c*R*0.6,Y-sn*R*0.6); ctx.lineTo(X+c*L,Y+sn*L); ctx.stroke();
-    ctx.fillStyle='#fff4d6'; ctx.beginPath(); ctx.arc(X+c*L,Y+sn*L,2.2,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle=mine?'rgba(110,200,110,0.75)':'rgba(220,80,70,0.8)'; ctx.lineWidth=2; ctx.beginPath(); ctx.ellipse(X,Y+R*0.3,R*1.1,R*0.45,0,0,Math.PI*2); ctx.stroke();   // 내 편/상대 편 발밑 표시
+    so.key='sandSoldier'; const yaw=so.face; if(so._yaw==null) so._yaw=yaw; so._yaw=yaw; drawStick(so,X,Y,7.5*S,yaw,so.hit||0);   // 모래 병사: 작은 졸라맨 (캐릭터의 3/4 크기)
     if(isFinite(so.max)){ ctx.strokeStyle='rgba(255,244,214,0.85)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(X,Y,R+3,-Math.PI/2,-Math.PI/2+Math.PI*2*k); ctx.stroke(); } else { const ow=byId(so.owner), cdk=ow&&ow.sCtrlT>0?ow.sCtrlT:0; if(cdk>0){ ctx.strokeStyle='rgba(255,244,214,0.85)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(X,Y,R+3,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-cdk)); ctx.stroke(); } }
     if(so.hit>0){ ctx.fillStyle=`rgba(255,80,60,${0.5*so.hit/HIT_TIME})`; ctx.beginPath(); ctx.arc(X,Y,R,0,Math.PI*2); ctx.fill(); }   /* 맞으면 붉게 번쩍 */
     if(so.maxHp && so.hp<so.maxHp){ const bw=R*2.2, bh=3, bx=X-bw/2, by=Y-R-9; ctx.fillStyle='rgba(0,0,0,0.55)'; ctx.fillRect(bx-1,by-1,bw+2,bh+2); ctx.fillStyle=mine?'#6dd36d':'#e0564a'; ctx.fillRect(bx,by,bw*Math.max(0,so.hp/so.maxHp),bh); }   /* 병사 체력바 */ }
@@ -4916,10 +4914,12 @@ function drawTerrain(sx,sy){
     if(at(cx,cy-1)!==T_BUSH){ ctx.fillStyle='#5ea84a'; ctx.beginPath(); ctx.arc(X+C*0.3+sway,Y,C*0.22,Math.PI,0); ctx.arc(X+C*0.75+sway,Y,C*0.18,Math.PI,0); ctx.fill(); } }
 }
 // ===== 졸라맨 (시험: 카피 전사만) · 머리:몸통:다리 = 1:1:1 · 머리는 흰색 =====
-const STICK_KEYS={space:true, aqua:true, snow:true, healer:true, archer:true, ninja:true, sand:true, void:true, soul:true, robot:true, magician:true, scientist:true, berserker:true, zombie:true, assassin:true, electro:true, raito:true, ghost:true, sandream:true, hostess:true, genova:true, drongk:true, mel:true, boil4:true, boil6:true, gasser:true};
+const STICK_KEYS={space:true, aqua:true, snow:true, healer:true, archer:true, ninja:true, sand:true, void:true, soul:true, robot:true, magician:true, scientist:true, berserker:true, zombie:true, assassin:true, electro:true, raito:true, ghost:true, sandream:true, hostess:true, genova:true, drongk:true, mel:true, boil4:true, boil6:true, gasser:true, sandSoldier:true};
 // 캐릭터별 졸라맨 꾸밈 (표준 = 카피 전사: 흰 머리 · 검은 선) · 규칙: 옷(소매)이 덮는 곳은 팔·몸 선을 그리지 않음
 const STICK_STYLE={
   snow:{hair:'#4b4f57', hairDk:'#2e3137', robe:'#f4f6f8', robeDk:'#9aa3ad', emb:'#ffffff', embDk:'#1b1d22', cape:'#23262c', capeDk:'#0e0f12', poses:{rect:1,slam:1,fortify:1}, animMax:{rect:0.24, slam:0.55, fortify:0.45}},
+  sandSoldier:{ink:'#c9a25a', headFill:'#e3c88a', grain:['#8a6a2a','#fff0c8'], shirt:'#2f6fd6', shirtDk:'#173f8f', sleeveFrac:0, slim:0.95, pauldron:{col:'#3a7be0', rim:'#173f8f'}, shW:1.2,
+    weapon:'sandSpear', staffLen:2.3, poses:{stab:1}, noFist:{stab:1}, animMax:{stab:0.3}},
   gasser:{hair:'#1f5a2c', hairDk:'#0f3418', capOff:[0.42,0.38], headFill:'#4a5048', gasMask:{plate:'#3d423c', rim:'#1b1d1a', lens:'#9fe0a0', filter:'#5a6058'}, robe:'#7a5a36', robeDk:'#3e2b17', robeLong:true, robeTorn:true, sleeveFull:true, armW:2.0,
     weapon:'sprayer', sprayer:{body:'#4b5249', dk:'#1f231d', tank:'#6b7a4a', glow:'150,230,80'}, throws:{psLink:'L'}, poses:{psSpray:1, psZone:1, psLink:1}, noFist:{psSpray:1, psZone:1}, animMax:{psSpray:0.4, psZone:0.6, psLink:0.3}},
   boil6:{energy:{core:'#ffd54f', hot:'#ffffff', rim:'#f2a81d', glow:'255,213,79', face:'#ffe066'}, ink:'#ffd54f', accents:['90,160,255','255,80,70'], flyDash:true, flyLean:0.9, novaLeak:true,
@@ -5139,7 +5139,7 @@ function drawStick(u,x,y,r,face,hit){
     if(sp==='psSpray'){ const e=Math.min(1,k*5); tR={a:aR0.a+0.55+0.25*e, b:aR0.b-0.1, c:aR0.c-0.25+0.3*e}; pR={a:-0.5,b:0.8,c:-0.4}; tL={a:aL0.a+0.5, b:aL0.b+0.2, c:aL0.c-0.15}; pL={a:-0.5,b:-0.8,c:-0.4}; wpn={dir:{a:1,b:0,c:0.02}, grip:0.3, len:1.0, v:{a:0,b:0,c:1}}; }
     else if(sp==='psZone'){ const e=Math.min(1,k*4); tR={a:aR0.a+0.4, b:aR0.b, c:aR0.c-0.4-0.25*e}; pR={a:-0.5,b:0.8,c:-0.2}; tL={a:aL0.a+0.35, b:aL0.b+0.2, c:aL0.c-0.35}; pL={a:-0.5,b:-0.8,c:-0.2}; wpn={dir:{a:0.35,b:0,c:-1}, grip:0.3, len:1.0, v:{a:1,b:0,c:0}}; }
     else { tR={a:aR0.a+0.35, b:aR0.b+0.05, c:aR0.c-0.42}; pR={a:-0.6,b:0.6,c:-0.4}; wpn={dir:{a:1,b:0.05,c:-0.3}, grip:0.3, len:1.0, v:{a:0,b:0,c:1}}; } }
-  else if(ST.weapon==='glaive'||ST.weapon==='staff'||ST.weapon==='spear'||ST.weapon==='hammer'){
+  else if(ST.weapon==='glaive'||ST.weapon==='staff'||ST.weapon==='spear'||ST.weapon==='hammer'||ST.weapon==='sandSpear'){
     if(sp===ST.swing){ const e=1-Math.pow(1-Math.min(1,k*1.3),2), dr=A.dir||1, H=(A.h||1.2)+0.15, th=-dr*H+dr*2*H*e, ca=Math.cos(th), sa=Math.sin(th);   // 스킬 범위 한쪽 끝에서 반대쪽 끝까지 (이펙트와 같은 방향)
       tR={a:aR0.a+ca*0.88, b:aR0.b+sa*0.88, c:aR0.c+0.02}; pR={a:-0.3,b:0.5,c:-1};
       tL={a:aL0.a+ca*0.5+0.25, b:aL0.b+sa*0.5+0.1, c:aL0.c-0.04}; pL={a:-0.3,b:-0.6,c:-1};
@@ -5152,6 +5152,9 @@ function drawStick(u,x,y,r,face,hit){
     if(ST.point && ST.point[sp]){ const e=Math.min(1,k*4);   // 지팡이로 대상을 가리킴
       tR={a:aR0.a+0.3+0.55*e, b:aR0.b+0.1, c:aR0.c-0.5+0.75*e}; pR={a:-0.5,b:0.8,c:-0.4}; wpn={dir:{a:0.2+0.75*e,b:0,c:1-0.45*e}, grip:0.3, len:2.6, v:{a:1,b:0,c:0}}; }
     if(sp==='spiritWorld' || (ST.raise&&ST.raise[sp])){ const e=Math.min(1,k*3); tR={a:aR0.a+0.25, b:aR0.b+0.1, c:aR0.c-0.4+0.95*e}; pR={a:-0.5,b:1,c:-0.3}; tL={a:aL0.a+0.3*e, b:aL0.b-0.6*e, c:aL0.c-0.7+0.8*e}; pL={a:-0.3,b:-1,c:-0.5}; }   // 지팡이를 치켜들고 사라짐
+    if(ST.weapon==='sandSpear' && sp==='stab'){ const e=k<0.3?k/0.3:1-(k-0.3)/0.7*0.6;   // 모래창 찌르기: 두 손으로 창을 앞으로 쭉 내지름
+      tR={a:aR0.a+0.15+0.8*e, b:aR0.b-0.05, c:aR0.c+0.08}; pR={a:-0.4,b:0.8,c:-0.4}; tL={a:aL0.a+0.05+0.55*e, b:aL0.b+0.1, c:aL0.c+0.05}; pL={a:-0.4,b:-0.8,c:-0.4};
+      wpn={dir:{a:1,b:0,c:0.02}, grip:0.4, len:ST.staffLen||2.2, v:{a:0,b:0,c:1}}; }
     if(ST.weapon==='hammer' && sp==='gSmash'){ if(u.giant && A.max>0.3) A.max=0.3; const W=u.giant?0.06:0.4, T=A.t;   // 내려찍기: 두 손으로 망치를 머리 위로 들었다가 앞으로 내리찍음
       let ph2; if(T<W){ const e=Math.sin(T/W*Math.PI/2); ph2=-0.6*e; tR={a:aR0.a-0.05, b:aR0.b-0.12, c:aR0.c+1.0*e}; tL={a:aL0.a-0.05, b:aL0.b+0.12, c:aL0.c+0.85*e}; }
       else { const e=Math.min(1,(T-W)/0.12); ph2=-0.6+2.75*e; tR={a:aR0.a-0.05+0.85*e, b:aR0.b-0.12, c:aR0.c+1.0-1.15*e}; tL={a:aL0.a-0.05+0.75*e, b:aL0.b+0.12, c:aL0.c+0.85-1.0*e}; }
@@ -5401,6 +5404,10 @@ function drawStick(u,x,y,r,face,hit){
       const on=(sp==='psSpray'||sp==='psZone')?1-k:0; ctx.fillStyle=`rgba(${Y.glow},${0.55+0.4*on})`; ctx.beginPath(); ctx.arc(W2.top.x,W2.top.y,lw*(0.7+0.9*on),0,Math.PI*2); ctx.fill();
       if(on>0){ ctx.fillStyle=`rgba(${Y.glow},${0.35*on})`; for(let i=0;i<4;i++){ const dd=lw*(1.5+i*1.3)*(1.2-on*0.4); ctx.beginPath(); ctx.arc(W2.top.x+nx*dd+Math.sin(now*20+i)*lw*0.4,W2.top.y+ny*dd,lw*(0.9+i*0.5),0,Math.PI*2); ctx.fill(); } }
       continue; }
+    if(g.wpn && ST.weapon==='sandSpear'){ const W2=g.wpn, ux=W2.top.x-W2.butt.x, uy=W2.top.y-W2.butt.y, ul=Math.hypot(ux,uy)||1, nx=ux/ul, ny=uy/ul, px=-ny, py=nx;   // 모래 창: 모래색 자루 + 밝은 모래 창끝
+      ctx.lineCap='round'; ctx.strokeStyle='#6e5320'; ctx.lineWidth=lw*0.9; ctx.beginPath(); ctx.moveTo(W2.butt.x,W2.butt.y); ctx.lineTo(W2.top.x,W2.top.y); ctx.stroke(); ctx.strokeStyle='#c9a25a'; ctx.lineWidth=lw*0.55; ctx.stroke();
+      const tl=lw*2.6, tw=lw*0.9; ctx.fillStyle='#f0dca0'; ctx.strokeStyle='#8a6a2a'; ctx.lineWidth=Math.max(1,lw*0.35); ctx.beginPath(); ctx.moveTo(W2.top.x+px*tw,W2.top.y+py*tw); ctx.lineTo(W2.top.x+nx*tl,W2.top.y+ny*tl); ctx.lineTo(W2.top.x-px*tw,W2.top.y-py*tw); ctx.closePath(); ctx.fill(); ctx.stroke();
+      continue; }
     if(g.wpn && ST.weapon==='hammer'){ const W2=g.wpn, H=ST.hammer, ux=W2.top.x-W2.butt.x, uy=W2.top.y-W2.butt.y, ul=Math.hypot(ux,uy)||1, nx=ux/ul, ny=uy/ul, px=-ny, py=nx;   // 긴 자루 양손 망치: 사각 머리 + 빨간 띠
       ctx.strokeStyle=H.shaft; ctx.lineWidth=lw*0.8; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(W2.butt.x,W2.butt.y); ctx.lineTo(W2.top.x,W2.top.y); ctx.stroke();
       const hw=lw*3.2, hh=lw*1.7, cx=W2.top.x, cy=W2.top.y, corner=(a,b)=>[cx+px*a+nx*b, cy+py*a+ny*b], quad=(a0,a1,b0,b1)=>{ ctx.beginPath(); [[a0,b0],[a1,b0],[a1,b1],[a0,b1]].forEach(([a,b],i)=>{ const q=corner(a,b); i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]); }); ctx.closePath(); };
@@ -5503,6 +5510,7 @@ function drawStick(u,x,y,r,face,hit){
         if(ST.nemes){ ctx.strokeStyle=ST.stripe; ctx.lineWidth=Math.max(1,lw*0.35); for(const sc of [1.1,1.22,1.36]){ ctx.beginPath(); ctx.arc(J.head.x+ox*sc,J.head.y+oy*sc,R*1.02,0,Math.PI*2); ctx.stroke(); } }   // 두건의 얇은 파란 띠
         if(ST.streak && sf>-0.35){ ctx.strokeStyle=ST.streak; ctx.lineWidth=Math.max(1.2,lw*0.7); ctx.beginPath(); ctx.arc(J.head.x+ox*1.12,J.head.y+oy*1.12,R*1.02,0,Math.PI*2); ctx.stroke(); }   // 머리선을 따라 보라 한 줄
         ctx.restore(); }
+      if(ST.grain){ ctx.save(); ctx.beginPath(); ctx.arc(J.head.x,J.head.y,R,0,Math.PI*2); ctx.clip(); for(let gi=0;gi<14;gi++){ const ga=gi*2.4, gr=R*(0.2+0.75*((gi*0.37)%1)); ctx.fillStyle=ST.grain[gi%2]; ctx.globalAlpha*=0.8; ctx.beginPath(); ctx.arc(J.head.x+Math.cos(ga)*gr,J.head.y+Math.sin(ga)*gr,Math.max(0.6,lw*0.18),0,Math.PI*2); ctx.fill(); ctx.globalAlpha/=0.8; } ctx.restore(); }   // 머리에도 모래 알갱이
       if(ST.gasMask){ const M=ST.gasMask, Q=(a,b,c)=>P({a:head.a+a, b:head.b+b, c:head.c+c}), F=Q(0.46,0,-0.08);   // 방독면: 얼굴 앞쪽에 판 + 둥근 눈 유리 두 개 + 입 아래 필터
         if(F.z>=J.head.z-0.02){ ctx.save(); ctx.beginPath(); ctx.arc(J.head.x,J.head.y,R,0,Math.PI*2); ctx.clip();
           for(const sg of [-1,1]){ const e=Q(0.42,sg*0.18,0.06); if(e.z<J.head.z-0.12) continue; ctx.fillStyle=M.lens; ctx.strokeStyle=M.rim; ctx.lineWidth=Math.max(1,lw*0.45); ctx.beginPath(); ctx.arc(e.x,e.y,R*0.2,0,Math.PI*2); ctx.fill(); ctx.stroke(); ctx.fillStyle='rgba(255,255,255,0.6)'; ctx.beginPath(); ctx.arc(e.x-R*0.06,e.y-R*0.06,R*0.06,0,Math.PI*2); ctx.fill(); }
@@ -5554,6 +5562,7 @@ function drawStick(u,x,y,r,face,hit){
         if(ST.tipGold && !(hit>0) && (g.hand||g.leg)){ ctx.stroke(); const tp=sub2(Math.max(cov,last-0.42),last); ctx.strokeStyle=ST.tipGold; ctx.beginPath(); tp.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.stroke(); ctx.strokeStyle=ink; }   // 팔다리 끝은 황금색
         else if(ST.inkEdge && !(hit>0)){ ctx.strokeStyle=ST.inkEdge; ctx.lineWidth=lw+1.6; ctx.stroke(); ctx.strokeStyle=ink; ctx.lineWidth=lw; ctx.stroke(); }   // 은색 선 (바닥에 묻히지 않게 어두운 테두리)
         else if(ST.bandage && !(hit>0) && (g.hand||g.leg)){ ctx.strokeStyle=ST.bandage; ctx.stroke(); ctx.setLineDash([lw*0.35,lw*0.8]); ctx.strokeStyle=ST.bandageDk; ctx.lineWidth=lw*0.96; ctx.stroke(); ctx.setLineDash([]); ctx.strokeStyle=ink; ctx.lineWidth=lw; }   // 회색 붕대를 감은 듯한 줄무늬 팔다리
+        else if(ST.grain && !(hit>0)){ ctx.stroke(); ctx.lineCap='round'; ST.grain.forEach((gc,gi)=>{ ctx.setLineDash([0.01,lw*(0.9+gi*0.35)]); ctx.lineDashOffset=gi*lw*0.45; ctx.strokeStyle=gc; ctx.lineWidth=lw*(gi?0.22:0.3); ctx.stroke(); }); ctx.setLineDash([]); ctx.lineDashOffset=0; ctx.strokeStyle=ink; ctx.lineWidth=lw; }   /* 모래 알갱이 결 */
         else if(ST.bark && !(hit>0)){ ctx.stroke(); ctx.setLineDash([lw*0.9,lw*0.5,lw*0.35,lw*0.7]); ctx.strokeStyle=ST.bark; ctx.lineWidth=lw*0.28; ctx.stroke(); ctx.setLineDash([]); ctx.strokeStyle=ink; ctx.lineWidth=lw; }   // 나무껍질 결
         else ctx.stroke();
         if(ST.energy){ ctx.strokeStyle=ST.energy.hot; ctx.globalAlpha*=0.55+0.3*Math.sin(now*14+g.z*9); ctx.lineWidth=Math.max(0.8,lw*0.3); ctx.stroke(); ctx.globalAlpha=ga;
