@@ -437,7 +437,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.05-z</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.06-a</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -852,9 +852,9 @@ const CHARS = {
     name:'모래 군주', color:'#e2b86b', outline:'#8a5a1f', dot:'#fff4d6', hp:90, weight:90, size:10, speed:50, regen:9,
     counts:[6,1,1],
     skills:[
-      {kind:'sSpear', name:'모래창', icon:'sSpear', w:10, h:30, dmg:9, holdSpd:70, adv:10, advSpd:180, cd:1, bar:SK1,
-       short:'누르는 동안 내 모래 병사들이 각자 가장 가까운 적에게 다가감(속도 {holdSpd}) · 떼는 순간 병사마다 가장 가까운 적 쪽으로 속도 {advSpd}로 {adv} 돌진하며 창을 찔러 가로 {w} × 세로 {h} 안 모든 적 {dmg} 피해',
-       desc:'버튼을 누르고 있는 동안 내 모래 병사들이 각자 가장 가까운 적을 향해 속도 {holdSpd}로 다가가요(창이 닿을 거리에 오면 멈춰요). 버튼을 떼는 순간 병사마다 가장 가까운 적 쪽으로 속도 {advSpd}로 {adv} 돌진하며 창을 찔러 가로 {w} × 세로 {h} 안의 모든 적에게 {dmg}의 피해를 줘요(겹치면 여러 번). 병사가 없으면 못 써요.'},
+      {kind:'sSpear', name:'모래창', icon:'sSpear', w:10, h:30, dmg:9, adv:10, advSpd:180, cd:1, bar:SK1,
+       short:'원하는 방향으로 끌었다 떼면 내 모래 병사 모두가 그 방향으로 속도 {advSpd}로 {adv} 이동한 뒤 창을 찔러 가로 {w} × 세로 {h} 안 모든 적 {dmg} 피해',
+       desc:'원하는 방향으로 끌었다가 떼면 내 모래 병사 모두(거리 제한 없음)가 그 방향으로 속도 {advSpd}로 {adv}만큼 이동한 뒤 같은 방향으로 창을 찔러 가로 {w} × 세로 {h} 안의 모든 적에게 {dmg}의 피해를 줘요(겹치면 여러 번). 병사가 없으면 못 써요.'},
       {kind:'sSoldier', name:'모래 병사', icon:'sSoldier', range:80, dur:8, max:3, size:10, hp:50, gw:40, gspeed:150, gdmg:9, ammo:3, reload:6, cd:0.5, bar:'#e2b86b',
        short:'조준 지점(최대 {range})에 모래 병사({dur}초, 체력 {hp}) · 세울 때 너비 {gw} 모래바람이 그쪽으로 {range}까지 날아가 {gdmg} 피해 · {ammo}번 충전(하나당 {reload}초) · 최대 {max}명',
        desc:'조준 지점(최대 거리 {range})에 모래 병사를 세워요. 병사는 {dur}초 동안 서 있고, 체력이 {hp}라서 적의 공격을 받으면 부서질 수 있어요. 몸이 있어서 캐릭터는 병사를 뚫고 지나갈 수 없어요(실체 없는 고스트는 통과). 세우는 순간 너비 {gw}의 모래바람이 내 자리에서 그쪽으로 속도 {gspeed}로 {range}만큼 날아가 닿는 모든 적에게 {gdmg}의 피해를 줘요. {ammo}번 충전되고 하나당 {reload}초마다 다시 차요. 병사는 최대 {max}명이고, 더 세우면 가장 오래된 병사가 사라져요.'},
@@ -2345,8 +2345,8 @@ function castInner(u, sk, h){
     d.then=()=>{ if(d.hitT && !d.hitT.dead && !u.dead) startHCarry(u,d.hitT,sk,Math.atan2(d.dy,d.dx),mul); };
     u.dash=d;
   } else if(K==='sSpear'){ // 모래 군주 모래창: 내 병사 모두가 조준 지점 쪽으로 찌름
-    for(const so of mySoldiers(u)){ const t=soldierFoe(so,u), tx=t?t.x:u.aimX, ty=t?t.y:u.aimY, a0=Math.atan2(ty-so.y,tx-so.x);   // 떼는 순간: 가장 가까운 적 쪽으로 돌진하며 찌름
-      so.face=a0; so.rush={ang:a0, remain:Math.min(sk.adv,Math.hypot(tx-so.x,ty-so.y)), spd:sk.advSpd, tx, ty, sk, mul:CAST_MULT}; }
+    for(const so of mySoldiers(u)){   // 떼는 순간: 병사 모두가 끈 방향으로 이동한 뒤 같은 방향으로 찌름
+      so.face=ang; so.rush={ang, remain:sk.adv, spd:sk.advSpd, tx:so.x+cs*1000, ty:so.y+sn*1000, sk, mul:CAST_MULT}; }
   } else if(K==='sSoldier'){ // 모래 군주 모래 병사 + 모래바람
     const D=Math.min(dist,sk.range), tx=clamp(u.x+cs*D,4,MAP-4), ty=clamp(u.y+sn*D,4,MAP-4);
     const own=ownerOf(u), L=mySoldiers(u); if(L.length>=sk.max){ const old=L[0]; old.dead=true; G.fx.push({type:'sDust',x:old.x,y:old.y,t:0.4,max:0.4}); }
@@ -2956,9 +2956,6 @@ function soldierFoe(so,own){ let best=null, bd=1e9; for(const t of foesOf(own)){
 function updateSand(dt){
   if(G.soldiers){ for(const so of G.soldiers){ so.t-=dt; if(so.stabT>0) so.stabT-=dt; if(so.hit>0) so.hit=Math.max(0,so.hit-dt);
       if(!so.dead && so.hp<=0){ so.dead=true; G.fx.push({type:'sDust',x:so.x,y:so.y,t:0.4,max:0.4}); continue; }   // 체력이 다하면 부서짐
-      { const own=byId(so.owner), hs=own&&!own.dead&&own.held?effSkill(own):null;   // 모래창 버튼을 누르는 동안: 가장 가까운 적에게 다가감
-        if(hs && hs.kind==='sSpear' && !so.rush){ const t=soldierFoe(so,own); if(t){ const dx=t.x-so.x, dy=t.y-so.y, dd=Math.hypot(dx,dy); so.face=Math.atan2(dy,dx); so.walkT=(so.walkT||0)+dt;
-          if(dd-t.r>hs.h*0.7){ const st=Math.min(hs.holdSpd*dt,dd-t.r-hs.h*0.7); so.x+=dx/dd*st; so.y+=dy/dd*st; if(circleHitsTerrain(so.x,so.y,so.r)) pushOut(so); so.x=clamp(so.x,so.r,MAP-so.r); so.y=clamp(so.y,so.r,MAP-so.r); } } } }
       if(so.rush && !so.dead){ const R=so.rush, st=Math.min(R.spd*dt,R.remain); so.x+=Math.cos(R.ang)*st; so.y+=Math.sin(R.ang)*st; R.remain-=st;
         const hitWall=circleHitsTerrain(so.x,so.y,so.r); if(hitWall){ pushOut(so); } so.x=clamp(so.x,so.r,MAP-so.r); so.y=clamp(so.y,so.r,MAP-so.r);
         if(R.remain<=1e-6 || hitWall){ so.rush=null; soldierStab(so,R); } } if(so.t<=0 && !so.dead){ so.dead=true; G.fx.push({type:'sDust',x:so.x,y:so.y,t:0.4,max:0.4}); } }
@@ -4534,7 +4531,7 @@ function drawAimHint(p,PX,PY,sx,sy){
   else if(K==='hParry'){ ctx.setLineDash([4,5]); ctx.beginPath(); ctx.arc(0,0,atk.cr*S,0,Math.PI*2); ctx.stroke(); }
   else if(K==='hSlam'){ const L1=atk.dist*S, L2=(atk.dist+atk.leapDist)*S; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(L1,0); ctx.stroke(); ctx.setLineDash([3,5]); ctx.beginPath(); ctx.moveTo(L1,0); ctx.quadraticCurveTo((L1+L2)/2,-18*S,L2,0); ctx.stroke(); ctx.beginPath(); ctx.arc(L2,0,atk.lr*S,0,Math.PI*2); ctx.fill(); ctx.stroke(); }
   else if(K==='sSpear'){ ctx.restore(); ctx.save(); if(!ready) ctx.setLineDash([5,5]);
-    for(const so of mySoldiers(p)){ const tf=soldierFoe(so,p), a2=tf?Math.atan2(tf.y-so.y,tf.x-so.x):Math.atan2(p.aimY-so.y,p.aimX-so.x); ctx.save(); ctx.translate(sx(so.x),sy(so.y)); ctx.rotate(a2); ctx.beginPath(); ctx.rect(0,-atk.w/2*S,atk.h*S,atk.w*S); ctx.fill(); ctx.stroke(); ctx.restore(); } }
+    const a2=Math.atan2(p.aimY-p.y,p.aimX-p.x); for(const so of mySoldiers(p)){ ctx.save(); ctx.translate(sx(so.x),sy(so.y)); ctx.rotate(a2); ctx.setLineDash([3,4]); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(atk.adv*S,0); ctx.stroke(); if(ready) ctx.setLineDash([]); ctx.beginPath(); ctx.rect(atk.adv*S,-atk.w/2*S,atk.h*S,atk.w*S); ctx.fill(); ctx.stroke(); ctx.restore(); } }   // 병사마다 끈 방향으로 이동 + 찌르는 범위
   else if(K==='sSoldier'){ const L=Math.min(dist,atk.range)*S, hw=atk.gw/2*S; ctx.save(); ctx.globalAlpha*=0.5; ctx.beginPath(); ctx.rect(0,-hw,atk.range*S,2*hw); ctx.fill(); ctx.restore(); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(L,0); ctx.stroke(); ctx.beginPath(); ctx.arc(L,0,atk.size/2*S,0,Math.PI*2); ctx.fill(); ctx.stroke(); }
   else if(K==='sTornado'){ const L=Math.min(dist,atk.range)*S; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(L,0); ctx.stroke(); ctx.beginPath(); ctx.arc(L,0,atk.r*S,0,Math.PI*2); ctx.fill(); ctx.stroke(); }
   else if(K==='lSword'||K==='gTouch'||K==='gnStaff'){ const h=atk.angle/2*Math.PI/180; ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,atk.r*S,-h,h); ctx.closePath(); ctx.fill(); ctx.stroke(); }
