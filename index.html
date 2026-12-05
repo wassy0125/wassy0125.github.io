@@ -437,7 +437,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.06-p</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.06-q</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -926,9 +926,9 @@ const CHARS = {
       {kind:'wBolt', name:'번개 이동', icon:'wBolt', range:100, lr:15, ldmg:10, shock:0.4, sr:20, sdmg:10, delay:0.2, cd:14, bar:'#9fd8ff',
        short:'조준 방향 최대 {range}로 낙뢰와 함께 순간이동(벽 너머 가능) · 도착 지점 {lr} 안 적 {ldmg} 피해 + 감전 · {delay}초 뒤 360° 베기로 {sr} 안 적 {sdmg} 피해',
        desc:'조준 방향으로 최대 {range}만큼 낙뢰와 함께 순간이동해요. 벽 너머로도 갈 수 있고, 벽 위를 고르면 가장 가까운 빈자리로 가요. 도착 지점 {lr} 안의 적은 낙뢰에 맞아 {ldmg}의 피해를 입고 감전돼요(0.4초 기절 + 시전 중인 스킬 끊김). {delay}초 뒤 도착 지점에서 검을 360° 휘둘러 {sr} 안의 적에게 {sdmg}의 피해를 줘요.'},
-      {kind:'wJudge', name:'바람의 심판', icon:'wJudge', range:140, pick:40, behind:10, dmg:15, r:20, rdmg:15, airAdd:1, fall:0.2, cd:10, bar:'#c6f0ff',
-       short:'에어본된 적만 지정 가능(나에게서 {range} 안) · 공중의 대상 뒤 {behind}로 순간이동 · 대상 에어본 +{airAdd}초 · 대상의 에어본이 끝날 때까지 함께 떠 있다가 마지막 {fall}초에 같이 내려오며 벰 · 착지할 때 대상 {dmg} 피해 + 대상 주변 {r} 안 적(대상 포함) {rdmg} 피해',
-       desc:'에어본된 적만 지정할 수 있어요(포인터 {pick} 안, 나에게서 {range} 안). 지정하면 공중에 뜬 대상 뒤로 {behind}만큼 떨어진 곳에 순간이동해 함께 떠 있어요. 대상의 에어본을 {airAdd}초 늘리고, 에어본이 끝날 때까지 두 손으로 검을 치켜든 채 함께 떠 있다가 마지막 {fall}초에 대상과 같이 내려오며 내려쳐서 땅에 닿는 순간 대상에게 {dmg}의 피해를 주고, 대상 주변 {r} 안의 적(대상 포함)에게 {rdmg}의 피해를 줘요. 에어본된 적이 없으면 쓸 수 없어요.'}
+      {kind:'wJudge', name:'바람의 심판', icon:'wJudge', range:140, behind:10, dmg:15, r:20, rdmg:15, lift:1, fall:0.2, cd:10, bar:'#c6f0ff',
+       short:'나에게서 {range} 안의 에어본된 적 중 가장 가까운 적에게 씀(없으면 못 씀) · 대상 뒤 {behind}로 순간이동해 함께 떠 있다가 {lift}초 뒤 같이 착지(마지막 {fall}초에 내려오며 벰) · 착지할 때 대상 {dmg} 피해 + 대상 주변 {r} 안 적(대상 포함) {rdmg} 피해',
+       desc:'나에게서 {range} 안에 있는 에어본된 적 중 가장 가까운 적에게 자동으로 써요(없으면 쓸 수 없어요). 대상 뒤로 {behind}만큼 떨어진 곳에 순간이동해 함께 떠 있어요. 대상의 에어본이 얼마나 남았든 {lift}초 뒤에 닌자와 대상이 같이 착지해요. 두 손으로 검을 치켜든 채 떠 있다가 마지막 {fall}초에 대상과 같이 내려오며 내려쳐서, 땅에 닿는 순간 대상에게 {dmg}의 피해를 주고 대상 주변 {r} 안의 적(대상 포함)에게 {rdmg}의 피해를 줘요.'}
     ]
   },
   drongk: {
@@ -2469,8 +2469,8 @@ function castInner(u, sk, h){
     if(t){ const a2=Math.atan2(t.y-u.y,t.x-u.x), dd=t.r+sk.behind, f=freeSpotNear(clamp(t.x+Math.cos(a2)*dd,u.r,MAP-u.r),clamp(t.y+Math.sin(a2)*dd,u.r,MAP-u.r),u.r);
       G.fx.push({type:'wPop',x:u.x,y:u.y,r:u.r*1.2,t:0.25,max:0.25}); u.x=f.x; u.y=f.y; u.kb=null; u.dash=null;
       u.face=Math.atan2(t.y-u.y,t.x-u.x); if(u.anim) u.anim.face=u.face;
-      applyAirborne(t,sk.airAdd,true);
-      const T=Math.max(sk.fall+0.05, t.remote ? (t.airT||0)+sk.airAdd : (t.airT||0));   // 대상의 에어본이 끝날 때까지 함께 떠 있다가 같이 내려옴
+      if(auth(t) && !t.dead){ const old=t.airT||0; t.airT=sk.lift; t.stun=Math.max(Math.max(0,(t.stun||0)-old), sk.lift); t.dash=null; if(t.held!==undefined) cancelHold(t); }   // 남은 에어본과 상관없이 1초 뒤 같이 착지
+      const T=sk.lift;
       u.wjump={t:0, T, hover:T-sk.fall, fall:sk.fall, tgt:t, sk, mul:CAST_MULT}; u.z=10; t.wjBy=u; if(u.anim) u.anim.max=T; (G.wJumps||(G.wJumps=[])).push(u); }   // 피해는 같이 착지할 때
   } else if(K==='thunder'){ // 일렉트로 낙뢰: 조준 지점에 바로
     const D=Math.min(dist,sk.range), tx=u.x+cs*D, ty=u.y+sn*D;
@@ -2902,7 +2902,7 @@ const isAirborne=t=>!!t && !t.dead && (t.airT||0)>0;
 function applyAirborne(t,dur,add){ if(G.ending || t.dead || t.air || t.building || t.decoy || !auth(t) || untouch(t) || t.parry) return; dur*=possMul(t,false)*gasAmp(t,false);
   t.airT = add ? (t.airT||0)+dur : Math.max(t.airT||0,dur); t.stun=Math.max(t.stun||0,t.airT); t.dash=null; if(t.held!==undefined) cancelHold(t);
   G.texts.push({x:t.x, y:t.y-t.r-10, label:'에어본', color:'#c6f0ff', t:0.6, max:0.6}); }
-function wjTarget(u,sk){ return nearestFoe(u,u.aimX,u.aimY,t=>!t.dead && (u.remote || isAirborne(t)) && Math.hypot(t.x-u.aimX,t.y-u.aimY)-t.r<=sk.pick && Math.hypot(t.x-u.x,t.y-u.y)-t.r<=sk.range); }   // 바람의 심판: 에어본된 적만 (상대 화면 재현은 위치만으로)
+function wjTarget(u,sk){ return u.remote ? nearestFoe(u,u.aimX,u.aimY,t=>!t.dead && Math.hypot(t.x-u.x,t.y-u.y)-t.r<=sk.range+10) : nearestFoe(u,u.x,u.y,t=>isAirborne(t) && Math.hypot(t.x-u.x,t.y-u.y)-t.r<=sk.range); }   // 바람의 심판: 에어본된 적만 (상대 화면 재현은 위치만으로)
 function wjAny(u,sk){ return foeUnits(u).find(t=>isAirborne(t) && Math.hypot(t.x-u.x,t.y-u.y)-t.r<=sk.range) || null; }
 function updateVortex(dt){
   for(const v of G.vortex){
