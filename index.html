@@ -437,7 +437,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.05-t</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.05-u</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -908,8 +908,8 @@ const CHARS = {
        short:'줄을 {range}까지 속도 {speed}로 쏘아 처음 닿은 아군·적과 연결(적은 {hitDmg} 피해) · 아군 초당 {hps} 회복 / 적 초당 {dps} 피해 · 최대 {dur}초, {range}보다 멀어지면 끊김',
        desc:'줄을 조준 방향으로 속도 {speed}로 {range}까지 쏴요. 처음 닿은 아군이나 적과 줄로 연결돼요(적이면 닿을 때 {hitDmg}의 피해). 연결된 아군은 초당 {hps}씩 회복하고, 연결된 적은 초당 {dps}의 피해를 입어요. 연결은 최대 {dur}초 동안 이어지고, 서로 {range}보다 멀어지면 끊어져요.'},
       {kind:'psZone', name:'분사', icon:'psZone', r:80, dur:10, dps:3, hps:3, amp:0.2, cd:20, bar:'#5aa83a',
-       short:'{dur}초 동안 나를 따라다니는 반지름 {r} 독가스 영역 · 적: 초당 {dps} 피해, 해로운 효과 +{amp*100}% · 아군(나 포함): 초당 {hps} 회복, 이로운 효과 +{amp*100}%',
-       desc:'{dur}초 동안 나를 중심으로 반지름 {r}의 독가스 영역을 만들어요(나를 따라다녀요). 영역 안의 적은 초당 {dps}의 피해를 입고, 받는 피해·기절·묶임·공포·봉인 시간·둔화·저주 같은 해로운 효과와 독·화상 피해가 {amp*100}% 커져요. 영역 안의 아군(나 포함)은 초당 {hps}씩 회복하고, 받는 회복·보호막과 이로운 효과의 시간·수치가 {amp*100}% 커져요.'}
+       short:'{dur}초 동안 나를 따라다니는 반지름 {r} 독가스 영역 · 적: 초당 {dps} 피해, 해로운 효과 지속 시간 +{amp*100}% · 아군(나 포함): 초당 {hps} 회복, 이로운 효과 지속 시간 +{amp*100}%',
+       desc:'{dur}초 동안 나를 중심으로 반지름 {r}의 독가스 영역을 만들어요(나를 따라다녀요). 영역 안의 적은 초당 {dps}의 피해를 입고, 새로 걸리는 해로운 효과(기절·묶임·공포·봉인·둔화·저주·독·화상 등)의 지속 시간이 {amp*100}% 길어져요. 영역 안의 아군(나 포함)은 초당 {hps}씩 회복하고, 새로 받는 이로운 효과의 지속 시간이 {amp*100}% 길어져요.'}
     ]
   },
   drongk: {
@@ -2112,7 +2112,7 @@ function castInner(u, sk, h){
     sparks(u.x,u.y,emp?18:10,ang+Math.PI,1.4,40,emp?160:120);
   } else if(K==='drain'){
     let n=0; for(const t of foes) if(!t.air && Math.hypot(t.x-u.x,t.y-u.y)-t.r<=sk.r){ dealDamage(t,sk.dmg); n++; drainFx(t.x,t.y,u); }
-    if(n){ heal(u,sk.heal*n); const ga=gasAmp(u,true); u.spdBuff={mult:1+sk.buff*n*ga, t:sk.buffDur*ga}; }
+    if(n){ heal(u,sk.heal*n); const ga=gasAmp(u,true); u.spdBuff={mult:1+sk.buff*n, t:sk.buffDur*ga}; }
     G.fx.push(u.key==='assassin'?{type:'absorb',owner:u.id,x:u.x,y:u.y,r:sk.r,t:0.55,max:0.55}:{type:'ring',x:u.x,y:u.y,r:sk.r,t:0.3,max:0.3});
   } else if(K==='fan'){
     for(const t of foes) if(!t.air && fanHits(u.x,u.y,ang,sk.r,sk.angle,t)) dealDamage(t,sk.dmg);
@@ -2134,7 +2134,7 @@ function castInner(u, sk, h){
     lungeThen(u,cs,sn,Math.min(dist,sk.lunge),sk.lungeSpeed,()=>{ for(const t of foesOf(u)) if(!t.air && Math.hypot(t.x-u.x,t.y-u.y)-t.r<=sk.r){ dealDamage(t,sk.dmg); stunVuln(t,sk); }
       slamFx(u.x,u.y,sk); });
   } else if(K==='fortify'){ // 설산전사 수호: 보호막
-    { const ga=gasAmp(u,true); u.shield={t:sk.dur*ga, reduce:Math.min(0.95,sk.reduce*ga), r:sk.r, share:0.5}; }
+    { const ga=gasAmp(u,true); u.shield={t:sk.dur*ga, reduce:sk.reduce, r:sk.r, share:0.5}; }
     for(let i=0;i<24;i++){ const a=Math.random()*Math.PI*2; snowflakes(u.x+Math.cos(a)*u.r*1.6,u.y+Math.sin(a)*u.r*1.6,1,a,0.3,20,60); }
     G.fx.push({type:'shock',x:u.x,y:u.y,r:u.r*3,t:0.3,max:0.3,water:true});
   } else if(K==='calm'){ // 치유사 평온: 주변 아군에게 지속 회복 + 이동속도
@@ -2328,7 +2328,7 @@ function castInner(u, sk, h){
     const tx=clamp(u.x+cs*sk.dist,u.r,MAP-u.r), ty=clamp(u.y+sn*sk.dist,u.r,MAP-u.r), D=Math.hypot(tx-u.x,ty-u.y);
     u.leap=makeLeap(u.x,u.y,tx,ty,ang,Math.max(D,1),{kind:'gnVault',speed:Math.max(D,1)/sk.time,heightK:0.5},null); u.leap.T=sk.time; u.air=true; u.dash=null; u.kb=null;
   } else if(K==='gnBless'){ // 봉술사 기운 불어넣기
-    const t=blessTarget(u,sk); heal(t,sk.heal); { const ga=gasAmp(t,true); t.bless={t:sk.dur*ga, red:sk.red*ga}; }
+    const t=blessTarget(u,sk); heal(t,sk.heal); { const ga=gasAmp(t,true); t.bless={t:sk.dur*ga, red:sk.red}; }
     G.fx.push({type:'blessFx',x:t.x,y:t.y,r:t.r,t:0.5,max:0.5});
   } else if(K==='hCombo'){ // 무투가 연타: 1타 직사각형 → 2타 원 → 3타 긴 직사각형 + 넉백
     const st=(u._hcForce!=null)?u._hcForce:hcStage(u); u._hcForce=null; const H=sk.hits[st];
@@ -2436,7 +2436,6 @@ function dealDamage(t, v, noShare, pierce){   // pierce: 보호막 무시 (화�
   if(t.curse) mult*=1+t.curse.dmgUp;        // 따끔한 훈육 +30%
   if(fluidOn(t)) mult*=1-passiveOf(t,'fluid').red;  // 유체화 -15%
   mult*=possMul(t,false);                     // 고스트 빙의: 아군 -10% / 적 +10%
-  mult*=gasAmp(t,false);                      // 독가스 영역: 적 받는 피해 +20%
   if(t.bless) mult*=1-t.bless.red;            // 봉술사 기운 불어넣기 -15%
   { const ss=seaSwordOf(t); if(ss) mult*=1-ss.red; }   // 바다 여왕 바다의 검 -10%
   if(t.nova) mult*=1-t.nova.sk.red;            // 광자인 초신성 -30%
@@ -2467,14 +2466,13 @@ function heal(t, v, silent, selfRegen){
   if(t.rageInvT>0) return 0;   // 죽지 않는 분노: 2초 동안 체력 1 유지 // 신전·연동 중은 회복 불가
   if(t.curse) v*=1-t.curse.healRed;              // 따끔한 훈육: 받는 회복 -20%
   v*=possMul(t,true);                            // 고스트 빙의: 아군 +10% / 적 -10%
-  v*=gasAmp(t,true);                             // 독가스 영역: 아군 받는 회복 +20%
   if(!selfRegen && hollowOn(t)) v*=1-hollowOf(t).healRed;   // 무투가 천여주박: 받는 회복 -50%
   const b=t.hp; t.hp=Math.min(t.maxHp,t.hp+v); const got=t.hp-b;
   if(!silent && got>0.05) G.texts.push({x:t.x+4, y:t.y-t.r, label:'+'+fmt(got), color:'#6dff7a', t:0.8, max:0.8});
   return got;
 }
 // 넉백: 무게 100 기준 base만큼, time초 동안 (무거울수록 덜 밀림)
-function addBarrier(u,v){ if(G.ending||u.dead||!auth(u)) return; v*=possMul(u,true)*gasAmp(u,true); if(hollowOn(u)) v*=1-hollowOf(u).healRed; u.barrier=(u.barrier||0)+v; G.texts.push({x:u.x+4,y:u.y-u.r,label:'+'+fmt(v),color:'#cfe0ff',t:0.8,max:0.8}); }
+function addBarrier(u,v){ if(G.ending||u.dead||!auth(u)) return; v*=possMul(u,true); if(hollowOn(u)) v*=1-hollowOf(u).healRed; u.barrier=(u.barrier||0)+v; G.texts.push({x:u.x+4,y:u.y-u.r,label:'+'+fmt(v),color:'#cfe0ff',t:0.8,max:0.8}); }
 function soulWisp(x,y,n){ for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, sp=15+Math.random()*45; G.drops.push({x:x+Math.cos(a)*3,y:y+Math.sin(a)*3,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-10,r:0.8+Math.random()*1.1,t:0.5,max:0.5,col:i%3?'255,235,240':'255,80,100'}); } }
 // 영혼 영역: 시간 감소, 1초마다 영역 안 적에게 피해
 function updateZones(dt){
@@ -2496,10 +2494,10 @@ function knock(t, ang, time=KB_TIME, base=KB_BASE){
 function stunVuln(t, atk){ // 기절: 아무 행동 불가(누르던 것도 풀림) / 받는 피해 증가
   if(G.ending || t.dead || t.air || t.building || !auth(t)) return;
   const ga=gasAmp(t,false); t.stun=Math.max(t.stun||0, atk.stun*ga); t.dash=null; cancelHold(t);
-  if(atk.vuln) t.vuln={t:atk.vulnDur*ga, mult:1+atk.vuln*ga};
-  if(atk.slow && !hollowOn(t)) t.slowFx={t:atk.slowDur*ga, amt:Math.min(0.95,atk.slow*ga)};   // 대지 강타: 이동속도 감소
+  if(atk.vuln) t.vuln={t:atk.vulnDur*ga, mult:1+atk.vuln};
+  if(atk.slow && !hollowOn(t)) t.slowFx={t:atk.slowDur*ga, amt:atk.slow};   // 대지 강타: 이동속도 감소
 }
-function applyCurse(t, atk){ if(G.ending || t.dead || t.building || !auth(t) || hollowOn(t)) return; const ga=gasAmp(t,false); t.curse={t:atk.dur*ga, healRed:Math.min(1,atk.healRed*ga), dmgUp:atk.dmgUp*ga}; }
+function applyCurse(t, atk){ if(G.ending || t.dead || t.building || !auth(t) || hollowOn(t)) return; const ga=gasAmp(t,false); t.curse={t:atk.dur*ga, healRed:atk.healRed, dmgUp:atk.dmgUp}; }
 function applySilence(t, dur){ if(G.ending || t.dead || t.building || !auth(t) || hollowOn(t)) return; dur*=gasAmp(t,false); t.silenceT=Math.max(t.silenceT||0,dur); t.awakeOn=false; dispel(t); }
 // 공허: 맞은 대상의 이로운 효과 모두 제거 (패시브는 봉인 동안 꺼짐)
 function dispel(t){
@@ -2507,10 +2505,10 @@ function dispel(t){
   t.stealthT=0; t.empower=false; t.vAwakeT=0; t.awakeOn=false; t.shield=null; t.research=null; t.calm=null; t.wake=null; t.fluidT=0; t.spdBuff=null; t.swRush=null; t.barrier=0;
   if(t.flyT>0){ t.flyT=0; if(circleHitsTerrain(t.x,t.y,t.r)){ const f=freeSpotNear(t.x,t.y,t.r); t.x=f.x; t.y=f.y; } }
   G.texts.push({x:t.x,y:t.y-t.r-10,label:'해제',color:'#c9a6ff',t:0.8,max:0.8}); }
-function applyBurn(t, dmg, ticks){ if(G.ending || t.dead || t.building || !auth(t)) return; dmg*=gasAmp(t,false); t.poisons.push({left:ticks, dmg, acc:0, fire:true}); G.fx.push({type:'research',x:t.x,y:t.y,t:0.3,max:0.3,col:'255,138,61'}); }   // 광전사 화염 (1초마다)
-function applyPoison(t, dmg, ticks){ if(G.ending || t.dead || t.building || !auth(t)) return; dmg*=gasAmp(t,false); t.poisons.push({left:ticks, dmg, acc:0}); }
+function applyBurn(t, dmg, ticks){ if(G.ending || t.dead || t.building || !auth(t)) return; ticks*=gasAmp(t,false); t.poisons.push({left:ticks, dmg, acc:0, fire:true}); G.fx.push({type:'research',x:t.x,y:t.y,t:0.3,max:0.3,col:'255,138,61'}); }   // 광전사 화염 (1초마다)
+function applyPoison(t, dmg, ticks){ if(G.ending || t.dead || t.building || !auth(t)) return; ticks*=gasAmp(t,false); t.poisons.push({left:ticks, dmg, acc:0}); }
 function tickStatus(u,dt){
-  if(u.poisons.length && !u.dead){ for(const q of u.poisons){ q.acc+=dt; while(q.acc>=1 && q.left>0){ q.acc-=1; q.left--; dealDamage(u,q.dmg,false,!!q.fire); }   /* 화상: 보호막 무시하고 체력을 바로 깎음 · 독: 보호막부터 */ } u.poisons=u.poisons.filter(q=>q.left>0); }
+  if(u.poisons.length && !u.dead){ for(const q of u.poisons){ q.acc+=dt; while(q.acc>=Math.min(1,q.left) && q.left>0){ const f=Math.min(1,q.left); q.acc-=f; q.left-=f; dealDamage(u,q.dmg*f,false,!!q.fire); }   /* 화상: 보호막 무시하고 체력을 바로 깎음 · 독: 보호막부터 */ } u.poisons=u.poisons.filter(q=>q.left>0); }
   if(u.curse){ u.curse.t-=dt; if(u.curse.t<=0) u.curse=null; }
   if(u.fluidT>0) u.fluidT-=dt;
   if(u.wake){ const w=u.wake; w.t-=dt; w.acc+=dt; while(w.acc>=1){ w.acc-=1; if(!u.dead) heal(u,w.heal); } if(w.t<=0 || u.dead) u.wake=null; }   // 궁수 각성: 1초마다 회복
@@ -2826,7 +2824,7 @@ function updateVortex(dt){
     while(v.tickT<=1e-6 && v.n<N){ v.tickT+=A.tick; tick(); }   // tick초마다, 모두 N번
     if(v.t>=A.dur-1e-6){ while(v.n<N) tick(); v.done=true;
       if(!v.tgt.dead) dealDamage(v.tgt,A.boom);
-      for(const t of v.hit) if(!t.dead && !t.decoy && !t.building && auth(t) && !hollowOn(t)) t.mind={t:A.debuffDur*gasAmp(t,false), taken:A.taken*gasAmp(t,false), cdSlow:A.cdSlow*gasAmp(t,false)};
+      for(const t of v.hit) if(!t.dead && !t.decoy && !t.building && auth(t) && !hollowOn(t)) t.mind={t:A.debuffDur*gasAmp(t,false), taken:A.taken, cdSlow:A.cdSlow};
       G.fx.push({type:'mBoom',x:v.x,y:v.y,r:A.r*0.5,t:0.45,max:0.45,col:'70,140,255'}); energyBurst(v.x,v.y,26,110,'90,150,255'); }   // 2초 뒤 중심에서 파란 폭발
   }
   G.vortex=G.vortex.filter(v=>!v.done);
@@ -2836,7 +2834,7 @@ function updateRegen(){ for(const r of G.regen){ if(G.time<r.at) continue; r.don
 // ===== 망치 거인: 도끼 휘두르기 · 변신 =====
 function updateAxeSpin(u,dt){ const A=u.axeSpin, sk=A.sk; if(u.dead){ u.axeSpin=null; return; } A.t+=dt;
   while(A.n<sk.n && A.t>=sk.tick*(A.n+1)){ A.n++; const o=CAST_MULT; CAST_MULT=A.mul||1;
-    try{ for(const t of foesOf(u)) if(!t.dead && !t.air && Math.hypot(t.x-u.x,t.y-u.y)-t.r<=sk.r){ dealDamage(t,sk.dmg); if(auth(t) && !hollowOn(t) && !t.building) t.slowFx={t:sk.slowDur*gasAmp(t,false), amt:Math.min(0.95,sk.slow*gasAmp(t,false))}; } } finally{ CAST_MULT=o; }
+    try{ for(const t of foesOf(u)) if(!t.dead && !t.air && Math.hypot(t.x-u.x,t.y-u.y)-t.r<=sk.r){ dealDamage(t,sk.dmg); if(auth(t) && !hollowOn(t) && !t.building) t.slowFx={t:sk.slowDur*gasAmp(t,false), amt:sk.slow}; } } finally{ CAST_MULT=o; }
     G.fx.push({type:'axeFx',x:u.x,y:u.y,r:sk.r,a0:A.n*2.1,t:0.3,max:0.3}); }
   if(A.t>=sk.spin){ u.axeSpin=null; startGiant(u,sk); } }
 function startGiant(u,sk){ if(u.giant) endGiant(u); const gh=sk.hp+(u.hpBonus||0), add=gh-u.maxHp;
@@ -2981,7 +2979,7 @@ function updateSand(dt){
 }
 // ===== 고스트 =====
 function chillHit(t,sk){ if(t.dead || t.building || t.decoy || hollowOn(t)) return;
-  const c=(t.chill && t.chill.t>0) ? t.chill : {n:0}; c.n++; c.t=sk.chillDur*gasAmp(t,false); c.slow=sk.slow*gasAmp(t,false);
+  const c=(t.chill && t.chill.t>0) ? t.chill : {n:0}; c.n++; c.t=sk.chillDur*gasAmp(t,false); c.slow=sk.slow;
   if(c.n>=sk.stacks){ t.chill=null; applyStun(t,sk.stun); G.fx.push({type:'chillPop',x:t.x,y:t.y,r:t.r,t:0.45,max:0.45}); }
   else t.chill=c; }
 function possTarget(u,sk){ let best=null, bd=1e9;
@@ -3109,7 +3107,7 @@ function hexHit(t,pr){ // 저주: 없으면 걸고 6, 있으면 터뜨려 44
   const A=pr.hex, m=pr.mul||1;
   if(t.decoy || t.building){ dealDamage(t,A.dmg*m); return; }
   if(t.hex){ if(auth(t)) t.hex=null; dealDamage(t,A.burst*m); G.fx.push({type:'mBoom',x:t.x,y:t.y,r:t.r*1.6,t:0.35,max:0.35,col:'255,107,232'}); energyBurst(t.x,t.y,18,90,'255,120,230'); }
-  else { dealDamage(t,A.dmg*m); if(auth(t) && !t.dead && !hollowOn(t)) t.hex={t:A.dur*gasAmp(t,false), slow:Math.min(0.95,A.slow*gasAmp(t,false))}; }
+  else { dealDamage(t,A.dmg*m); if(auth(t) && !t.dead && !hollowOn(t)) t.hex={t:A.dur*gasAmp(t,false), slow:A.slow}; }
 }
 function brainwashHit(t,pr){
   const A=pr.bw, own=byId(pr.owner);
