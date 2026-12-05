@@ -437,7 +437,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.06-h</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.06-i</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -919,7 +919,7 @@ const CHARS = {
      short:'{still}초 동안 움직이지 않으면 뿌리를 내림: 받는 피해 -{red*100}%, 넉백 면역 (움직이면 풀림)',
      desc:'{still}초 동안 움직이지 않으면 뿌리를 내려요. 뿌리를 내린 동안 받는 피해가 {red*100}% 줄고 넉백되지 않아요. 걷거나 돌진·넉백 등으로 자리가 바뀌면 바로 풀려요(스킬은 써도 풀리지 않아요).'},
     skills:[
-      {kind:'dSlam', name:'가지 후려치기', icon:'dSlam', w:24, h:30, dmg:12, cd:1, bar:SK1,
+      {kind:'dSlam', name:'가지 후려치기', icon:'dSlam', w:24, h:60, dmg:12, cd:1, bar:SK1,
        short:'가로 {w} × 세로 {h} 안 모든 적 {dmg} 피해',
        desc:'굵은 가지로 바라보는 방향 가로 {w} × 세로 {h}의 직사각형 안의 모든 적을 후려쳐 {dmg}의 피해를 줘요.'},
       {kind:'dVine', name:'휘감는 덩굴', icon:'dVine', range:60, r:20, dur:2, cd:14, bar:'#3f7a3a',
