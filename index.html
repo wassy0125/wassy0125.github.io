@@ -437,7 +437,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.05-o</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.05-p</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -767,6 +767,9 @@ const CHARS = {
     passive:{kind:'berserk', name:'광폭화', icon:'berserk', t1:0.5, spd1:0.1, dmg1:0.1, t2:0.2, spd2:0.2, dmg2:0.2, cdr:0.2,
      short:'체력 {t1*100}% 이하: 이동속도·공격력 +{spd1*100}% · {t2*100}% 이하: 이동속도·공격력 +{spd2*100}%, 쿨타임·장전 시간 -{cdr*100}%',
      desc:'체력이 {t1*100}% 이하가 되면 이동속도와 공격력이 {spd1*100}% 늘어요. {t2*100}% 이하가 되면 대신 이동속도와 공격력이 {spd2*100}% 늘고, 모든 쿨타임과 장전 시간이 {cdr*100}% 줄어요.'},
+    passives:[{kind:'lastRage', name:'죽지 않는 분노', icon:'berserk', dur:2,
+     short:'한 판에 한 번: 체력이 1 이하로 떨어지면 {dur}초 동안 체력이 1로 유지되고 무적',
+     desc:'한 판에 한 번, 체력이 1 이하로 떨어지는 피해를 받으면 체력이 1로 남고 {dur}초 동안 무적이 돼요. 그동안 체력은 1로 유지돼요.'}],
     skills:[
       {kind:'bSword', name:'검격/검투', icon:'bSword', dmg:10, burn:2, burnT:3, r:22, angle:150, switchT:1.5, cd:0.8, bar:SK1, throw:{w:6, len:10, speed:200, range:120, dmg:12, spdUp:0.2, spdDur:1},
        short:'{switchT}초 전에 떼면 반지름 {r} {angle}° 부채꼴 {dmg} 피해 · {switchT}초 넘게 누르면 검 던지기(속도 {throw.speed}, 사거리 {throw.range}, {throw.dmg} 피해, 뒤 {throw.spdDur}초 이동속도 +{throw.spdUp*100}%) · 맞은 적은 {burnT}초 동안 초당 {burn} 화염',
@@ -1165,6 +1168,7 @@ function charInfo(c){
   c.skills.forEach((sk,i)=>rows.push([`${MOBILE?i+1:SK_LABEL[i]} ${sk.name}`, skShort(sk)+' · '+cdText(sk)]));
   if(c.copy) rows.push(['복사 (임시)', '마지막 스킬 칸 = 상대가 마지막으로 쓴 스킬 (그림자 이동·단검 던지기 제외)']);
   if(c.passive) rows.push(['패시브 '+c.passive.name, skShort(c.passive)]);
+  for(const p2 of (c.passives||[])) rows.push(['패시브 '+p2.name, skShort(p2)]);
   return rows;
 }
 // 캐릭터 선택 창 순서: 에너지 낮은 순 (같으면 CHAR_ENERGY에 적힌 순서의 반대)
@@ -1209,6 +1213,7 @@ function openCharDetail(key){ const c=CHARS[key]; detailKey=key;
   const row=(icon,name,meta,desc,pas)=>{ const r=document.createElement('div'); r.className='dSk'+(pas?' pas':''); r.innerHTML=(ICONS[icon]||'<svg viewBox="0 0 40 40"></svg>')+'<div><div class="sN"></div><div class="sD"></div></div>';
     const nm=r.querySelector('.sN'); nm.textContent=name; if(meta){ const sm=document.createElement('small'); sm.textContent=meta; nm.appendChild(sm); } r.querySelector('.sD').textContent=desc; sk.appendChild(r); };
   if(c.passive) row(c.passive.icon,'패시브 · '+c.passive.name,'',c.passive.desc?skDesc(c.passive):skShort(c.passive),true);
+  for(const p2 of (c.passives||[])) row(p2.icon,'패시브 · '+p2.name,'',p2.desc?skDesc(p2):skShort(p2),true);
   c.skills.forEach((s2,i)=>row(s2.icon,(MOBILE?(i+1)+'. ':SK_LABEL[i]+' · ')+s2.name,cdText(s2),s2.desc?skDesc(s2):skShort(s2)));
   if(c.copy) row('copy','복사','','마지막 스킬 칸 = 상대가 마지막으로 쓴 스킬 (그림자 이동·단검 던지기 제외)');
   $('dPick').textContent = key===selected ? '사용 중' : '선택';
@@ -1900,7 +1905,7 @@ const allyOf=(t,u)=>!!(t.bw && sameTeam(t.bw.by,u));
 // 고스트: 실체 없음(벽·몸 통과) · 무적(유령 상태·빙의 중)
 const ghostPh=u=>!!passiveOf(u,'incorporeal');
 const phase=u=>u.flyT>0 || ghostPh(u) || !!u.dive;   // 바다의 분노 이동 중도 몸·벽 통과
-const untouch=t=>!!(t.gInvT>0 || t.poss || t.parryInv>0 || t.dive || (t.remote && (t.nf&(8388608|4194304))));
+const untouch=t=>!!(t.gInvT>0 || t.rageInvT>0 || t.poss || t.parryInv>0 || t.dive || (t.remote && (t.nf&(8388608|4194304|33554432))));
 function possMul(t,good){ const P=t.possBy; if(!P || !P.g || P.g.dead || !P.g.poss || P.g.poss.t!==t) return 1; const a=P.amp; return P.ally ? (good?1+a:1-a) : (good?1-a:1+a); }
 function foeUnits(u){
   if(u.bw && byId(u.bw.by)!==u) return foeUnits(byId(u.bw.by)).filter(t=>t!==u);   // 세뇌된 대상: 세뇌한 쪽의 적이 적
@@ -2418,6 +2423,7 @@ function dealDamage(t, v, noShare){
     if(d>=2) G.fx.push({type:'spark', x:t.x, y:t.y, t:0.28, max:0.28, n:big?9:5, seed:Math.random()*1000, col:mine?'255,120,100':'255,230,150'}); }   // 타격 불꽃
   if(t.spirit) endSpirit(t);                  // 영혼 세계로: 맞으면 은신 해제
   if(t.linked){ t.linked.hp-=d; if(t.linked.hp<=0){ t.linked=null; t.hp=0; } return; } // 마법 세계 연동 중: 추가 체력이 대신 깎임
+  if(lastRageCheck(t,d)) return;   // 광전사 죽지 않는 분노
   const P=passiveOf(t,'arcaneLink'), PU=passiveOf(t,'undying');
   if(P && !t.reviveUsed && t.hp-d<=0){ // 한 판에 한 번: 쓰러지는 대신 연동
     t.hp=0; t.reviveUsed=true; t.linked={t:P.dur, hp:P.hp, max:P.hp}; cancelHold(t); t.dash=null; t.kb=null;
@@ -2425,8 +2431,12 @@ function dealDamage(t, v, noShare){
   const before=t.hp; t.hp=Math.max(0,t.hp-d);
   if(PU && t.hp>0 && before>t.hp) G.regen.push({u:t, at:G.time+PU.delay, amt:(before-t.hp)*PU.ratio}); // 좀비 불사: 2초 뒤 75% 회복
 }
+function lastRageCheck(t,d){ const LR=passiveOf(t,'lastRage'); if(!LR || t.lastRageUsed || t.linked || t.hp-d>1) return false;   // 한 판에 한 번: 체력 1로 버티고 무적
+  t.lastRageUsed=true; t.hp=Math.max(1,Math.min(t.hp,1)); t.rageInvT=LR.dur;
+  G.texts.push({x:t.x, y:t.y-t.r-14, label:'죽지 않는 분노!', color:'#ff5a4a', t:1.2, max:1.2}); G.fx.push({type:'novaFx',x:t.x,y:t.y,r:t.r,t:0.5,max:0.5}); return true; }
 function heal(t, v, silent, selfRegen){
-  if(G.ending || t.building || t.dead || t.decoy || t.linked || !auth(t)) return 0; // 신전·연동 중은 회복 불가
+  if(G.ending || t.building || t.dead || t.decoy || t.linked || !auth(t)) return 0;
+  if(t.rageInvT>0) return 0;   // 죽지 않는 분노: 2초 동안 체력 1 유지 // 신전·연동 중은 회복 불가
   if(t.curse) v*=1-t.curse.healRed;              // 따끔한 훈육: 받는 회복 -20%
   v*=possMul(t,true);                            // 고스트 빙의: 아군 +10% / 적 -10%
   if(!selfRegen && hollowOn(t)) v*=1-hollowOf(t).healRed;   // 무투가 천여주박: 받는 회복 -50%
@@ -3190,6 +3200,7 @@ function tickFighter(u,dt){
   if(u.nova){ u.nova.t-=dt; if(u.nova.t<=0 || u.dead) u.nova=null; }
   if(u.axeSpin) updateAxeSpin(u,dt);
   if(u.giant){ u.giant.t-=dt; if(u.giant.t<=0 || u.dead) endGiant(u); }
+  if(u.rageInvT>0){ u.rageInvT=Math.max(0,u.rageInvT-dt); if(u.hp>1) u.hp=1; }
   if(!u.remote && !u.building && !u.struct){ u.x=clamp(u.x,PLAY.x0+u.r,PLAY.x1-u.r); u.y=clamp(u.y,PLAY.y0+u.r,PLAY.y1-u.r); }   // 맵 밖으로 못 나감
   { const mv=u._lx==null || Math.hypot(u.x-u._lx,u.y-u._ly)>0.02 || u.dash || u.leap || u.kb; u.stillT=mv?0:(u.stillT||0)+dt; u._lx=u.x; u._ly=u.y; }   // 나무 정령 뿌리내림: 멈춘 시간
   if(hollowOn(u)){ u.silenceT=0; u.curse=null; u.mind=null; u.hex=null; u.slowFx=null; u.chill=null; u.rootT=0; }   // 천여주박: 에너지 디버프 즉시 풀림
@@ -4265,6 +4276,7 @@ function render(){
     else u._rootA=null;
     if(u.bless){ ctx.strokeStyle='rgba(109,255,122,0.7)'; ctx.lineWidth=2; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.arc(X,Y,u.r*S+4,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]); }   // 가호
     if(u.remote ? (u.nf&16777216) : u.fear){ ctx.strokeStyle='rgba(185,163,255,0.9)'; ctx.lineWidth=2; for(let i=0;i<3;i++){ const a0=t*6+i*2.1; ctx.beginPath(); ctx.arc(X,Y-u.r*S-6,4+i*1.5,a0,a0+1.4); ctx.stroke(); } }   // 공포
+    if(u.remote ? (u.nf&33554432) : u.rageInvT>0){ ctx.strokeStyle=`rgba(255,70,60,${0.6+0.35*Math.sin(t*16)})`; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(X,Y,u.r*S+6,0,Math.PI*2); ctx.stroke(); }   // 죽지 않는 분노: 붉은 무적 테두리
     if(u.remote ? (u.nf&8388608) : u.gInvT>0){ ctx.strokeStyle=`rgba(230,236,255,${0.55+0.35*Math.sin(t*14)})`; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(X,Y,u.r*S+5,0,Math.PI*2); ctx.stroke(); }   // 고스트 유령 무적 (2초)
     if(u.parry){ const k=u.parry.t/u.parry.sk.win; ctx.strokeStyle=`rgba(242,193,78,${0.5+0.5*k})`; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(X,Y,u.r*S+5,0,Math.PI*2); ctx.stroke();   // 간파 자세
       ctx.strokeStyle='rgba(232,230,223,0.8)'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(X,Y,u.r*S+9,-Math.PI/2,-Math.PI/2+Math.PI*2*k); ctx.stroke(); }
@@ -4555,6 +4567,7 @@ function drawMarks(u,X,Y){
   if((!u.remote&&u.wake)||(f&1048576)) tags.push(['각성','#ffcf4a']);
   if(u.stun>0 && !u.remote) tags.push(['기절','#ffd23f']);
   if(u.remote ? (u.nf&16777216) : u.fear) tags.push(['공포','#b9a3ff']);
+  if(u.remote ? (u.nf&33554432) : u.rageInvT>0) tags.push(['무적','#ff5a4a']);
   if(u.slowFx||(f&65536)) tags.push(['둔화','#bfe6ff']);
   const bk=bkTier(u); if(bk) tags.push([bk.lv===2?'광폭 2':'광폭','#ff6a3d']);
   if(u.zMark) tags.push(['표식','#b6ff4a']);
@@ -5831,7 +5844,7 @@ function pvpAbort(msg){
 // 내 상태 + 최근 스킬 사용 기록을 보내고, 상대 화면에서 그 스킬을 다시 재현해 상대가 맞았는지 판정
 function logCast(ev){ ev.n=++G.atkN; G.atkLog.push(ev); if(G.atkLog.length>6) G.atkLog.shift(); }
 function statusFlags(u){
-  return (u.stun>0?1:0)|(u.vuln?2:0)|(u.curse?4:0)|(u.shield?8:0)|(u.silenceT>0?16:0)|((stealthHid(u)||ghostHid(u)||u.poss)?32:0)|(u.poisons.length?64:0)|(u.vAwakeT>0?128:0)|(u.awakeOn?256:0)|(u.empower?512:0)|(u.flyT>0?1024:0)|(u.hex?2048:0)|(u.bw?4096:0)|(u.mind?8192:0)|(u.research?16384:0)|(u.spirit&&u.spirit.clone&&!u.spirit.clone.dead?32768:0)|(u.slowFx?65536:0)|(u.zZone?131072:0)|(u.calm?262144:0)|(fluidOn(u)?524288:0)|(u.wake?1048576:0)|(u.ghostOn?2097152:0)|(u.poss?4194304:0)|(u.gInvT>0?8388608:0)|(u.fear?16777216:0);
+  return (u.stun>0?1:0)|(u.vuln?2:0)|(u.curse?4:0)|(u.shield?8:0)|(u.silenceT>0?16:0)|((stealthHid(u)||ghostHid(u)||u.poss)?32:0)|(u.poisons.length?64:0)|(u.vAwakeT>0?128:0)|(u.awakeOn?256:0)|(u.empower?512:0)|(u.flyT>0?1024:0)|(u.hex?2048:0)|(u.bw?4096:0)|(u.mind?8192:0)|(u.research?16384:0)|(u.spirit&&u.spirit.clone&&!u.spirit.clone.dead?32768:0)|(u.slowFx?65536:0)|(u.zZone?131072:0)|(u.calm?262144:0)|(fluidOn(u)?524288:0)|(u.wake?1048576:0)|(u.ghostOn?2097152:0)|(u.poss?4194304:0)|(u.gInvT>0?8388608:0)|(u.fear?16777216:0)|(u.rageInvT>0?33554432:0);
 }
 function sendMyState(){
   const p=G.p, sk=effSkill(p);
@@ -5992,6 +6005,8 @@ function killFighter(f){
 // 진짜 피해 (독구름): 피해 배수와 보호막을 무시
 function trueDamage(t,v){
   if(t.dead||G.ending) return;
+  if(t.rageInvT>0) return;
+  if(lastRageCheck(t,v)) return;
   t.hit=HIT_TIME; t.revealT=0.3; t.gShowT=0.3;
   if(t.linked){ t.linked.hp-=v; if(t.linked.hp<=0){ t.linked=null; t.hp=0; } return; }
   t.hp=Math.max(0,t.hp-v);
