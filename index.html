@@ -437,7 +437,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.05-r</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.05-s</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -804,9 +804,9 @@ const CHARS = {
     name:'일렉트로', color:'#ffe14a', outline:'#2f6fd6', dot:'#1b2a4a', hp:90, weight:90, size:10, speed:50, regen:9,
     counts:[3,1,1],
     skills:[
-      {kind:'eShock', name:'전기 공격', icon:'eShock', range:80, w:10, dmg:12, jump:60, gap:0.3, chains:3, cd:1, bar:SK1,
-       short:'거리 {range} 에너지 빔, 처음 맞은 적 {dmg} 피해 → {gap}초마다 {jump} 안 가장 가까운 다른 적에게 튀어 {dmg} 피해(최대 {chains}번)',
-       desc:'조준 방향으로 거리 {range}의 에너지 빔을 바로 쏴요(너비 {w}, 벽에 막혀요). 처음 맞은 적에게 {dmg}의 피해를 주고, {gap}초 뒤 그 적에서 {jump} 안의 가장 가까운 다른 적에게 전기가 튀어 {dmg}의 피해를 줘요. 이렇게 최대 {chains}번까지 연쇄돼요(이미 맞은 적에게는 다시 튀지 않아요).'},
+      {kind:'eShock', name:'전기 공격', icon:'eShock', range:80, w:10, dmg:12, jump:60, gap:0.3, chains:3, shock:0.4, cd:1, bar:SK1,
+       short:'거리 {range} 에너지 빔, 처음 맞은 적 {dmg} 피해 → {gap}초마다 {jump} 안 가장 가까운 다른 적에게 튀어 {dmg} 피해(최대 {chains}번) · 맞은 적 모두 감전({shock}초 기절 + 시전 중인 스킬 끊김)',
+       desc:'조준 방향으로 거리 {range}의 에너지 빔을 바로 쏴요(너비 {w}, 벽에 막혀요). 처음 맞은 적에게 {dmg}의 피해를 주고, {gap}초 뒤 그 적에서 {jump} 안의 가장 가까운 다른 적에게 전기가 튀어 {dmg}의 피해를 줘요. 이렇게 최대 {chains}번까지 연쇄돼요(이미 맞은 적에게는 다시 튀지 않아요). 전기에 맞은 적은 모두 감전돼서 {shock}초 동안 기절하고, 누르고 있거나 시전 중이던 스킬이 끊겨요.'},
       {kind:'thunder', name:'낙뢰', icon:'thunder', range:80, r:20, dmg:20, cd:10, bar:'#ffe14a',
        short:'최대 {range} 거리 조준 지점에 낙뢰, 반지름 {r} 안 적 {dmg} 피해',
        desc:'최대 {range} 거리의 조준 지점에 바로 낙뢰를 떨어뜨려 반지름 {r} 안의 모든 적에게 {dmg}의 피해를 줘요.'},
@@ -2362,7 +2362,7 @@ function castInner(u, sk, h){
       if(circleHitsTerrain(nx,ny,1,true)) break; x=nx; y=ny;
       for(const t of foes) if(!t.dead && !t.air && Math.hypot(t.x-x,t.y-y)<t.r+sk.w/2){ hit=t; break; } }
     G.fx.push({type:'zap',x1:u.x+cs*u.r,y1:u.y+sn*u.r,x2:x,y2:y,seed:Math.random()*99,t:0.22,max:0.22});
-    if(hit){ const m=CAST_MULT; dealDamage(hit,sk.dmg); sparks(x,y,10,ang+Math.PI,1.4,30,110);
+    if(hit){ const m=CAST_MULT; dealDamage(hit,sk.dmg); shockHit(hit,sk); sparks(x,y,10,ang+Math.PI,1.4,30,110);
       if(sk.chains>0) (G.chains||(G.chains=[])).push({u, sk, last:hit, lx:hit.x, ly:hit.y, hit:[hit], left:sk.chains, t:sk.gap, mul:m}); }
   } else if(K==='thunder'){ // 일렉트로 낙뢰: 조준 지점에 바로
     const D=Math.min(dist,sk.range), tx=u.x+cs*D, ty=u.y+sn*D;
@@ -3025,13 +3025,15 @@ function dotHit(t,dmg,ticks){ if(t.decoy) return; dealDamage(t,dmg);
 function thunderFx(x,y,r,small){ G.fx.push({type:'thunder',x,y,r,seed:Math.random()*99,t:small?0.3:0.45,max:small?0.3:0.45}); G.impactT=Math.max(G.impactT,small?0:0.08);
   for(let i=0;i<(small?8:16);i++){ const a=Math.random()*Math.PI*2, sp=30+Math.random()*90; G.drops.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:0.7+Math.random(),t:0.3,max:0.3,col:i%2?'255,225,74':'200,225,255'}); } }
 // 일렉트로 전기 연쇄: gap초마다 마지막 맞은 적에서 jump 안 가장 가까운 (안 맞은) 적에게 튐
+function shockHit(t,sk){ if(!sk.shock || t.dead || t.building || t.decoy || !t.c) return; const was=t.stun||0; applyStun(t,sk.shock);   // 감전: 짧은 기절 + 시전 중인 스킬 끊김
+  if((t.stun||0)>was) G.texts.push({x:t.x, y:t.y-t.r-10, label:'감전', color:'#ffe14a', t:0.6, max:0.6}); }
 function updateChains(dt){ if(!G.chains || !G.chains.length) return;
   for(const c of G.chains){ c.t-=dt; if(c.t>0) continue;
     if(c.last && !c.last.dead){ c.lx=c.last.x; c.ly=c.last.y; }
     let best=null, bd=Infinity; for(const t of foesOf(c.u)){ if(t.dead || t.air || t.decoy || c.hit.includes(t)) continue; const d=Math.hypot(t.x-c.lx,t.y-c.ly)-t.r; if(d<=c.sk.jump && d<bd){ bd=d; best=t; } }
     if(!best || G.ending){ c.left=0; continue; }
     G.fx.push({type:'zap',x1:c.lx,y1:c.ly,x2:best.x,y2:best.y,seed:Math.random()*99,t:0.22,max:0.22});
-    const o=CAST_MULT; CAST_MULT=c.mul; try{ dealDamage(best,c.sk.dmg); } finally{ CAST_MULT=o; }
+    const o=CAST_MULT; CAST_MULT=c.mul; try{ dealDamage(best,c.sk.dmg); shockHit(best,c.sk); } finally{ CAST_MULT=o; }
     sparks(best.x,best.y,8,Math.atan2(best.y-c.ly,best.x-c.lx)+Math.PI,1.4,30,100);
     c.hit.push(best); c.last=best; c.lx=best.x; c.ly=best.y; c.left--; c.t=c.sk.gap; }
   G.chains=G.chains.filter(c=>c.left>0); }
