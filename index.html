@@ -437,7 +437,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.06-v</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.06-w</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -659,7 +659,7 @@ const CHARS = {
     counts:[5,1,1], rule:'sand',
     ruleText:'은신(3) 바로 다음 칸에는 반드시 모래 단검(1)이 와야 해요.',
     skills:[
-      {kind:'knife', name:'모래 단검', icon:'sandKnife', dmg:12, range:90, speed:180, w:4, len:10, cd:0.5, ammo:6, ammoStart:2, reload:1.2, bar:SK1,
+      {kind:'knife', name:'모래 단검', icon:'sandKnife', dmg:12, range:90, speed:180, w:4, len:10, cd:1, ammo:6, ammoStart:2, reload:1.2, bar:SK1,
        short:'사거리 {range}, 속도 {speed}, 가로 {w} × 세로 {len}, {dmg} 피해 · 탄환 최대 {ammo}개(하나당 충전 {reload}초, 판 시작 때 {ammoStart}개), 발사 간격 {cd}초',
        desc:'단검을 던져요(사거리 {range}, 속도 {speed}, 가로 {w} × 세로 {len}, 맞은 적 하나에 {dmg}). 탄환을 최대 {ammo}개까지 장전해 두고 한 발씩 쏴요. 판 시작 때는 {ammoStart}개만 들어 있어요. 탄환은 하나당 {reload}초마다 하나씩 다시 차고, 한 발 쏜 뒤 다음 발까지는 {cd}초를 기다려요.'},
       {kind:'poisonFan', name:'독 단검', icon:'poisonKnife', n:3, spread:25, hit:10, dot:3, dotTicks:3, range:90, speed:180, w:4, len:10, cd:8, bar:'#7be08a',
