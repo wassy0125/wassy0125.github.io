@@ -437,7 +437,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.06-u</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.06-v</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -837,7 +837,7 @@ const CHARS = {
   ghost: {
     name:'고스트', color:'#dfe6f2', outline:'#7f8fb3', dot:'#3a4766', hp:40, weight:50, size:10, speed:55, regen:4,
     counts:[6,1,1],
-    passive:{kind:'incorporeal', name:'실체 없음', icon:'incorporeal', inv:2, invis:true, still:1, show:0.3,
+    passive:{kind:'incorporeal', name:'실체 없음', icon:'incorporeal', inv:1, invis:true, still:1, show:0.3,
      short:'{still}초 동안 움직이지 않으면 투명(다음 스킬을 쓸 때까지, 맞으면 {show}초 드러남) · 벽·물을 통과하고 다른 캐릭터와 겹칠 수 있음 · 공격을 맞으면 그 뒤 {inv}초 무적 (끝나면 다시 반복)',
      desc:'{still}초 동안 움직이지 않으면 투명해져 적에게 보이지 않아요. 투명은 움직여도 유지되고, 다음 스킬을 쓰면 풀려요. 투명한 동안 공격을 맞으면 {show}초 동안 모습이 드러나요. 몸에 실체가 없어 벽과 물을 그대로 통과해 움직여요(돌진·넉백도). 다른 캐릭터와 부딪히지 않고 겹칠 수 있어요. 공격을 맞으면 그 피해는 받고, 그 뒤 {inv}초 동안 무적이 돼요. 무적이 끝나면 다음에 맞을 때 다시 {inv}초 무적이 돼요(횟수 제한 없음). 공허에게 봉인되면 그동안은 실체가 생겨 모습이 보이고 무적도 생기지 않아요.'},
     skills:[
