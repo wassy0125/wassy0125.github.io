@@ -437,7 +437,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.06-t</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.06-u</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -920,7 +920,7 @@ const CHARS = {
     name:'바람 닌자', color:'#3f9d4a', outline:'#1f5e2a', dot:'#e6eef2', hp:120, weight:100, size:10, speed:55, regen:12,
     counts:[6,1,1],
     skills:[
-      {kind:'wSlash', name:'바람 검술', icon:'wSlash', r:30, angle:120, dmg:10, every:5, tr:12, tspeed:120, tdist:100, tdmg:8, air:1, cd:0.8, bar:SK1,
+      {kind:'wSlash', name:'바람 검술', icon:'wSlash', r:30, angle:120, dmg:10, every:3, tr:12, tspeed:120, tdist:100, tdmg:8, air:1, cd:0.8, bar:SK1,
        short:'반지름 {r} {angle}° 부채꼴 안 모든 적 {dmg} 피해 · {every}번째마다 토네이도도 날림(반지름 {tr}, 속도 {tspeed}, 거리 {tdist}, 관통, 벽에 막힘, {tdmg} 피해 + {air}초 에어본)',
        desc:'검을 한 손으로 휘둘러 바라보는 방향 반지름 {r}, 중심각 {angle}°의 부채꼴 안의 모든 적에게 {dmg}의 피해를 줘요. {every}번째로 쓸 때마다 강화되어, 베면서 같은 방향으로 반지름 {tr}의 토네이도를 날려요. 토네이도는 속도 {tspeed}로 {tdist}만큼 날아가며 적을 관통하고 벽에 막혀요. 토네이도에 닿은 적은 {tdmg}의 피해를 입고 {air}초 동안 에어본돼요(한 적은 한 번만 맞음).'},
       {kind:'wBolt', name:'번개 이동', icon:'wBolt', range:100, lr:15, ldmg:10, shock:0.4, sr:20, sdmg:10, delay:0.2, cd:14, bar:'#9fd8ff',
