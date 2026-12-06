@@ -59,6 +59,8 @@ button.modeCard:hover{border-color:var(--accent)}
 .tile.sel{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .tile .tDot{width:52px;height:52px;border-radius:50%;box-shadow:inset 0 -5px 0 rgba(0,0,0,.15)}
 .tile .tName{font-size:14px;font-weight:800;text-align:center}
+.oppRand{width:100%;padding:12px;border-radius:12px;border:2px dashed var(--accent);background:transparent;color:var(--accent);font-weight:800;font-size:15px}
+#oppCards .grade{margin-bottom:12px}
 .tile .tNow{position:absolute;top:6px;right:6px;font-size:10px;font-weight:800;color:var(--accent)}
 .detailPanel{width:560px!important;max-height:calc(100% - 32px);overflow:auto}
 .dHead{display:flex;align-items:center;gap:14px;margin-bottom:12px}
@@ -437,7 +439,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.06-x</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.06-y</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -457,6 +459,14 @@ body.rot #rotate{display:none!important}
     <button class="modeCard mt" id="mTrain"><div class="mT">훈련장</div><div class="mS">허수아비로 스킬 연습</div></button>
   </div>
   <button class="close" id="modeClose">닫기</button>
+</div></div>
+
+<div id="oppPick" class="modal"><div class="panel detailPanel">
+  <h3 style="margin:0 0 4px">상대 고르기</h3>
+  <p class="sub" style="margin:0 0 12px;color:var(--muted);font-size:13px">컴퓨터가 조종할 상대 캐릭터를 골라요.</p>
+  <button id="oppRandom" class="oppRand">무작위</button>
+  <div id="oppCards" class="selList" style="padding:0;margin-top:12px"></div>
+  <button class="close" id="oppClose">닫기</button>
 </div></div>
 
 <section id="select" class="screen">
@@ -1289,7 +1299,25 @@ $('eqDone').onclick=()=>{ refreshLobby(); showScreen('lobby'); };
 $('playBtn').onclick=()=>$('modeMenu').classList.add('on');
 const closeMode=()=>$('modeMenu').classList.remove('on');
 $('modeClose').onclick=closeMode; $('modeMenu').addEventListener('click',e=>{ if(e.target.id==='modeMenu') closeMode(); });
-$('m1ai').onclick=()=>{ closeMode(); goFullscreen(); openMatching(); };
+$('m1ai').onclick=()=>{ closeMode(); goFullscreen(); openOppPick(); };
+// 컴퓨터 대전: 상대 고르기 (무작위 또는 원하는 캐릭터)
+function openOppPick(){
+  const box=$('oppCards'); box.innerHTML='';
+  const order=cardOrder().filter(k=>k!==selected), grades=[...new Set(order.map(k=>CHARS[k].energy||0))];
+  for(const g of grades){
+    const sec=document.createElement('div'); sec.className='grade';
+    const h=document.createElement('h3'); const b=document.createElement('b'); b.textContent=g+' 에너지'; h.appendChild(b); sec.appendChild(h);
+    const tiles=document.createElement('div'); tiles.className='tiles';
+    for(const key of order.filter(k=>(CHARS[k].energy||0)===g)){ const c=CHARS[key];
+      const t=document.createElement('button'); t.className='tile'; t.setAttribute('aria-label',c.name);
+      const d=document.createElement('div'); d.className='tDot'; d.style.background=avatarBg(key); if(STICK_KEYS[key]) d.style.boxShadow=`inset 0 0 0 3px ${c.color}, inset 0 -5px 0 rgba(0,0,0,.12)`;
+      const n=document.createElement('div'); n.className='tName'; n.textContent=c.name; t.append(d,n);
+      t.onclick=()=>{ $('oppPick').classList.remove('on'); openMatching(key); }; tiles.appendChild(t); }
+    sec.appendChild(tiles); box.appendChild(sec); }
+  $('oppPick').classList.add('on'); $('oppPick').querySelector('.panel').scrollTop=0; }
+$('oppRandom').onclick=()=>{ $('oppPick').classList.remove('on'); openMatching(); };
+$('oppClose').onclick=()=>$('oppPick').classList.remove('on');
+$('oppPick').addEventListener('click',e=>{ if(e.target.id==='oppPick') $('oppPick').classList.remove('on'); });
 $('m1pvp').onclick=()=>{ closeMode(); goFullscreen(); openWaiting(); };
 $('m3ko').onclick=()=>{ closeMode(); goFullscreen(); openTeamMatching('ko3'); };
 $('mTrain').onclick=()=>{ closeMode(); goFullscreen(); openSetup(null, false, true); };
@@ -1300,8 +1328,9 @@ refreshLobby();
 
 // ================= 매칭 (컴퓨터 대전) =================
 let matchTimers=[];
-function openMatching(){
+function openMatching(pick){
   matchTimers.forEach(clearTimeout); matchTimers=[];
+  if(pick && CHARS[pick]){ openSetup(pick); return; }   // 상대를 직접 고르면 바로 준비 화면으로
   $('waitMsg').innerHTML='상대를 찾는 중이에요<span class="dots"><i></i><i></i><i></i></span>';
   $('waitSub').textContent='컴퓨터 상대와 1대1로 싸워요.';
   $('waitCancel').textContent='취소'; $('p2pBox').classList.remove('on');
