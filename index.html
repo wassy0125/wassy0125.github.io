@@ -440,7 +440,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.07-c</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.07-d</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -536,6 +536,8 @@ body.rot #rotate{display:none!important}
     <input type="range" id="zoomSl" class="rng" min="0" max="5" step="1" value="0">
     <div class="ticks"><span>1</span><span>1.1</span><span>1.2</span><span>1.3</span><span>1.4</span><span>1.5</span></div>
     <p class="sub">게임 화면을 크게 볼수록 한 화면에 보이는 범위는 좁아져요.</p>
+    <div class="row" style="margin-top:18px"><span>체력·피해 숫자 표시</span><button class="tgl on" id="numBtn">켜짐</button></div>
+    <p class="sub">끄면 체력바 안의 체력 숫자와 피해 숫자가 사라지고, 체력은 체력바 눈금(20마다)으로 가늠해요.</p>
     <button class="close" id="settingsClose">닫기</button>
   </div>
 </div>
@@ -1424,6 +1426,11 @@ function syncCamUI(){ camSlider.value=CAM_MULTS.indexOf(camMult); $('camSpeedVal
 camSlider.addEventListener('input',()=>{ camMult=CAM_MULTS[+camSlider.value]; syncCamUI(); try{ localStorage.setItem('proto_camMult',camMult); }catch(e){} });
 function setCamLock(v){ camLock=v; try{ localStorage.setItem('pat_camLock2',v?'1':'0'); }catch(e){} syncCamUI(); }
 $('camLockBtn').onclick=()=>setCamLock(!camLock);
+// 체력·피해 숫자 표시 (기본 켜짐)
+let showNums=true; try{ if(localStorage.getItem('proto_nums')==='0') showNums=false; }catch(e){}
+function syncNumUI(){ $('numBtn').textContent=showNums?'켜짐':'꺼짐'; $('numBtn').classList.toggle('on',showNums); }
+$('numBtn').onclick=()=>{ showNums=!showNums; try{ localStorage.setItem('proto_nums',showNums?'1':'0'); }catch(e){} syncNumUI(); };
+syncNumUI();
 function openSettings(){ syncCamUI(); syncSensUI(); syncZoomUI(); $('settings').classList.add('on'); if(!MOBILE) camSlider.focus(); }
 $('settingsBtn').onclick=openSettings; $('gSetBtn').onclick=openSettings;
 $('gSetBtn').addEventListener('touchstart',e=>{ e.preventDefault(); openSettings(); },{passive:false});
@@ -4558,6 +4565,7 @@ function render(){
   // 피해 숫자
   ctx.font='800 14px "Pretendard","Noto Sans KR",system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='bottom';
   for(const tx of G.texts){
+    if(!showNums && /^[0-9.]+$/.test(String(tx.label))) continue;   // 숫자 끔: 피해 숫자(보호막에 막힌 양 포함) 숨김 · 회복(+)·상태 글자는 그대로
     ctx.globalAlpha=Math.min(1,tx.t/tx.max*1.6);
     const s=tx.label, x=sx(tx.x), y=sy(tx.y)-4;
     if(tx.dmg){ const age=tx.max-tx.t, pop=age<0.08?0.6+age/0.08*0.9:age<0.18?1.5-(age-0.08)/0.1*0.5:1, fs=(tx.big?17:13)*pop;   // 피해 숫자: 커졌다가 작아짐
@@ -4815,7 +4823,7 @@ function drawHpBar(u,X,Y,col){
     if(u._trail>u.hp){ ctx.fillStyle='rgba(255,255,255,0.85)'; ctx.fillRect(x+w*u.hp/tot,Y,w*(u._trail-u.hp)/tot,h); }
     ctx.fillStyle=col; ctx.fillRect(x,Y,w*u.hp/tot,h);
     ctx.fillStyle='rgba(255,255,255,0.18)'; ctx.fillRect(x,Y,w*u.hp/tot,h*0.4);
-    ctx.fillStyle='rgba(0,0,0,0.35)'; for(let v=25; v<tot; v+=25) ctx.fillRect(x+w*v/tot-0.5,Y+h*0.45,1,h*0.55);   // 25마다 눈금
+    ctx.fillStyle='rgba(0,0,0,0.38)'; for(let v=20; v<tot; v+=20) ctx.fillRect(x+w*v/tot-0.5,Y+h*0.4,1,h*0.6);   // 체력 20마다 눈금
     if(b>0){ ctx.fillStyle='rgba(240,244,255,0.95)'; ctx.fillRect(x+w*u.hp/tot,Y,w*b/tot,h); }
     label=`${Math.ceil(u.hp)}/${u.maxHp}`+(b>0?` +${Math.ceil(b)}`:'');
   }
@@ -4823,6 +4831,7 @@ function drawHpBar(u,X,Y,col){
   if(u.team){ const me=u===G.p, ally=G.p && sameTeam(u,G.p);   // 이름: 체력바 위 (나 초록 · 아군 파랑 · 적 빨강)
     ctx.font='800 10px "Pretendard","Noto Sans KR",system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='bottom';
     ctx.lineWidth=3; ctx.strokeStyle='rgba(0,0,0,0.65)'; ctx.strokeText(u.c.name,X,Y-1.5); ctx.fillStyle=me?'#a6ffb0':ally?'#9fd0ff':'#ff9f95'; ctx.fillText(u.c.name,X,Y-1.5); }
+  if(!showNums) return;   // 숫자 끔: 체력 숫자 안 그림
   ctx.font='700 9px "Pretendard","Noto Sans KR",system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
   ctx.lineWidth=2.5; ctx.strokeStyle='rgba(0,0,0,0.6)'; ctx.strokeText(label,X,Y+h/2+0.5); ctx.fillStyle='#fff'; ctx.fillText(label,X,Y+h/2+0.5);
 }
