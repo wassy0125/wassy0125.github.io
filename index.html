@@ -354,6 +354,7 @@ html:fullscreen,html:-webkit-full-screen{width:100%;height:100%;background:#1c20
 #stkBase{width:160px;height:160px;border:2px solid rgba(255,255,255,.45);background:rgba(18,22,30,.18)}
 #stkKnob{width:56px;height:56px;background:rgba(255,255,255,.35);border:2px solid rgba(255,255,255,.6)}
 #stkKnob.act{background:rgba(255,255,255,.7)}
+#stkBase.idle,#stkKnob.idle{opacity:.55}
 
 /* 휴대폰 조작판 (화면 아래): 왼쪽 패턴·현재 스킬, 오른쪽 터치패드 */
 #ctl{display:none}
@@ -439,7 +440,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.07-a</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.07-b</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -1680,13 +1681,16 @@ addEventListener('keydown', e=>{
 addEventListener('keyup', e=>{ keys.delete(e.code); if(e.code==='Space') spaceHeld=false; skillUp('k'+e.code); });
 addEventListener('blur', ()=>{ keys.clear(); });
 function readMove(){
-  if(MOBILE){ if(!STK.on){ MV.x=MV.y=0; return; } const dx=STK.x-STK.ox, dy=STK.y-STK.oy, L=Math.hypot(dx,dy);
+  if(MOBILE){ if(!STK.on){ MV.x=MV.y=0; const h=stkHome(); if(STK._hk!==h.x+','+h.y) stickUI(); return; } const dx=STK.x-STK.ox, dy=STK.y-STK.oy, L=Math.hypot(dx,dy);
     if(L<STK.dead){ MV.x=MV.y=0; return; } const k=Math.min(1,L/STK.R); MV.x=dx/L*k; MV.y=dy/L*k; return; }
   let x=0,y=0; for(const c of keys){ const v=MOVE_KEYS[c]; if(v){ x+=v[0]; y+=v[1]; } } const L=Math.hypot(x,y); MV.x=L?x/L:0; MV.y=L?y/L:0;
 }
 // 휴대폰: 이동 스틱 (화면 왼쪽)
+const stkHome=()=>({x:STK.R+36, y:H-STK.R-36});   // 이동 스틱 기본 자리 (왼쪽 아래)
 function stickUI(){ const b=$('stkBase'), k=$('stkKnob'); if(!b) return;
-  if(!STK.on){ b.style.display=k.style.display='none'; return; }
+  if(!STK.on){ const h=stkHome(); STK._hk=h.x+','+h.y; b.style.display=k.style.display='block'; b.classList.add('idle'); k.classList.add('idle'); k.classList.remove('act');   // 손을 떼면 기본 자리에 흐리게 표시
+    b.style.left=k.style.left=h.x+'px'; b.style.top=k.style.top=h.y+'px'; return; }
+  b.classList.remove('idle'); k.classList.remove('idle');
   let dx=STK.x-STK.ox, dy=STK.y-STK.oy; const L=Math.hypot(dx,dy); if(L>STK.R){ dx*=STK.R/L; dy*=STK.R/L; }
   b.style.display=k.style.display='block'; b.style.left=STK.ox+'px'; b.style.top=STK.oy+'px';
   k.style.left=(STK.ox+dx)+'px'; k.style.top=(STK.oy+dy)+'px'; k.classList.toggle('act', L>=STK.dead); }
@@ -1702,7 +1706,9 @@ const aimCancel=()=>{ if(!AIM.on || AIM.maxL<AIM.dead) return false; const z=can
 if(MOBILE){
   const mz=$('moveZone');
   mz.addEventListener('touchstart', e=>{ e.preventDefault(); closeSkillInfo(); if(STK.id!==null) return; const t=e.changedTouches[0];
-    STK.id=t.identifier; STK.on=true; const q=toLocal(t.clientX,t.clientY); STK.ox=STK.x=q.x; STK.oy=STK.y=q.y; stickUI(); },{passive:false});
+    STK.id=t.identifier; STK.on=true; const q=toLocal(t.clientX,t.clientY), h=stkHome();
+    if(Math.hypot(q.x-h.x,q.y-h.y)<=STK.R){ STK.ox=h.x; STK.oy=h.y; } else { STK.ox=q.x; STK.oy=q.y; }   // 기본 자리 스틱 위를 누르면 그 자리 그대로, 다른 곳을 누르면 그곳으로 옮겨 감
+    STK.x=q.x; STK.y=q.y; stickUI(); },{passive:false});
   mz.addEventListener('touchmove', e=>{ e.preventDefault(); for(const t of e.changedTouches) if(t.identifier===STK.id){ const q=toLocal(t.clientX,t.clientY); STK.x=q.x; STK.y=q.y; stickUI(); } },{passive:false});
   const mEnd=e=>{ for(const t of e.changedTouches) if(t.identifier===STK.id){ STK.id=null; STK.on=false; stickUI(); } };
   mz.addEventListener('touchend', mEnd); mz.addEventListener('touchcancel', mEnd);
