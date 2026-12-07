@@ -440,7 +440,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.07-g</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.07-h</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -4608,17 +4608,17 @@ function render(){
   if(!p.dead){ const Y=PY-p.z*S-p.r*S*(1+p.z/60)-17-stickH(p); drawHpBar(p,PX,Y,'#3fbf4f');
     // 고른 스킬 바: 쿨타임 중이면 회색으로 차오르고, 쿨타임이 끝나면 스킬 색으로 장전(누른 시간)이 차오름
     const sk=effSkill(p), left=cdLeft(p), cm=(p.cdMax&&p.cdMax[selK(p)])||left||1, need=chargeNeed(p);
-    const BW=HPB.w*S; ctx.fillStyle='rgba(0,0,0,0.55)'; rrPath(PX-BW/2-1,Y+12,BW+2,5,2.5); ctx.fill(); ctx.save(); rrPath(PX-BW/2,Y+13,BW,3,1.5); ctx.clip();   // 아래 스킬 바도 둥글게
+    const BW=HPB.w*S, CH=HPB.cd*S; ctx.fillStyle='rgba(0,0,0,0.55)'; rrPath(PX-BW/2-1,Y+12,BW+2,CH+2,Math.min(2.5,CH/2+1)); ctx.fill(); ctx.save(); rrPath(PX-BW/2,Y+13,BW,CH,Math.min(1.5,CH/2)); ctx.clip();   // 아래 스킬 바도 둥글게
     const am=sk.ammo && p.ammo && p.ammo[selK(p)];
-    if(sk.kind==='ghostForm'){ const g=gGauge(p,sk); ctx.globalAlpha=0.3; ctx.fillStyle=sk.bar; ctx.fillRect(PX-BW/2,Y+13,BW,3); ctx.globalAlpha=1; ctx.fillStyle=p.ghostOn?'#ffffff':(g>=sk.minOn?sk.bar:'rgba(235,238,245,0.6)'); ctx.fillRect(PX-BW/2,Y+13,BW*g/sk.gauge,3); }
+    if(sk.kind==='ghostForm'){ const g=gGauge(p,sk); ctx.globalAlpha=0.3; ctx.fillStyle=sk.bar; ctx.fillRect(PX-BW/2,Y+13,BW,CH); ctx.globalAlpha=1; ctx.fillStyle=p.ghostOn?'#ffffff':(g>=sk.minOn?sk.bar:'rgba(235,238,245,0.6)'); ctx.fillRect(PX-BW/2,Y+13,BW*g/sk.gauge,CH); }
     else if(am){ const N=sk.ammo, g=2, w=(BW-g*(N-1))/N;   // 탄환: 칸마다 한 발, 충전 중인 칸은 차오름
       for(let i=0;i<N;i++){ const x=PX-BW/2+i*(w+g); const f=sk.ammoAll ? (am.n>0?(i<am.n?1:0):am.t/sk.reload) : i<am.n?1:i===am.n?am.t/sk.reload:0;
-        ctx.globalAlpha=0.3; ctx.fillStyle=sk.bar||'#fff'; ctx.fillRect(x,Y+13,w,3); ctx.globalAlpha=1;
-        if(f>0){ ctx.fillStyle= i<am.n ? (left>0?'rgba(235,238,245,0.85)':(sk.bar||'#fff')) : 'rgba(235,238,245,0.85)'; ctx.fillRect(x,Y+13,w*f,3); } } }
-    else if(left>0){ ctx.fillStyle='rgba(235,238,245,0.85)'; ctx.fillRect(PX-BW/2,Y+13,BW*Math.max(0,1-left/cm),3); }
+        ctx.globalAlpha=0.3; ctx.fillStyle=sk.bar||'#fff'; ctx.fillRect(x,Y+13,w,CH); ctx.globalAlpha=1;
+        if(f>0){ ctx.fillStyle= i<am.n ? (left>0?'rgba(235,238,245,0.85)':(sk.bar||'#fff')) : 'rgba(235,238,245,0.85)'; ctx.fillRect(x,Y+13,w*f,CH); } } }
+    else if(left>0){ ctx.fillStyle='rgba(235,238,245,0.85)'; ctx.fillRect(PX-BW/2,Y+13,BW*Math.max(0,1-left/cm),CH); }
     else { const k=need>0 ? (p.held?Math.min(1,p.holdT/need):0) : 1;
-      ctx.globalAlpha=0.35; ctx.fillStyle=sk.bar||'#ffffff'; ctx.fillRect(PX-BW/2,Y+13,BW,3); ctx.globalAlpha=1;
-      ctx.fillStyle=sk.bar||'#ffffff'; ctx.fillRect(PX-BW/2,Y+13,BW*k,3); }
+      ctx.globalAlpha=0.35; ctx.fillStyle=sk.bar||'#ffffff'; ctx.fillRect(PX-BW/2,Y+13,BW,CH); ctx.globalAlpha=1;
+      ctx.fillStyle=sk.bar||'#ffffff'; ctx.fillRect(PX-BW/2,Y+13,BW*k,CH); }
     ctx.restore(); }
   for(const u of G.fighters) if(u.blink && !u.dead){ const b=u.blink, k=1-b.t/b.max, a=0.35+0.4*k;   // 암살자 강화 이동 예고: 길 + 도착 원
     ctx.save(); ctx.lineCap='round'; ctx.strokeStyle=`rgba(255,79,216,${a*0.5})`; ctx.lineWidth=b.sk.w*S; ctx.beginPath(); ctx.moveTo(sx(b.x0),sy(b.y0)); ctx.lineTo(sx(b.tx),sy(b.ty)); ctx.stroke();
@@ -4809,10 +4809,10 @@ function unitOpts(u){
     silenced:u.silenceT>0, vAwake:u.vAwakeT>0, stroke:u.c.outline, dot:u.c.dot};
 }
 // 체력바 + 보호막(흰색, 체력 뒤에 이어서) / 연동 중이면 보라색 추가 체력
-const HPB={w:25, h:5};   // 체력바 크기 (게임 거리)
+const HPB={w:25, h:3, cd:1.5};   // 체력바 크기 · 쿨타임 바 세로 (게임 거리)
 const rrPath=(x,y,w,h,r)=>{ r=Math.min(r,h/2,w/2); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); };   // 모서리 둥근 사각형
 function drawHpBar(u,X,Y,col){
-  const w=HPB.w*S, h=HPB.h*S, x=X-w/2, rad=Math.min(h/2,3); Y+=11-h;   // 게임 거리 기준 크기 (가로 25 · 세로 5) · 아래쪽 끝 위치는 그대로
+  const w=HPB.w*S, h=HPB.h*S, x=X-w/2, rad=Math.min(h/2,3); Y+=11-h;   // 게임 거리 기준 크기 (가로 25 · 세로 3) · 아래쪽 끝 위치는 그대로
   ctx.fillStyle='rgba(0,0,0,0.55)'; rrPath(x-1,Y-1,w+2,h+2,rad+1); ctx.fill();
   ctx.save(); rrPath(x,Y,w,h,rad); ctx.clip();   // 체력바 모서리를 둥글게 (안쪽 칠은 이 모양으로 잘림)
   let label;
