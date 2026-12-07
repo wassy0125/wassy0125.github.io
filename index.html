@@ -440,7 +440,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.07-i</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.07-j</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -4567,9 +4567,10 @@ function render(){
   for(const tx of G.texts){
     if(!showNums && /^\+?[0-9.]+$/.test(String(tx.label))) continue;   // 숫자 끔: 피해 숫자(보호막에 막힌 양 포함)·회복 숫자 숨김 · 상태 글자는 그대로
     ctx.globalAlpha=Math.min(1,tx.t/tx.max*1.6);
-    const s=tx.label, x=sx(tx.x), y=sy(tx.y)-4;
-    if(tx.dmg){ const age=tx.max-tx.t, pop=age<0.08?0.6+age/0.08*0.9:age<0.18?1.5-(age-0.08)/0.1*0.5:1, fs=(tx.big?17:13)*pop;   // 피해 숫자: 커졌다가 작아짐
-      ctx.save(); ctx.font=`900 ${fs}px "Pretendard","Noto Sans KR",system-ui,sans-serif`; ctx.lineWidth=3.5; ctx.strokeStyle='rgba(0,0,0,0.75)'; ctx.strokeText(s,x,y); ctx.fillStyle=tx.color; ctx.fillText(s,x,y); ctx.restore(); continue; }
+    const s=tx.label, x=sx(tx.x), y=sy(tx.y)-4, isNum=/^\+?[0-9.]+$/.test(String(s)), nk=S/3;   // 숫자는 화면 배율에 맞춤
+    if(tx.dmg){ const age=tx.max-tx.t, pop=age<0.08?0.6+age/0.08*0.9:age<0.18?1.5-(age-0.08)/0.1*0.5:1, fs=(tx.big?17:13)*pop*nk;   // 피해 숫자: 커졌다가 작아짐
+      ctx.save(); ctx.font=`900 ${fs}px "Pretendard","Noto Sans KR",system-ui,sans-serif`; ctx.lineWidth=3.5*nk; ctx.strokeStyle='rgba(0,0,0,0.75)'; ctx.strokeText(s,x,y); ctx.fillStyle=tx.color; ctx.fillText(s,x,y); ctx.restore(); continue; }
+    if(isNum){ ctx.save(); ctx.font=`800 ${(14*nk).toFixed(1)}px "Pretendard","Noto Sans KR",system-ui,sans-serif`; ctx.lineWidth=3*nk; ctx.strokeStyle='rgba(0,0,0,0.7)'; ctx.strokeText(s,x,y); ctx.fillStyle=tx.color; ctx.fillText(s,x,y); ctx.restore(); continue; }
     ctx.lineWidth=3; ctx.strokeStyle='rgba(0,0,0,0.7)'; ctx.strokeText(s,x,y);
     ctx.fillStyle=tx.color; ctx.fillText(s,x,y);
   }
@@ -4824,7 +4825,7 @@ function drawHpBar(u,X,Y,col){
     if(u._trail>u.hp){ ctx.fillStyle='rgba(255,255,255,0.85)'; ctx.fillRect(x+w*u.hp/tot,Y,w*(u._trail-u.hp)/tot,h); }
     ctx.fillStyle=col; ctx.fillRect(x,Y,w*u.hp/tot,h);
     ctx.fillStyle='rgba(255,255,255,0.18)'; ctx.fillRect(x,Y,w*u.hp/tot,h*0.4);
-    for(let v=10; v<tot; v+=10){ const big=v%50===0; ctx.fillStyle=big?'rgba(0,0,0,0.6)':'rgba(0,0,0,0.35)'; const lw=big?2:1; ctx.fillRect(x+w*v/tot-lw/2,Y,lw,h); }   // 체력 10마다 눈금 · 50마다 굵게
+    ctx.fillStyle='rgba(0,0,0,0.35)'; for(let v=10; v<tot; v+=10){ const lw=v%50===0?2:1; ctx.fillRect(x+w*v/tot-lw/2,Y,lw,h); }   // 체력 10마다 눈금 · 50마다 굵게 (같은 연한 색)
     if(b>0){ ctx.fillStyle='rgba(240,244,255,0.95)'; ctx.fillRect(x+w*u.hp/tot,Y,w*b/tot,h); }
     label=`${Math.ceil(u.hp)}/${u.maxHp}`+(b>0?` +${Math.ceil(b)}`:'');
   }
@@ -4833,8 +4834,9 @@ function drawHpBar(u,X,Y,col){
     ctx.font='800 10px "Pretendard","Noto Sans KR",system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='bottom';
     ctx.lineWidth=3; ctx.strokeStyle='rgba(0,0,0,0.65)'; ctx.strokeText(u.c.name,X,Y-1.5); ctx.fillStyle=me?'#a6ffb0':ally?'#9fd0ff':'#ff9f95'; ctx.fillText(u.c.name,X,Y-1.5); }
   if(!showNums) return;   // 숫자 끔: 체력 숫자 안 그림
-  ctx.font='700 9px "Pretendard","Noto Sans KR",system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.lineWidth=2.5; ctx.strokeStyle='rgba(0,0,0,0.6)'; ctx.strokeText(label,X,Y+h/2+0.5); ctx.fillStyle='#fff'; ctx.fillText(label,X,Y+h/2+0.5);
+  const nk=S/3;   // 숫자도 화면 배율에 맞춤 (PC 기본 배율에서 9px)
+  ctx.font=`700 ${(9*nk).toFixed(1)}px "Pretendard","Noto Sans KR",system-ui,sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.lineWidth=2.5*nk; ctx.strokeStyle='rgba(0,0,0,0.6)'; ctx.strokeText(label,X,Y+h/2+0.5); ctx.fillStyle='#fff'; ctx.fillText(label,X,Y+h/2+0.5);
 }
 // 상태 표시 (체력바 위 작은 글자)
 function drawMarks(u,X,Y){
