@@ -440,7 +440,7 @@ body.rot #rotate{display:none!important}
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.07-h</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.07-i</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -537,7 +537,7 @@ body.rot #rotate{display:none!important}
     <div class="ticks"><span>1</span><span>1.1</span><span>1.2</span><span>1.3</span><span>1.4</span><span>1.5</span></div>
     <p class="sub">게임 화면을 크게 볼수록 한 화면에 보이는 범위는 좁아져요.</p>
     <div class="row" style="margin-top:18px"><span>체력·피해 숫자 표시</span><button class="tgl on" id="numBtn">켜짐</button></div>
-    <p class="sub">끄면 체력바 안의 체력 숫자와 피해·회복 숫자가 사라지고, 체력은 체력바 눈금(20마다)으로 가늠해요.</p>
+    <p class="sub">끄면 체력바 안의 체력 숫자와 피해·회복 숫자가 사라지고, 체력은 체력바 눈금(10마다, 50마다 굵게)으로 가늠해요.</p>
     <button class="close" id="settingsClose">닫기</button>
   </div>
 </div>
@@ -4824,7 +4824,7 @@ function drawHpBar(u,X,Y,col){
     if(u._trail>u.hp){ ctx.fillStyle='rgba(255,255,255,0.85)'; ctx.fillRect(x+w*u.hp/tot,Y,w*(u._trail-u.hp)/tot,h); }
     ctx.fillStyle=col; ctx.fillRect(x,Y,w*u.hp/tot,h);
     ctx.fillStyle='rgba(255,255,255,0.18)'; ctx.fillRect(x,Y,w*u.hp/tot,h*0.4);
-    ctx.fillStyle='rgba(0,0,0,0.4)'; for(let v=20; v<tot; v+=20) ctx.fillRect(x+w*v/tot-0.5,Y,1,h);   // 체력 20마다 눈금
+    for(let v=10; v<tot; v+=10){ const big=v%50===0; ctx.fillStyle=big?'rgba(0,0,0,0.6)':'rgba(0,0,0,0.35)'; const lw=big?2:1; ctx.fillRect(x+w*v/tot-lw/2,Y,lw,h); }   // 체력 10마다 눈금 · 50마다 굵게
     if(b>0){ ctx.fillStyle='rgba(240,244,255,0.95)'; ctx.fillRect(x+w*u.hp/tot,Y,w*b/tot,h); }
     label=`${Math.ceil(u.hp)}/${u.maxHp}`+(b>0?` +${Math.ceil(b)}`:'');
   }
