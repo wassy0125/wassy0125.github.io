@@ -288,8 +288,11 @@ body.mobile #rankBtn{left:calc(20px + env(safe-area-inset-left,0px))}
 .sk.slotsk.ready{box-shadow:0 0 0 3px #fff,0 0 16px var(--c)}
 .sk.slotsk .key{left:4px;right:auto;top:2px;bottom:auto}
 #gameHud{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));right:calc(20px + env(safe-area-inset-right,0px));display:flex;gap:10px;align-items:center}
-#camHint{color:#fff;background:rgba(18,22,30,.6);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700}
-#exitBtn{background:rgba(18,22,30,.85);color:#fff;border:2px solid #5d6574;border-radius:10px;font-size:14px;font-weight:700;padding:7px 14px}
+#camHint{color:#fff;background:rgba(18,22,30,.6);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;opacity:0;transition:opacity .6s;pointer-events:none}
+#camHint.on{opacity:1}
+#exitBtn{}
+.hudIc{width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;color:#f3e6c4;border-radius:50%;border:3px solid transparent;background:radial-gradient(circle at 50% 35%,#2b313d 0%,#141820 75%) padding-box,linear-gradient(145deg,#f1e3bf 0%,#a8936a 28%,#5d4f39 50%,#c9b48a 68%,#4a3f2e 100%) border-box;box-shadow:0 3px 6px rgba(0,0,0,.5);cursor:pointer}
+.hudIc:hover{filter:brightness(1.15)}
 #toast{position:absolute;top:calc(64px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:rgba(18,22,30,.85);color:#fff;border-radius:10px;padding:8px 16px;font-size:15px;font-weight:800;pointer-events:none;opacity:0;transition:opacity .25s}
 #toast.on{opacity:1}
 .tgl{background:var(--panel);border:2px solid var(--line);border-radius:10px;font-weight:800;padding:6px 16px;color:var(--muted)}
@@ -395,9 +398,9 @@ body.mobile #stkKnob{width:44px;height:44px}
 /* 설정: PC/휴대폰 전용 항목, 휴대폰 설정 버튼 */
 body.mobile #settingsBtn{display:block}
 body.mobile .pcOnly,body:not(.mobile) .mobOnly{display:none}
-#padSens,#zoomSl{width:100%;accent-color:var(--accent)}
+#padSens,#zoomSl,#sfxSl{width:100%;accent-color:var(--accent)}
 #gSetBtn{display:none}
-body.mobile #gSetBtn{display:inline-block;background:rgba(18,22,30,.85);color:#fff;border:2px solid #5d6574;border-radius:10px;font-size:14px;font-weight:700;padding:7px 14px}
+body.mobile #gSetBtn{display:inline-flex}
 
 /* ===== 브롤스타즈 방식 휴대폰 조작: 왼쪽 이동 스틱, 오른쪽 아래 스킬 조준 버튼 ===== */
 #moveZone,#skillPad{display:none}
@@ -435,12 +438,29 @@ body.mobile #skillInfo{bottom:calc(170px + env(safe-area-inset-bottom,0px));left
 /* 휴대폰 세로로 들고 있을 때: 게임 화면 전체를 90° 돌려 가로로 띄움 (크기는 JS가 맞춤) */
 body.rot{position:fixed;left:0;top:0;transform-origin:0 0;transform:rotate(90deg) translateY(-100%)}
 body.rot #rotate{display:none!important}
+/* ===== 스킬 버튼: 금속·돌 테두리 (바깥 금속 고리 + 안쪽 스킬 색 고리) ===== */
+.sk{border:3px solid transparent;background:radial-gradient(circle at 50% 35%,#2b313d 0%,#141820 75%) padding-box,linear-gradient(145deg,#f1e3bf 0%,#a8936a 28%,#5d4f39 50%,#c9b48a 68%,#4a3f2e 100%) border-box;box-shadow:inset 0 0 0 2px var(--c),inset 0 0 10px rgba(0,0,0,.6),0 3px 6px rgba(0,0,0,.55)}
+.sk .mask{top:0;bottom:0;left:0;right:0;height:100%;background:transparent}
+.sk.charged{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3px #fff,0 0 14px var(--c)}
+.sk.active{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3px #8fe0ff,0 0 16px #8fe0ff}
+.sk.slotsk.ready{box-shadow:inset 0 0 0 2px var(--c),0 0 0 2px rgba(255,240,200,.9),0 0 16px var(--c)}
+body.mobile #ctl .sk.slotsk,body.mobile #ctl .sk.slotsk.cur{border-width:3px}
+body.mobile #ctl .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3px #fff,0 0 12px var(--c)}
+body.mobile #skillPad .sk.slotsk{border-width:3px;background:radial-gradient(circle at 50% 35%,rgba(43,49,61,.85) 0%,rgba(20,24,32,.85) 75%) padding-box,linear-gradient(145deg,#f1e3bf 0%,#a8936a 28%,#5d4f39 50%,#c9b48a 68%,#4a3f2e 100%) border-box}
+body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3px #fff,0 0 14px var(--c)}
+.sk .cdt{font-size:16px;text-shadow:0 0 4px #000,0 1px 2px #000}
+#curSk .mask{top:0;height:100%;background:transparent}
+.sk::after,#curSk .ic::after{content:'';position:absolute;inset:0;padding:3px;border-radius:inherit;pointer-events:none;display:none;
+  background:conic-gradient(from 0deg,#ffe9a8 0deg,#fff6d6 var(--cdA,0deg),rgba(0,0,0,0) var(--cdA,0deg) 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.sk.cding::after,#curSk .ic.cding::after{display:block}
+#curSk .ic{border:3px solid transparent;background:radial-gradient(circle at 50% 35%,#2b313d 0%,#141820 75%) padding-box,linear-gradient(145deg,#f1e3bf 0%,#a8936a 28%,#5d4f39 50%,#c9b48a 68%,#4a3f2e 100%) border-box;box-shadow:inset 0 0 0 2px var(--c,#888)}
 </style>
 </head>
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.07-j</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.07-l</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -508,7 +528,7 @@ body.rot #rotate{display:none!important}
 
 <section id="game" class="screen">
   <canvas id="cv"></canvas>
-  <div id="gameHud"><span id="camHint"></span><button id="gSetBtn">설정</button><button id="exitBtn">나가기</button></div>
+  <div id="gameHud"><span id="camHint"></span><button id="gSetBtn" class="hudIc" aria-label="설정" title="설정"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button id="exitBtn" class="hudIc" aria-label="나가기" title="나가기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button></div>
   <div id="toast"></div>
   <div id="skillInfo"></div>
   <div id="stkBase"></div><div id="stkKnob"></div>
@@ -536,6 +556,8 @@ body.rot #rotate{display:none!important}
     <input type="range" id="zoomSl" class="rng" min="0" max="5" step="1" value="0">
     <div class="ticks"><span>1</span><span>1.1</span><span>1.2</span><span>1.3</span><span>1.4</span><span>1.5</span></div>
     <p class="sub">게임 화면을 크게 볼수록 한 화면에 보이는 범위는 좁아져요.</p>
+    <div class="row" style="margin-top:18px"><span>효과음</span><span class="val" id="sfxVal">60%</span></div>
+    <input type="range" id="sfxSl" class="rng" min="0" max="10" step="1" value="6">
     <div class="row" style="margin-top:18px"><span>체력·피해 숫자 표시</span><button class="tgl on" id="numBtn">켜짐</button></div>
     <p class="sub">끄면 체력바 안의 체력 숫자와 피해·회복 숫자가 사라지고, 체력은 체력바 눈금(10마다, 50마다 굵게)으로 가늠해요.</p>
     <button class="close" id="settingsClose">닫기</button>
@@ -1424,11 +1446,55 @@ function syncCamUI(){ camSlider.value=CAM_MULTS.indexOf(camMult); $('camSpeedVal
   $('camLockBtn').textContent=camLock?'켜짐':'꺼짐'; $('camLockBtn').classList.toggle('on',camLock);
   $('camHint').textContent='WASD: 이동 · 마우스: 조준 · 좌클릭/Q(우클릭)/E/R: 누르면 장전, 떼면 발사 · Y: 화면 고정 '+(camLock?'켜짐':'꺼짐'); }
 camSlider.addEventListener('input',()=>{ camMult=CAM_MULTS[+camSlider.value]; syncCamUI(); try{ localStorage.setItem('proto_camMult',camMult); }catch(e){} });
-function setCamLock(v){ camLock=v; try{ localStorage.setItem('pat_camLock2',v?'1':'0'); }catch(e){} syncCamUI(); }
+function setCamLock(v){ camLock=v; try{ localStorage.setItem('pat_camLock2',v?'1':'0'); }catch(e){} syncCamUI(); flashCamHint(2500); }
+// PC 조작 안내: 판 시작 뒤 몇 초만 보이고 사라짐 (Y로 화면 고정을 바꾸면 잠깐 다시)
+let camHintT=null; function flashCamHint(ms){ const h=$('camHint'); if(!h) return; h.classList.add('on'); clearTimeout(camHintT); camHintT=setTimeout(()=>h.classList.remove('on'),ms); }
 $('camLockBtn').onclick=()=>setCamLock(!camLock);
 // 체력·피해 숫자 표시 (기본 켜짐)
 let showNums=true; try{ if(localStorage.getItem('proto_nums')==='0') showNums=false; }catch(e){}
 function syncNumUI(){ $('numBtn').textContent=showNums?'켜짐':'꺼짐'; $('numBtn').classList.toggle('on',showNums); }
+// ===== 효과음: 파일 없이 브라우저에서 바로 합성 (WebAudio) =====
+const SFX={ac:null, vol:0.6, last:{}};
+try{ const v=parseFloat(localStorage.getItem('proto_sfx')); if(v>=0 && v<=1) SFX.vol=v; }catch(e){}
+function sfxUnlock(){ try{ if(!SFX.ac){ const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return; SFX.ac=new AC(); SFX.out=SFX.ac.createGain(); SFX.out.gain.value=SFX.vol; SFX.out.connect(SFX.ac.destination);
+    const n=SFX.ac.sampleRate, b=SFX.ac.createBuffer(1,n,n), d=b.getChannelData(0); for(let i=0;i<n;i++) d[i]=Math.random()*2-1; SFX.noise=b; }
+  if(SFX.ac.state==='suspended') SFX.ac.resume(); }catch(e){} }
+addEventListener('pointerdown',sfxUnlock,{passive:true}); addEventListener('keydown',sfxUnlock); addEventListener('touchstart',sfxUnlock,{passive:true});
+function sTone(t0,f0,f1,dur,type,g,att=0.005){ const a=SFX.ac, o=a.createOscillator(), e=a.createGain(); o.type=type; o.frequency.setValueAtTime(f0,t0); if(f1!==f0) o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t0+dur);
+  e.gain.setValueAtTime(0.0001,t0); e.gain.exponentialRampToValueAtTime(g,t0+att); e.gain.exponentialRampToValueAtTime(0.0001,t0+dur); o.connect(e); e.connect(SFX.bus); o.start(t0); o.stop(t0+dur+0.02); }
+function sNoise(t0,dur,ft,f0,f1,q,g,att=0.004){ const a=SFX.ac, src=a.createBufferSource(), f=a.createBiquadFilter(), e=a.createGain(); src.buffer=SFX.noise; f.type=ft; f.Q.value=q;
+  f.frequency.setValueAtTime(f0,t0); if(f1!==f0) f.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t0+dur);
+  e.gain.setValueAtTime(0.0001,t0); e.gain.exponentialRampToValueAtTime(g,t0+att); e.gain.exponentialRampToValueAtTime(0.0001,t0+dur); src.connect(f); f.connect(e); e.connect(SFX.bus); src.start(t0,Math.random()*0.5); src.stop(t0+dur+0.02); }
+const SFX_DEF={
+  swing:t=>{ sNoise(t,0.16,'bandpass',2200,500,1.2,0.5,0.02); },
+  shot:t=>{ sTone(t,950,320,0.12,'triangle',0.28); sNoise(t,0.05,'highpass',3000,3000,0.7,0.15); },
+  zap:t=>{ sTone(t,1600,500,0.16,'sawtooth',0.12); sNoise(t,0.2,'highpass',4000,2500,0.8,0.25); sTone(t+0.03,2400,900,0.08,'square',0.06); },
+  dash:t=>{ sNoise(t,0.22,'bandpass',400,1800,1.5,0.45,0.05); },
+  boom:t=>{ sTone(t,140,38,0.4,'sine',0.7); sNoise(t,0.35,'lowpass',900,120,0.7,0.55); },
+  magic:t=>{ sTone(t,620,930,0.26,'sine',0.16,0.02); sTone(t+0.06,930,1240,0.22,'sine',0.1,0.02); sNoise(t,0.2,'highpass',5000,7000,0.5,0.05,0.03); },
+  hit:t=>{ sTone(t,230,70,0.09,'sine',0.55); sNoise(t,0.05,'lowpass',2200,600,0.8,0.35); },
+  hitMe:t=>{ sTone(t,180,55,0.12,'square',0.22); sNoise(t,0.07,'lowpass',1600,400,0.8,0.45); },
+  death:t=>{ sTone(t,420,70,0.55,'sawtooth',0.22); SFX_DEF.boom(t); },
+  start:t=>{ sTone(t,220,220,0.5,'sawtooth',0.12,0.06); sTone(t,330,330,0.5,'sawtooth',0.09,0.06); sTone(t+0.32,440,440,0.5,'sawtooth',0.11,0.04); sTone(t+0.32,660,660,0.5,'triangle',0.08,0.04); },
+  win:t=>{ [523,659,784,1047].forEach((f,i)=>sTone(t+i*0.11,f,f,i===3?0.7:0.16,'triangle',0.3,0.01)); sTone(t+0.33,784,784,0.7,'sine',0.15,0.02); },
+  lose:t=>{ [392,311,262].forEach((f,i)=>sTone(t+i*0.2,f,f*0.98,i===2?0.8:0.24,'triangle',0.26,0.02)); },
+  feedGood:t=>{ sTone(t,880,880,0.12,'triangle',0.2); sTone(t+0.08,1320,1320,0.25,'sine',0.15); },
+  feedBad:t=>{ sTone(t,330,300,0.22,'triangle',0.22); sTone(t+0.1,247,230,0.3,'triangle',0.18); },
+};
+// 소리 재생: 너무 잦은 같은 소리는 건너뜀, 화면 가운데에서 멀수록 작게
+function sfx(name,x,y,vol=1){ if(!SFX.ac || SFX.vol<=0 || !SFX_DEF[name]) return; const a=SFX.ac, now=a.currentTime;
+  if(now-(SFX.last[name]||-1)<0.045) return; SFX.last[name]=now;
+  let g=vol; if(x!=null && typeof cam!=='undefined' && G){ const d=Math.hypot(x-cam.x,y-cam.y), far=Math.max(W,H)/S*0.75; g*=Math.max(0.15,1-d/far); }
+  try{ SFX.bus=a.createGain(); SFX.bus.gain.value=g; SFX.bus.connect(SFX.out); SFX_DEF[name](now+0.005); }catch(e){} }
+const SFX_KIND={swing:'fan rect round bSword lSword hCombo dSlam wSlash jab gSmash sSpear zPunch ePunch gnStaff aChain',
+  shot:'knife bKnives arrow pShot throw gRock eBolt syringe mBubble daggerRet beam poisonFan',
+  zap:'eShock thunder thunderStep wBolt', dash:'dash lDash bRush eLeap zLeap gnVault aBlink shadowStep soulBlink windRoll rFly pFly hSlam',
+  boom:'slam pNova rBurst soulBurst lMeteor zSonic gRage'};
+const SFX_OF={}; for(const k in SFX_KIND) for(const n of SFX_KIND[k].split(' ')) SFX_OF[n]=k;
+function sfxCast(u,sk){ if(!sk || sk.kind==='none') return; sfx(SFX_OF[sk.kind]||'magic',u.x,u.y,u===G.p?1:0.75); }
+const sfxSl=$('sfxSl'); function syncSfxUI(){ sfxSl.value=Math.round(SFX.vol*10); $('sfxVal').textContent=Math.round(SFX.vol*100)+'%'; }
+sfxSl.addEventListener('input',()=>{ SFX.vol=(+sfxSl.value)/10; if(SFX.out) SFX.out.gain.value=SFX.vol; try{ localStorage.setItem('proto_sfx',SFX.vol); }catch(e){} syncSfxUI(); sfxUnlock(); sfx('hit'); });
+syncSfxUI();
 $('numBtn').onclick=()=>{ showNums=!showNums; try{ localStorage.setItem('proto_nums',showNums?'1':'0'); }catch(e){} syncNumUI(); };
 syncNumUI();
 function openSettings(){ syncCamUI(); syncSensUI(); syncZoomUI(); $('settings').classList.add('on'); if(!MOBILE) camSlider.focus(); }
@@ -1828,7 +1894,7 @@ function updatePatternBar(){
       else { const rem=Math.max(cdl, cardCdLeft(p,mk.key,s.pick.j)), mx=Math.max(cdm, s.pick.sk.cd||1);
         if(rem>0){ ratio=Math.min(1,rem/mx); txt=rem.toFixed(1); ready=false; } else txt=s.pick.passive?'패시브':''; }
       const key=ratio.toFixed(3)+'|'+txt+'|'+ready; if(key===s.last) return; s.last=key;
-      s.el.classList.toggle('ready',ready); s.mask.style.height=(ratio*100)+'%'; s.txt.textContent=txt; });
+      s.el.classList.toggle('ready',ready); setCdMask(s.mask,ratio); s.txt.textContent=txt; });
     return; }
   slotEls.forEach((s,i)=>{
     const cur=i===p.pi, base=p.c.skills[p.pat[i]];
@@ -1864,15 +1930,20 @@ function updatePatternBar(){
     const key=cur+'|'+p.held+'|'+ratio.toFixed(3)+'|'+txt+'|'+ready;
     if(key===s.last) return; s.last=key;
     s.el.classList.toggle('cur',cur && p.held); s.el.classList.toggle('ready',ready);
-    s.mask.style.height=(ratio*100)+'%'; s.txt.textContent=txt;
+    setCdMask(s.mask,ratio); s.txt.textContent=txt;
   });
 }
+// 쿨타임 가림막: 12시 방향부터 시계 방향으로 밝아지며 차오름 (ratio 1 = 막 씀, 0 = 준비)
+function setCdMask(el,ratio){ const r=Math.max(0,Math.min(1,ratio)), host=el.parentElement; el.style.height='100%';
+  if(r<=0.001){ el.style.background='transparent'; if(host) host.classList.remove('cding'); return; } const a=((1-r)*360).toFixed(1);
+  el.style.background=`conic-gradient(from 0deg, rgba(0,0,0,.18) 0deg ${a}deg, rgba(0,0,0,.7) ${a}deg 360deg)`;
+  if(host){ host.style.setProperty('--cdA',a+'deg'); host.classList.add('cding'); } }   // 테두리 안쪽에 차오르는 밝은 고리
 function updateCurCard(p,ci){   // 휴대폰 조작판 왼쪽: 지금 쓸 스킬
   const sk=effSkill(p), key=sk.icon+'|'+sk.name+'|'+sk.bar+'|'+ci.ratio.toFixed(3)+'|'+ci.txt+'|'+ci.ready;
   if(key===curLast) return; curLast=key;
   const c=$('curSk'); c.style.setProperty('--c',sk.bar);
   const ic=c.querySelector('.ic'); if(ic.dataset.icon!==sk.icon){ ic.dataset.icon=sk.icon; ic.querySelector('.ig').innerHTML=ICONS[sk.icon]||''; }
-  ic.querySelector('.mask').style.height=(ci.ratio*100)+'%'; c.classList.toggle('ready',ci.ready);
+  setCdMask(ic.querySelector('.mask'),ci.ratio); c.classList.toggle('ready',ci.ready);
   c.querySelector('b').textContent=sk.name; c.querySelector('i').textContent= ci.txt || (ci.ready?'준비됨':''); }
 
 // ================= 게임 =================
@@ -2154,6 +2225,7 @@ function cast(u, sk, h){
   if(u.dash) u.dash.dmg*=boost; if(u.blink) u.blink.mult=boost; if(u.leap) u.leap.mult=boost; if(u.dagger && (u.dagger.state==='fly'||u.dagger.state==='ret')) u.dagger.mult=boost;
 }
 function castInner(u, sk, h){
+  if(!QUIET) sfxCast(u,sk);   // 효과음
   if(sk && !(STICK_STYLE[u.key]||{}).noAnim) u.anim={stage:sk.kind==='hCombo'?((u._hcForce!=null)?u._hcForce:hcStage(u)):0, k:sk.kind, t:0, max:((STICK_STYLE[u.key]||{}).animMax||{})[sk.kind]||(sk.kind==='ePunch'?0.22:sk.kind==='copy'?0.5:0.32), face:u.face, h:sk.angle?sk.angle/2*Math.PI/180:null, dir:1};   // 졸라맨 동작
   const ang=Math.atan2(u.aimY-u.y,u.aimX-u.x), dist=Math.hypot(u.aimX-u.x,u.aimY-u.y);
   const cs=Math.cos(ang), sn=Math.sin(ang);
@@ -2570,7 +2642,7 @@ function dealDamage(t, v, noShare, pierce){   // pierce: 보호막 무시 (화�
     G.texts.push({x:t.x-6, y:t.y-t.r, label:fmt(ab), color:'#cfe0ff', t:0.8, max:0.8}); if(d<=1e-9){ t.hit=HIT_TIME; return; } }
   t.hit=HIT_TIME; t.idleT=0; if(t.revealT!=null) t.revealT=0.3; t.gShowT=0.3;   // 맞으면 0.3초 드러남 (수풀·은신·고스트 투명)
   { const ip=passiveOf(t,'incorporeal'); if(ip && ip.inv){ t.gInvT=ip.inv; G.texts.push({x:t.x, y:t.y-t.r-8, label:'무적', color:'#e6ecff', t:0.8, max:0.8}); G.fx.push({type:'ghostPuff',x:t.x,y:t.y,r:t.r,t:0.45,max:0.45}); } }   // 고스트 실체 없음: 맞으면 2초 무적 (반복)
-  if(!QUIET){ const big=d>=20, mine=t===G.p; G.texts.push({x:t.x+(Math.random()-0.5)*t.r*1.6, y:t.y-t.r-12, label:fmt(d), color:mine?'#ff8a7a':big?'#ffe066':'#fff', t:0.8, max:0.8, dmg:true, big, vy:-55});   // 피해 숫자: 튀어 오름
+  if(!QUIET){ const big=d>=20, mine=t===G.p; sfx(mine?'hitMe':'hit',t.x,t.y,big?1:0.75); G.texts.push({x:t.x+(Math.random()-0.5)*t.r*1.6, y:t.y-t.r-12, label:fmt(d), color:mine?'#ff8a7a':big?'#ffe066':'#fff', t:0.8, max:0.8, dmg:true, big, vy:-55});   // 피해 숫자: 튀어 오름
     if(d>=2) G.fx.push({type:'spark', x:t.x, y:t.y, t:0.28, max:0.28, n:big?9:5, seed:Math.random()*1000, col:mine?'255,120,100':'255,230,150'}); }   // 타격 불꽃
   if(t.spirit) endSpirit(t);                  // 영혼 세계로: 맞으면 은신 해제
   if(t.linked){ t.linked.hp-=d; if(t.linked.hp<=0){ t.linked=null; t.hp=0; } return; } // 마법 세계 연동 중: 추가 체력이 대신 깎임
@@ -3335,7 +3407,7 @@ function respawnDummy(d){
 
 // ================= 시작·끝 =================
 function startBattle(key,pat,oKey,oPat,opt={}){
-  const pvp=!!opt.pvp;
+  const pvp=!!opt.pvp; flashCamHint(6000);
   const train=!!opt.training;
   let a, b, duel=null;
   if(train){ genPvpTerrain(Math.floor(Math.random()*1e9)); a=PVP_SPAWNS[0]; b=PVP_SPAWNS[1]; }   // 훈련장은 예전 맵
@@ -3366,7 +3438,7 @@ function loop(t){ if(!running) return;
 function startEnding(win){
   if(G.mode==='train') return; // 훈련장은 끝나지 않음
   const v = win ? G.o : G.p;
-  v.dead=true; G.ending={t:END_DELAY, win}; G.shakeT=SHAKE_TIME; held=false; G.p.held=false; G.o.held=false;
+  v.dead=true; G.ending={t:END_DELAY, win}; G.shakeT=SHAKE_TIME; sfx('death',v.x,v.y); setTimeout(()=>sfx(win?'win':'lose'),250); held=false; G.p.held=false; G.o.held=false;
   const cols=[hexRgb(v.c.color),'255,90,70','255,200,80','255,255,255'];
   for(let i=0;i<70;i++){ const t=Math.random()*Math.PI*2, sp=40+Math.random()*110;
     G.boom.push({x:v.x,y:v.y,vx:Math.cos(t)*sp,vy:Math.sin(t)*sp,size:1+Math.random()*2.5*(v.r/5),color:cols[Math.floor(Math.random()*cols.length)],t:0.3+Math.random()*0.25,max:0.55}); }
@@ -3545,7 +3617,9 @@ function update(dt){
     if(G.ending.t<=0){ endGame(G.ending.draw ? 'draw' : G.ending.win, G.ending.sub); return; }
     dt*=SLOW;
   } else G.time+=dt;
+  if(G.banner>0 && !G._sfxStart){ G._sfxStart=1; sfx('start'); }   // 전투 시작 나팔
   if(G.banner>0) G.banner-=dt;
+  if(G.feed){ for(const f of G.feed) f.t-=dt; G.feed=G.feed.filter(f=>f.t>0); }
   G.impactT=Math.max(0,G.impactT-dt); G.shakeT=Math.max(0,G.shakeT-dt);   // 흔들림은 항상 줄어듦
   if(G.mode==='pvp' && !G.ending){ readOpponent(dt); if(!running) return; }
   updateCamera(dt);
@@ -4636,6 +4710,40 @@ function render(){
     if(G.ko && G.geo && G.geo.name){ ctx.font='800 20px "Pretendard","Noto Sans KR",system-ui,sans-serif'; ctx.lineWidth=4; const m='맵: '+G.geo.name+' · '+G.geo.sub; ctx.strokeText(m,W/2,H*0.32+40); ctx.fillText(m,W/2,H*0.32+40); }
     ctx.globalAlpha=1;
   }
+  drawFeed(); drawEndingBanner();
+}
+// 전투 알림 띠: 처치는 금색, 아군 쓰러짐은 붉은색
+function drawFeed(){ if(!G.feed || !G.feed.length) return;
+  const F='800 15px "Pretendard","Noto Sans KR",system-ui,sans-serif'; ctx.font=F; ctx.textAlign='center'; ctx.textBaseline='middle';
+  G.feed.forEach((f,i)=>{ const age=f.max-f.t, inK=Math.min(1,age/0.18), outK=Math.min(1,f.t/0.4), a=Math.min(inK,outK), y=(G.team?(MOBILE?92:120):(MOBILE?56:78))+i*38, sc=0.85+0.15*inK;
+    const tw=ctx.measureText(f.text).width+56, hh=30, good=f.kind==='good';
+    ctx.save(); ctx.globalAlpha=a; ctx.translate(W/2,y); ctx.scale(sc,sc);
+    const g=ctx.createLinearGradient(-tw/2,0,tw/2,0); g.addColorStop(0,'rgba(15,12,8,0)'); g.addColorStop(0.18,'rgba(15,12,8,0.82)'); g.addColorStop(0.82,'rgba(15,12,8,0.82)'); g.addColorStop(1,'rgba(15,12,8,0)');
+    ctx.fillStyle=g; ctx.fillRect(-tw/2,-hh/2,tw,hh);
+    const lc=good?'#e8c25a':'#e05a4a'; ctx.fillStyle=lc; ctx.fillRect(-tw/2+tw*0.12,-hh/2,tw*0.76,1.5); ctx.fillRect(-tw/2+tw*0.12,hh/2-1.5,tw*0.76,1.5);
+    ctx.save(); ctx.translate(-tw/2+tw*0.12+10,0); ctx.rotate(Math.PI/4); ctx.fillStyle=lc; ctx.fillRect(-4,-4,8,8); ctx.restore();   // 양옆 마름모 장식
+    ctx.save(); ctx.translate(tw/2-tw*0.12-10,0); ctx.rotate(Math.PI/4); ctx.fillStyle=lc; ctx.fillRect(-4,-4,8,8); ctx.restore();
+    ctx.lineWidth=3; ctx.strokeStyle='rgba(0,0,0,0.7)'; ctx.strokeText(f.text,0,1); ctx.fillStyle=good?'#ffe9a8':'#ffc2b8'; ctx.fillText(f.text,0,1);
+    ctx.restore(); });
+}
+// 승리·패배·무승부: 판이 끝나는 순간 화면 가운데 크게
+function drawEndingBanner(){ const E=G.ending; if(!E) return;
+  const age=END_DELAY-E.t, draw=E.draw||E.win==='draw', win=!draw && !!E.win, text=draw?'무승부':win?'승리!':'패배';
+  const k=Math.min(1,age/0.35), pop=k<1?0.4+1.0*k-0.25*Math.sin(k*Math.PI):1, cy=H*0.42, tn=performance.now()/1000;
+  ctx.save();
+  const band=ctx.createLinearGradient(0,cy-70,0,cy+70); band.addColorStop(0,'rgba(0,0,0,0)'); band.addColorStop(0.5,`rgba(0,0,0,${0.55*k})`); band.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=band; ctx.fillRect(0,cy-70,W,140);
+  if(win){ ctx.translate(W/2,cy); ctx.rotate(tn*0.4); for(let i=0;i<12;i++){ ctx.rotate(Math.PI/6); ctx.fillStyle=`rgba(255,215,110,${0.13*k})`; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-26,-260); ctx.lineTo(26,-260); ctx.closePath(); ctx.fill(); } }
+  ctx.restore(); ctx.save();
+  ctx.translate(W/2,cy); ctx.scale(pop,pop); ctx.globalAlpha=Math.min(1,k*1.5);
+  const fs=MOBILE?56:76; ctx.font=`900 ${fs}px "Pretendard","Noto Sans KR",system-ui,sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle';
+  const gr=ctx.createLinearGradient(0,-fs/2,0,fs/2);
+  if(win){ gr.addColorStop(0,'#fff6cf'); gr.addColorStop(0.5,'#ffd25a'); gr.addColorStop(1,'#c98a1c'); }
+  else if(draw){ gr.addColorStop(0,'#ffffff'); gr.addColorStop(1,'#b9c2cf'); }
+  else { gr.addColorStop(0,'#d9dee7'); gr.addColorStop(0.55,'#8e98a8'); gr.addColorStop(1,'#4d5563'); }
+  ctx.shadowColor=win?'rgba(255,190,60,0.8)':'rgba(0,0,0,0.6)'; ctx.shadowBlur=win?24:10;
+  ctx.lineWidth=fs*0.12; ctx.strokeStyle=win?'#5a3a08':'#1e2228'; ctx.strokeText(text,0,0); ctx.shadowBlur=0; ctx.fillStyle=gr; ctx.fillText(text,0,0);
+  ctx.restore();
 }
 // 범위 표시: 아직 쿨타임이 안 찼으면 흐리게, 다 찼으면 스킬 색으로 진하게
 // 지정형 스킬 목록 (새 지정형 스킬은 여기에 추가)
@@ -6349,7 +6457,7 @@ function readOpponent(dt){
   if(typeof pr.x==='number'){ o.rx=pr.x; o.ry=pr.y; }
   if(typeof pr.f==='number' && !o.dash && !o.leap) o.face=pr.f;
   if(typeof pr.hp==='number'){
-    if(pr.hp < o.hp-0.05){ o.hit=HIT_TIME; G.texts.push({x:o.x,y:o.y-o.r,label:fmt(o.hp-pr.hp),color:'#fff',t:0.8,max:0.8}); }
+    if(pr.hp < o.hp-0.05){ o.hit=HIT_TIME; sfx('hit',o.x,o.y,0.75); G.texts.push({x:o.x,y:o.y-o.r,label:fmt(o.hp-pr.hp),color:'#fff',t:0.8,max:0.8}); }
     else if(pr.hp > o.hp+3){ G.texts.push({x:o.x+4,y:o.y-o.r,label:'+'+fmt(pr.hp-o.hp),color:'#6dff7a',t:0.8,max:0.8}); }
     o.hp=pr.hp;
   }
@@ -6449,6 +6557,7 @@ function teamUpdate(dt){
   koUpdate(dt);
 }
 function killFighter(f){
+  sfx('death',f.x,f.y,0.8);
   G.fx.push({type:'deathPoof',x:f.x,y:f.y,r:f.r,t:0.7,max:0.7,seed:Math.random()*10,col:(f.c&&f.c.color)||'#888'});
   f.dead=true; f.held=false; f.extra=null; f.dash=null; f.leap=null; f.air=false; if(f===G.p) held=false;
   G.team.kills[f.team==='A'?'B':'A']++;
@@ -6457,7 +6566,10 @@ function killFighter(f){
   G.fx.push({type:'shock',x:f.x,y:f.y,r:f.r*4,t:0.3,max:0.3});
   if(f===G.p) G.shakeT=SHAKE_TIME*0.5;
   G.texts.push({x:f.x,y:f.y-f.r-6,label:f.c.name+' 쓰러짐',color:f.team==='A'?'#9fd0ff':'#ff9f9f',t:1.4,max:1.4});
+  pushFeed(f.team==='A' ? (f===G.p?'내 캐릭터가 쓰러졌어요':'아군 '+f.c.name+' 쓰러짐') : '적 '+f.c.name+' 처치!', f.team==='A'?'bad':'good');   // 전투 알림
 }
+// 전투 알림 (화면 위 가운데에 잠깐 떴다 사라짐)
+function pushFeed(text,kind){ if(!G) return; sfx(kind==='good'?'feedGood':'feedBad'); (G.feed||(G.feed=[])).push({text,kind,t:2.6,max:2.6}); if(G.feed.length>3) G.feed.shift(); }
 // 진짜 피해 (독구름): 피해 배수와 보호막을 무시
 function trueDamage(t,v){
   if(t.dead||G.ending) return;
@@ -6469,7 +6581,7 @@ function trueDamage(t,v){
 }
 function teamEnd(win, sub){
   G.ending={t:END_DELAY, win, sub}; G.shakeT=SHAKE_TIME; held=false; for(const f of G.fighters) f.held=false;
-  G.banner=0;
+  G.banner=0; setTimeout(()=>sfx(win==='draw'?'feedGood':win?'win':'lose'),250);
 }
 
 // ================= 3:3 녹아웃 =================
@@ -6519,7 +6631,7 @@ function koNextRound(pat){
   for(const f of G.fighters.slice()){ let np=f.patRaw; if(f.ai){ const opp=G.fighters.filter(q=>q.key!==f.key); np=randomPattern(f.key, opp[Math.floor(Math.random()*opp.length)].key); } freshFighter(f,0,0,np); }
   for(const k of ['zones','projs','fx','texts','parts','sparks','drops','waves','boom','delayed','totems','missiles','minions','clones','vortex','bolts','regen','soldiers','tornados','forests','whirls','tides']) G[k]=[];
   if(G.geo && G.geo.grid) grid=G.geo.grid.slice();   // 부서진 벽 되돌리기
-  koPlace(); K.t=0; K.phase='fight'; K.banner=null; G.banner=1.6; G.paused=false;
+  koPlace(); K.t=0; K.phase='fight'; K.banner=null; G.banner=1.6; G._sfxStart=0; G.paused=false;
   showScreen('game'); buildPatternBar(); cam.x=G.p.x; cam.y=G.p.y;
   running=true; last=performance.now(); requestAnimationFrame(loop);
 }
