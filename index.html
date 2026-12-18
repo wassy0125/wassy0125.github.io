@@ -464,7 +464,7 @@ body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.18-c</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.18-d</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -1539,6 +1539,15 @@ const cv=$('cv'); let ctx=cv.getContext('2d');
 const MAINCTX=ctx, TILT_MAX=60;
 let tiltDeg=0; try{ const v=parseFloat(localStorage.getItem('proto_tilt')); if(v>=0 && v<=TILT_MAX) tiltDeg=v; }catch(e){}
 let TILT_ON=false, UPRIGHT=0;
+// 졸라맨 3D 투영: d = 바닥 깊이 배율, h = 키 배율, zc = 높을수록 앞에 그림 (위에서 볼수록 머리가 위)
+// 로비 초상화 등 게임 밖에서는 예전 값(0.5, 0.92), 게임 화면에서는 기울기에 따라: 위에서(90°) 머리만 → 30°에서 예전 모습
+const SV={d:0.5,h:0.92,zc:0};
+function setStickView(on){ if(!on){ SV.d=0.5; SV.h=0.92; SV.zc=0; return; } const t=tiltDeg*Math.PI/180; SV.d=Math.cos(t); SV.h=Math.sin(t)*0.92/Math.sin(Math.PI/3); SV.zc=Math.max(0,SV.d-0.5)*4; }
+// 원근: 먼 쪽(화면 위)이 작아짐. 세계를 넓은 캔버스에 그린 뒤 가로줄마다 크기를 바꿔 옮겨 그림 · 30°에서 화면 맨 위가 약 76% 크기
+const PV={on:false, p:0, ox:0, oy:0, OW:0, OH:0, c:null, ctx:null, swapped:false};
+const persP=()=>0.45*Math.max(0,Math.sin(tiltDeg*Math.PI/180))/Math.sin(Math.PI/3);
+const pvSrcV=vd=>vd/(1+PV.p*vd);   // 화면 세로 위치(가운데 0, 위 -0.5) → 원래 그림의 세로 위치
+function pvToSrc(X,Y){ if(!PV.on) return {x:X,y:Y}; const v=pvSrcV((Y-H/2)/H), s=1/(1-PV.p*v); return {x:W/2+(X-W/2)/s, y:H/2+v*H}; }
 const tiltK=()=>Math.cos(tiltDeg*Math.PI/180);
 function setTilt(v,save){ tiltDeg=clamp(Math.round(v*10)/10,0,TILT_MAX); syncTiltUI(); if(save!==false){ try{ localStorage.setItem('proto_tilt',String(Math.round(tiltDeg))); }catch(e){} } }
 function syncTiltUI(){ const sl=$('tiltSl'), vl=$('tiltVal'); if(sl) sl.value=Math.round(tiltDeg/5)*5; if(vl){ const a=Math.round(90-tiltDeg); vl.textContent=(a>=90?'위에서 ':'')+'('+a+'°)'; } }
@@ -1549,7 +1558,7 @@ function upright(x,y,fn){ const k=tiltK(); if(!TILT_ON || UPRIGHT>0 || k>=0.999)
 const liftY=(feet,y)=>{ const k=tiltK(); return (!TILT_ON||k>=0.999) ? y : feet-(feet-y)/k; };
 { const P=CanvasRenderingContext2D.prototype;
   for(const nm of ['fillText','strokeText']){ const orig=P[nm];
-    P[nm]=function(t,x,y,mw){ if(this!==MAINCTX || !TILT_ON || UPRIGHT>0) return mw===undefined?orig.call(this,t,x,y):orig.call(this,t,x,y,mw);
+    P[nm]=function(t,x,y,mw){ if((this!==MAINCTX && this!==PV.ctx) || !TILT_ON || UPRIGHT>0) return mw===undefined?orig.call(this,t,x,y):orig.call(this,t,x,y,mw);
       const k=tiltK(); if(k>=0.999) return mw===undefined?orig.call(this,t,x,y):orig.call(this,t,x,y,mw);
       this.save(); this.translate(x,y); this.scale(1,1/k); const r=mw===undefined?orig.call(this,t,0,0):orig.call(this,t,0,0,mw); this.restore(); return r; }; } }   // let: 선택창 초상화를 그릴 때 잠깐 다른 캔버스로 바꿈
 let W=0,H=0;
@@ -1863,12 +1872,13 @@ function updatePlayerAim(release,tap){ const p=G.p;
       const d=release?AIM.tap:0.3; p.aimX=p.x+Math.cos(p.face)*d; p.aimY=p.y+Math.sin(p.face)*d; return; }
     const k=Math.min(1,(L-AIM.dead)/(AIM.Reff-AIM.dead)), d=AIM.near+k*(AIM.far-AIM.near);
     { const wy=dy/tiltK(), wl=Math.hypot(dx,wy); p.aimX=p.x+dx/wl*d; p.aimY=p.y+wy/wl*d; } return; }   // 기울기: 화면에서 끈 방향 = 게임 안 방향
-  p.aimX=cam.x+(mouse.x-W/2)/S; p.aimY=cam.y+(mouse.y-H/2)/S/tiltK(); }   // 기울기: 화면 세로 → 게임 세로로 되돌림
+  { const q=pvToSrc(mouse.x,mouse.y); p.aimX=cam.x+(q.x-W/2)/S; p.aimY=cam.y+(q.y-H/2)/S/tiltK(); } }   // 원근·기울기: 화면 → 게임 좌표   // 기울기: 화면 세로 → 게임 세로로 되돌림
 const camCentered=()=>MOBILE||camLock||spaceHeld;
 // 브롤스타즈처럼: 화면이 맵 밖을 비추지 않게 카메라를 맵 안에 가둠 (맵 끝 근처에선 캐릭터만 움직임)
 function clampCam(){ const hw=W/2/S, hh=H/2/S/tiltK(), mw=PLAY.x1-PLAY.x0, mh=PLAY.y1-PLAY.y0;
   cam.x = mw<=2*hw ? (PLAY.x0+PLAY.x1)/2 : clamp(cam.x, PLAY.x0+hw, PLAY.x1-hw);
-  cam.y = mh<=2*hh ? (PLAY.y0+PLAY.y1)/2 : clamp(cam.y, PLAY.y0+hh, PLAY.y1-hh); }
+  const pp=persP(), ht=pp>0.005?hh*2*0.5/(1-0.5*pp):hh, hb=pp>0.005?hh*2*0.5/(1+0.5*pp):hh;   // 원근: 위로는 더 멀리, 아래로는 덜 보임
+  cam.y = mh<=ht+hb ? PLAY.y0+(mh-ht-hb)/2+ht : clamp(cam.y, PLAY.y0+ht, PLAY.y1-hb); }
 function updateCamera(dt){
   const F=camFollow();
   if(camCentered()){ cam.x=F.x; cam.y=F.y; return; } // 화면 고정: 캐릭터 항상 가운데
@@ -3989,12 +3999,28 @@ function losClearP(x0,y0,x1,y1){ const d=Math.hypot(x1-x0,y1-y0), n=Math.max(1,M
   for(let i=1;i<=n;i++){ const t=i/n; if(circleHitsTerrain(x0+(x1-x0)*t,y0+(y1-y0)*t,0.95,true)) return false; } return true; }
 
 // ================= 그리기 =================
+// 원근: 넓은 캔버스 준비 → (세계 그리기) → 가로줄마다 크기를 바꿔 화면에 옮김
+function pvBegin(){ const p=persP(); PV.on=p>0.005; PV.p=p; if(!PV.on){ PV.ox=PV.oy=0; return; }
+  const vTop=-0.5/(1-0.5*p), sTop=1/(1-p*vTop), d=window.devicePixelRatio||1;
+  PV.ox=Math.ceil((W/sTop-W)/2)+2; PV.oy=Math.ceil((-vTop-0.5)*H)+2; PV.OW=W+2*PV.ox; PV.OH=H+PV.oy;
+  if(!PV.c){ PV.c=document.createElement('canvas'); PV.ctx=PV.c.getContext('2d'); }
+  const cw=Math.ceil(PV.OW*d), chh=Math.ceil(PV.OH*d); if(PV.c.width!==cw||PV.c.height!==chh){ PV.c.width=cw; PV.c.height=chh; }
+  PV.ctx.setTransform(d,0,0,d,PV.ox*d,PV.oy*d); ctx=PV.ctx; PV.swapped=true; }
+function pvEnd(){ if(!PV.swapped) return; ctx=MAINCTX; PV.swapped=false; if(!PV.on) return;
+  const d=window.devicePixelRatio||1, p=PV.p, step=2;
+  ctx.save(); ctx.imageSmoothingEnabled=true;
+  for(let y0=0;y0<H;y0+=step){ const y1=Math.min(H,y0+step), v0=pvSrcV((y0-H/2)/H), v1=pvSrcV((y1-H/2)/H), s=1/(1-p*(v0+v1)/2), sw=W/s;
+    ctx.drawImage(PV.c,(PV.ox+W/2-sw/2)*d,(PV.oy+H/2+v0*H)*d,sw*d,Math.max(0.5,(v1-v0)*H*d),0,y0,W,y1-y0+0.6); }
+  const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.45,W/2,H/2,Math.hypot(W,H)*0.6); vg.addColorStop(0,'rgba(20,10,0,0)'); vg.addColorStop(1,'rgba(20,10,0,0.32)'); ctx.fillStyle=vg; ctx.fillRect(0,0,W,H);   // 가장자리 어둡게
+  ctx.restore(); }
 function render(){
   const p=G.p, e=G.o, CF=camFollow();
   if(camCentered()){ cam.x=CF.x; cam.y=CF.y; } // 화면 고정: 그리는 순간 캐릭터를 정확히 중앙에
   clampCam();
   const sx=x=>(x-cam.x)*S+W/2, sy=y=>(y-cam.y)*S+H/2, PX=sx(p.x), PY=sy(p.y);
-  ctx.fillStyle='#4b5059'; ctx.fillRect(0,0,W,H);
+  if(PV.swapped){ ctx=MAINCTX; PV.swapped=false; }
+  setStickView(true); pvBegin();
+  ctx.fillStyle='#4b5059'; ctx.fillRect(-PV.ox,-PV.oy,PV.on?PV.OW:W,PV.on?PV.OH:H);
   ctx.save();
   const amp=Math.max(G.shakeT>0?SHAKE_PX*G.shakeT/SHAKE_TIME:0, G.impactT>0?IMPACT_PX*G.impactT/IMPACT_TIME:0);
   if(amp>0) ctx.translate((Math.random()*2-1)*amp,(Math.random()*2-1)*amp);
@@ -4712,7 +4738,7 @@ function render(){
       ctx.beginPath(); ctx.moveTo(X-r*1.6,Y); ctx.lineTo(X-r*0.5,Y); ctx.moveTo(X+r*0.5,Y); ctx.lineTo(X+r*1.6,Y); ctx.moveTo(X,Y-r*1.6); ctx.lineTo(X,Y-r*0.5); ctx.moveTo(X,Y+r*0.5); ctx.lineTo(X,Y+r*1.6); ctx.stroke();
       ctx.restore(); }
     if(t) copySparkle(t,sx,sy,1); for(const mk of [mkC,mkR]) if(mk && mk!==t) copySparkle(mk,sx,sy,0.85); }
-  upright(W/2,H/2,()=>{ const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.45,W/2,H/2,Math.hypot(W,H)*0.6); vg.addColorStop(0,'rgba(20,10,0,0)'); vg.addColorStop(1,'rgba(20,10,0,0.32)'); ctx.fillStyle=vg; ctx.fillRect(0,0,W,H); });   // 가장자리 어둡게 (분위기) · 기울여도 화면 전체에
+  if(!PV.on) upright(W/2,H/2,()=>{ const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.45,W/2,H/2,Math.hypot(W,H)*0.6); vg.addColorStop(0,'rgba(20,10,0,0)'); vg.addColorStop(1,'rgba(20,10,0,0.32)'); ctx.fillStyle=vg; ctx.fillRect(0,0,W,H); });   // 가장자리 어둡게 (분위기) · 기울여도 화면 전체에
   for(const f of G.fx){   // 바람의 심판 검기 (캐릭터 위)
     if(f.type==='wArc'){ const u=f.u, q=1-f.t/f.max, X=sx(u.x), Y=sy(u.y)-(u.z||0)*S, R=u.r*S*4.2, sd=Math.cos(u.face)>=0?1:-1;   // 바람의 심판: 머리 위에서 앞 아래로 크게 내려 긋는 검기
       const a0=-Math.PI/2-sd*0.5, a1=a0+sd*Math.min(1,q*1.25)*Math.PI*0.95, cyy=Y-u.r*S*1.6, al=Math.min(1,f.t/f.max*3);
@@ -4750,7 +4776,8 @@ function render(){
     ctx.save(); ctx.lineCap='round'; ctx.strokeStyle=`rgba(255,79,216,${a*0.5})`; ctx.lineWidth=b.sk.w*S; ctx.beginPath(); ctx.moveTo(sx(b.x0),sy(b.y0)); ctx.lineTo(sx(b.tx),sy(b.ty)); ctx.stroke();
     ctx.setLineDash([5,4]); ctx.strokeStyle=`rgba(255,79,216,${a})`; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(sx(b.tx),sy(b.ty),b.sk.r*S*(1.4-0.4*k),0,Math.PI*2); ctx.stroke(); ctx.restore(); }
   for(const u of [...G.fighters,...mobs]) if(!u.dead && !hid(u)){ const my=barTop(u)-(u.team?12:0); upright(sx(u.x),my,()=>drawMarks(u,sx(u.x),my)); }
-  ctx.restore(); TILT_ON=false; UPRIGHT=0;
+  ctx.restore(); TILT_ON=false; UPRIGHT=0; setStickView(false);
+  pvEnd();
   if(G.team) drawTeamHud();
 
   // 전투 시작 알림
@@ -5121,7 +5148,7 @@ function drawKong(m,x,y,r){   // 네 발로 걷는 킹콩: 두툼한 등·긴 �
   const mv=m._sx==null?0:Math.hypot(m.x-m._sx,m.y-m._sy); m._sx=m.x; m._sy=m.y; if(dt>0) m._walk=(m._walk||0)*0.8+Math.min(1,(mv/dt)/20)*0.2; m._wph=(m._wph||0)+mv*0.35;
   const w=m._walk||0, ph=m._wph||0, face=m.face||0, cf=Math.cos(face), sf=Math.sin(face), d=r*1.0, lw=Math.max(2,r*0.24), hit=m.hit>0;   // 판정 크기는 그대로, 그림만 크게
   const gap=(m.sk&&m.sk.gap)||0.9, atk=m.atkT>0?Math.max(0,(m.atkT-(gap-0.3))/0.3):0;   // 방금 때렸으면 오른 앞팔을 내리침
-  const footY=y+r*0.85, P=(q)=>{ const gx=q.a*cf-q.b*sf, gy=q.a*sf+q.b*cf; return {x:x+gx*d, y:footY+gy*d*0.5-q.c*d*0.92, z:gy}; };
+  const footY=y+r*0.85, P=(q)=>{ const gx=q.a*cf-q.b*sf, gy=q.a*sf+q.b*cf; return {x:x+gx*d, y:footY+gy*d*SV.d-q.c*d*SV.h, z:gy+q.c*SV.zc}; };
   const bob=Math.abs(Math.sin(ph))*0.08*w, shC={a:0.5,b:0,c:1.55+bob}, hpC={a:-0.55,b:0,c:1.05+bob}, head={a:1.05,b:0,c:1.6+bob};
   const ik2=(O,T,l1,l2,pole)=>{ const dx=T.a-O.a, dy=T.b-O.b, dz=T.c-O.c, D=Math.hypot(dx,dy,dz)||1e-6, Dc=Math.min(D,l1+l2-1e-4), ux=dx/D, uy=dy/D, uz=dz/D, xx=(l1*l1-l2*l2+Dc*Dc)/(2*Dc), hh=Math.sqrt(Math.max(0,l1*l1-xx*xx));
     let px=pole.a, py=pole.b, pz=pole.c; const pd=px*ux+py*uy+pz*uz; px-=pd*ux; py-=pd*uy; pz-=pd*uz; const pl=Math.hypot(px,py,pz)||1; return [{a:O.a+ux*xx+px/pl*hh, b:O.b+uy*xx+py/pl*hh, c:O.c+uz*xx+pz/pl*hh},{a:O.a+ux*Dc,b:O.b+uy*Dc,c:O.c+uz*Dc}]; };
@@ -5301,13 +5328,13 @@ function drawTerrain(sx,sy){
   const FS=Math.min(3, S*(window.devicePixelRatio||1)), key=[MAP,P.x0,P.y0,P.x1,P.y1,FS].join('|');
   if(!floorCache || floorCache.key!==key){ try{ floorCache=buildFloorCache(FS); floorCache.key=key; }catch(e){ floorCache=null; } }
   ctx.fillStyle='#1e1915'; ctx.fillRect(-W,-H/TK,W*3,H*3/TK);
-  if(floorCache){ const F=floorCache, vx0=cam.x-W/2/S, vy0=cam.y-H/2/S/TK;
-    const sx0=Math.max(0,(vx0-F.ox)*F.FS), sy0=Math.max(0,(vy0-F.oy)*F.FS), sw=Math.min(F.c.width-sx0,W/S*F.FS+2), sh=Math.min(F.c.height-sy0,H/S/TK*F.FS+2);
+  if(floorCache){ const F=floorCache, vx0=cam.x-(W/2+PV.ox)/S, vy0=cam.y-(H/2+PV.oy)/S/TK;
+    const sx0=Math.max(0,(vx0-F.ox)*F.FS), sy0=Math.max(0,(vy0-F.oy)*F.FS), sw=Math.min(F.c.width-sx0,(W+2*PV.ox)/S*F.FS+2), sh=Math.min(F.c.height-sy0,(H+PV.oy)/S/TK*F.FS+2);
     if(sw>0&&sh>0) ctx.drawImage(F.c,sx0,sy0,sw,sh,sx(F.ox+sx0/F.FS),sy(F.oy+sy0/F.FS),sw/F.FS*S,sh/F.FS*S); }
-  const c0=Math.max(0,Math.floor((cam.x-W/2/S)/CELL)-1), c1=Math.min(GN-1,Math.floor((cam.x+W/2/S)/CELL)+1);
-  const r0=Math.max(0,Math.floor((cam.y-H/2/S/TK)/CELL)-1), r1=Math.min(GN-1,Math.floor((cam.y+H/2/S/TK)/CELL)+2);
+  const c0=Math.max(0,Math.floor((cam.x-(W/2+PV.ox)/S)/CELL)-1), c1=Math.min(GN-1,Math.floor((cam.x+(W/2+PV.ox)/S)/CELL)+1);
+  const r0=Math.max(0,Math.floor((cam.y-(H/2+PV.oy)/S/TK)/CELL)-1), r1=Math.min(GN-1,Math.floor((cam.y+H/2/S/TK)/CELL)+2);
   const at=(x,y)=>(x<0||y<0||x>=GN||y>=GN||outCell(x,y))?-1:grid[y*GN+x];
-  const C=CELL*S, HT=C*0.55*(1+(1-TK)*1.6)/TK;   // 기울일수록 벽 옆면이 높게 보임
+  const C=CELL*S, HT=C*1.14*Math.sin(tiltDeg*Math.PI/180)/TK;   // 벽 높이: 위에서(90°)는 윗면만, 눕힐수록 옆면이 보임   // 기울일수록 벽 옆면이 높게 보임
   // 1) 강: 돌 둑 + 깊은 물 + 물결 + 물가 거품
   for(let cy=r0;cy<=r1;cy++)for(let cx=c0;cx<=c1;cx++){ if(at(cx,cy)!==T_WATER) continue; const X=sx(cx*CELL), Y=sy(cy*CELL);
     const w=0.5+0.5*Math.sin(tNow*1.3+cx*0.55+cy*0.35), deep=(at(cx,cy-1)===T_WATER&&at(cx,cy+1)===T_WATER&&at(cx-1,cy)===T_WATER&&at(cx+1,cy)===T_WATER)?1:0;
@@ -5429,7 +5456,7 @@ const STICK_STYLE={
   aqua:{hair:'#1d3f8a', hairDk:'#12295c', hairLong:true, robe:'#2f5fb8', robeDk:'#1b3a7a', emb:'#f2c230', embDk:'#a8770c', weapon:'glaive', swing:'fan', barH:2.6, poses:{fan:1,aChain:1,aPull:1}},
 };
 const isStick=u=>!!(u && STICK_KEYS[u.key]);
-const stickH=u=>isStick(u)?u.r*S*((STICK_STYLE[u.key]||{}).barH||2.0)*(1+(((STICK_STYLE[u.key]||{}).giantScale||1)-1)*1.7*(u._gE||0)):0;   // 변신으로 커지면 체력바도 그만큼 위로   // 머리(·무기) 위로 체력바를 올림   // 키가 커진 만큼 체력바를 위로
+const stickH=u=>isStick(u)?(0.25+0.75*SV.h/0.92)*u.r*S*((STICK_STYLE[u.key]||{}).barH||2.0)*(1+(((STICK_STYLE[u.key]||{}).giantScale||1)-1)*1.7*(u._gE||0)):0;   // 변신으로 커지면 체력바도 그만큼 위로   // 머리(·무기) 위로 체력바를 올림   // 키가 커진 만큼 체력바를 위로
 // 3D 뼈대 졸라맨: 관절을 (앞, 옆, 위) 좌표로 계산 → 바라보는 각도만큼 돌림 → 위에서 비스듬히 내려다본 화면에 투영
 // 단위 d = 머리 지름 = 몸통 길이 = 다리 길이 (1:1:1)
 function drawStick(u,x,y,r,face,hit){ return upright(x,y+r*1.05,()=>drawStick0(u,x,y,r,face,hit)); }
@@ -5684,9 +5711,9 @@ function drawStick0(u,x,y,r,face,hit){
   const kL=LL.mid, fL=LL.tip, kR=LR.mid, fR=LR.tip, eL=AL.mid, hL=AL.tip, eR=AR.mid, hR=AR.tip;
   // ---- 투영: 바라보는 방향으로 돌리고 (앞→face), 높이는 화면 위쪽으로
   const cf=Math.cos(face), sf=Math.sin(face), footY=y+r*0.95;
-  const sink=sub*3.0*d*0.92 - (flying&&!roll?((ST.flyLift||1.0)+0.12*Math.sin(now*3))*d*0.92:0);
+  const sink=sub*3.0*d*SV.h - (flying&&!roll?((ST.flyLift||1.0)+0.12*Math.sin(now*3))*d*SV.h:0);
   if(roll){ u._rollA=(u._rollA||0)+mv*0.13; } const rA=roll?u._rollA:0, rc=Math.cos(rA), rs=Math.sin(rA), pvA=0.3, pvC=hipY+0.25, pvTo=1.0;   // 구르기: 옆축으로 회전
-  const P=(q0)=>{ const q=roll?{a:pvA+(q0.a-pvA)*rc+(q0.c-pvC)*rs, b:q0.b, c:pvTo-(q0.a-pvA)*rs+(q0.c-pvC)*rc}:q0; const gx=q.a*cf-q.b*sf, gy=q.a*sf+q.b*cf; return {x:x+gx*d, y:footY+sink+gy*d*0.5-q.c*d*0.92, z:gy}; };   // 깊이(화면 위아래)는 반으로 눌러 보임 — 위·아래로 기울어도 몸이 늘어나거나 찌그러지지 않게   // z: 화면 아래쪽일수록 카메라에 가까움
+  const P=(q0)=>{ const q=roll?{a:pvA+(q0.a-pvA)*rc+(q0.c-pvC)*rs, b:q0.b, c:pvTo-(q0.a-pvA)*rs+(q0.c-pvC)*rc}:q0; const gx=q.a*cf-q.b*sf, gy=q.a*sf+q.b*cf; return {x:x+gx*d, y:footY+sink+gy*d*SV.d-q.c*d*SV.h, z:gy+q.c*SV.zc}; };   // 깊이(화면 위아래)는 반으로 눌러 보임 — 위·아래로 기울어도 몸이 늘어나거나 찌그러지지 않게   // z: 화면 아래쪽일수록 카메라에 가까움
   const J={hipC:P(hipC), hipL:P(hipL), hipR:P(hipR), kL:P(kL), kR:P(kR), fL:P(fL), fR:P(fR), sh:P(sh), aL0:P(aL0), aR0:P(aR0), eL:P(eL), eR:P(eR), hL:P(hL), hR:P(hR), head:P(head)};
   const zz=(...q)=>q.reduce((t,o)=>t+o.z,0)/q.length;
   const segs=[
@@ -6105,7 +6132,7 @@ function drawGhostForm(u,x,y,r,face,hit){   // 고스트: 졸라맨 대신 동�
   let tgt=u._yaw==null?face:u._yaw; if(A) tgt=A.face; else if(spd>8 && !u.kb) tgt=Math.atan2(mvy,mvx);
   if(u._yaw==null||A) u._yaw=tgt; else { const df=Math.atan2(Math.sin(tgt-u._yaw),Math.cos(tgt-u._yaw)); u._yaw+=Math.sign(df)*Math.min(Math.abs(df),10*dt); }
   const yaw=u._yaw, cf=Math.cos(yaw), sf=Math.sin(yaw), d=r*1.25, footY=y+r*0.95, bob=0.12*Math.sin(now*2.6), lunge=A?Math.sin(Math.min(1,k)*Math.PI)*0.35:0;
-  const P=(q)=>{ const gx=q.a*cf-q.b*sf, gy=q.a*sf+q.b*cf; return {x:x+gx*d, y:footY+gy*d*0.5-q.c*d*0.92, z:gy}; };
+  const P=(q)=>{ const gx=q.a*cf-q.b*sf, gy=q.a*sf+q.b*cf; return {x:x+gx*d, y:footY+gy*d*SV.d-q.c*d*SV.h, z:gy+q.c*SV.zc}; };
   const fill=hit>0?'#ffb3b3':ST.fill, edge=hit>0?'#e02424':ST.edge, lw=Math.max(1.5,r*0.21);
   const head={a:0.05+lunge, b:0, c:1.95+bob}, HR=d*0.62;
   // 꼬리 척추: 머리 밑에서 뒤로 흘러내리며 끝으로 갈수록 가늘어짐 (움직일수록 더 뒤로 날림)
@@ -6903,7 +6930,7 @@ function drawTower(tw,sx,sy,now){
 }
 function drawTowerBody(tw,X,Y,R,team,hit,now){
   // 기둥 (위로 솟은 원통)
-  const Hh=R*2.1, top=Y-Hh;
+  const Hh=R*2.1*Math.min(1,Math.sin(tiltDeg*Math.PI/180)/Math.sin(Math.PI/3)), top=Y-Hh;   // 위에서 볼수록 기둥이 짧아 보임
   const g=ctx.createLinearGradient(X-R*0.75,0,X+R*0.75,0); g.addColorStop(0,'#a59c86'); g.addColorStop(0.45,'#d9d0b8'); g.addColorStop(1,'#7d7564');
   ctx.fillStyle=hit?'#fff':g; ctx.beginPath(); ctx.moveTo(X-R*0.72,Y); ctx.lineTo(X-R*0.58,top); ctx.lineTo(X+R*0.58,top); ctx.lineTo(X+R*0.72,Y); ctx.closePath(); ctx.fill();
   ctx.strokeStyle='rgba(60,54,42,0.55)'; ctx.lineWidth=1; for(let k=1;k<4;k++){ const yy=Y-Hh*k/4, w=R*(0.72-0.14*k/4); ctx.beginPath(); ctx.moveTo(X-w,yy); ctx.lineTo(X+w,yy); ctx.stroke(); }   // 돌 이음매
