@@ -464,7 +464,7 @@ body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.18-d</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.18-e</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -562,10 +562,6 @@ body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3
     <input type="range" id="zoomSl" class="rng" min="0" max="5" step="1" value="0">
     <div class="ticks"><span>1</span><span>1.1</span><span>1.2</span><span>1.3</span><span>1.4</span><span>1.5</span></div>
     <p class="sub">게임 화면을 크게 볼수록 한 화면에 보이는 범위는 좁아져요.</p>
-    <div class="row" style="margin-top:18px"><span>시점 기울기</span><span class="val" id="tiltVal">위에서 (90°)</span></div>
-    <input type="range" id="tiltSl" class="rng" min="0" max="60" step="5" value="0">
-    <div class="ticks"><span>90°</span><span></span><span>60°</span><span></span><span>30°</span></div>
-    <p class="sub">게임 중 PC는 마우스 휠, 휴대폰은 화면 정중앙을 한 손가락으로 위아래로 끌어서 바꿀 수 있어요.</p>
     <div class="row" style="margin-top:18px"><span>효과음</span><span class="val" id="sfxVal">60%</span></div>
     <input type="range" id="sfxSl" class="rng" min="0" max="10" step="1" value="6">
     <div class="row" style="margin-top:18px"><span>체력·피해 숫자 표시</span><button class="tgl on" id="numBtn">켜짐</button></div>
@@ -1522,7 +1518,6 @@ $('padSens').addEventListener('input',()=>{ padSens=SENS[+$('padSens').value]||1
 const ZOOMS=[1,1.1,1.2,1.3,1.4,1.5]; let zoomMult=1; try{ const v=parseFloat(localStorage.getItem('proto_zoom')); if(ZOOMS.includes(v)) zoomMult=v; }catch(e){}
 function applyZoom(){ S=S_BASE*zoomMult; try{ if(G) clampCam(); }catch(e){} }
 function syncZoomUI(){ $('zoomSl').value=ZOOMS.indexOf(zoomMult); $('zoomVal').textContent=zoomMult+'배'; }
-$('tiltSl').addEventListener('input',()=>setTilt(+$('tiltSl').value));
 $('zoomSl').addEventListener('input',()=>{ zoomMult=ZOOMS[+$('zoomSl').value]||1; try{ localStorage.setItem('proto_zoom',zoomMult); }catch(e){} syncZoomUI(); applyZoom(); });
 applyZoom(); syncZoomUI();
 $('settingsClose').onclick=()=>$('settings').classList.remove('on');
@@ -1537,7 +1532,7 @@ const cv=$('cv'); let ctx=cv.getContext('2d');
 // tiltDeg 0 = 위에서 내려다봄(90°) ~ 60 = 30°까지 눕힘 · 바닥은 세로로 cos(tiltDeg)배로 눌리고, 캐릭터·벽·글자·체력바는 서 있게 그림
 // 게임 판정(거리·충돌)은 그대로 게임 거리 기준
 const MAINCTX=ctx, TILT_MAX=60;
-let tiltDeg=0; try{ const v=parseFloat(localStorage.getItem('proto_tilt')); if(v>=0 && v<=TILT_MAX) tiltDeg=v; }catch(e){}
+const VIEW_TILT=10; let tiltDeg=VIEW_TILT;   // 시야 80° 고정 (조절 기능 없음)
 let TILT_ON=false, UPRIGHT=0;
 // 졸라맨 3D 투영: d = 바닥 깊이 배율, h = 키 배율, zc = 높을수록 앞에 그림 (위에서 볼수록 머리가 위)
 // 로비 초상화 등 게임 밖에서는 예전 값(0.5, 0.92), 게임 화면에서는 기울기에 따라: 위에서(90°) 머리만 → 30°에서 예전 모습
@@ -1545,7 +1540,7 @@ const SV={d:0.5,h:0.92,zc:0};
 function setStickView(on){ if(!on){ SV.d=0.5; SV.h=0.92; SV.zc=0; return; } const t=tiltDeg*Math.PI/180; SV.d=Math.cos(t); SV.h=Math.sin(t)*0.92/Math.sin(Math.PI/3); SV.zc=Math.max(0,SV.d-0.5)*4; }
 // 원근: 먼 쪽(화면 위)이 작아짐. 세계를 넓은 캔버스에 그린 뒤 가로줄마다 크기를 바꿔 옮겨 그림 · 30°에서 화면 맨 위가 약 76% 크기
 const PV={on:false, p:0, ox:0, oy:0, OW:0, OH:0, c:null, ctx:null, swapped:false};
-const persP=()=>0.45*Math.max(0,Math.sin(tiltDeg*Math.PI/180))/Math.sin(Math.PI/3);
+const persP=()=>0;   // 원근 없음
 const pvSrcV=vd=>vd/(1+PV.p*vd);   // 화면 세로 위치(가운데 0, 위 -0.5) → 원래 그림의 세로 위치
 function pvToSrc(X,Y){ if(!PV.on) return {x:X,y:Y}; const v=pvSrcV((Y-H/2)/H), s=1/(1-PV.p*v); return {x:W/2+(X-W/2)/s, y:H/2+v*H}; }
 const tiltK=()=>Math.cos(tiltDeg*Math.PI/180);
@@ -1844,20 +1839,6 @@ if(MOBILE){ document.addEventListener('touchend', aimEnd); document.addEventList
   document.addEventListener('touchmove', e=>{ if(AIM.id===null) return; for(const t of e.changedTouches) if(t.identifier===AIM.id){ const q=toLocal(t.clientX,t.clientY); AIM.x=AIM.ox+(q.x-AIM.sx); AIM.y=AIM.oy+(q.y-AIM.sy); AIM.maxL=Math.max(AIM.maxL,Math.hypot(AIM.x-AIM.ox,AIM.y-AIM.oy)); aimUI(); } },{passive:true});
   const mEndDoc=e=>{ for(const t of e.changedTouches) if(t.identifier===STK.id){ STK.id=null; STK.on=false; stickUI(); } };
   document.addEventListener('touchend', mEndDoc); document.addEventListener('touchcancel', mEndDoc); }
-// 시점 기울기 조작: PC 마우스 휠(아래로 = 눕힘), 휴대폰 화면 정중앙에서 한 손가락 위아래 끌기(위로 = 눕힘)
-cv.addEventListener('wheel',e=>{ if(!G||!running) return; e.preventDefault(); setTilt(tiltDeg+(e.deltaY>0?5:-5)); },{passive:false});
-const TG={id:null, y:0, d0:0};
-const tiltZoneR=()=>Math.min(W,H)*0.16;   // 정중앙 원 (짧은 변의 16%)
-if(MOBILE){
-  document.addEventListener('touchstart',e=>{ if(!G||!running||TG.id!==null||!$('game').classList.contains('on')) return;
-    const t=e.changedTouches[0]; if(!t || t.identifier===STK.id || t.identifier===AIM.id) return;
-    if(e.target && e.target.closest && e.target.closest('button,#skillPad,#gSetBtn,#exitBtn,.modal')) return;   // 버튼은 그대로
-    const q=toLocal(t.clientX,t.clientY); if(Math.hypot(q.x-W/2,q.y-H/2)>tiltZoneR()) return;
-    TG.id=t.identifier; TG.y=q.y; TG.d0=tiltDeg; e.stopPropagation(); e.preventDefault(); },{passive:false,capture:true});
-  document.addEventListener('touchmove',e=>{ if(TG.id===null) return; for(const t of e.changedTouches) if(t.identifier===TG.id){ const q=toLocal(t.clientX,t.clientY); setTilt(TG.d0-(q.y-TG.y)*0.35,false); e.stopPropagation(); } },{passive:true,capture:true});
-  const tgEnd=e=>{ if(TG.id===null) return; for(const t of e.changedTouches) if(t.identifier===TG.id){ TG.id=null; setTilt(tiltDeg); e.stopPropagation(); } };
-  document.addEventListener('touchend',tgEnd,{capture:true}); document.addEventListener('touchcancel',tgEnd,{capture:true});
-}
 let mouseIn=true;
 document.addEventListener('mouseout', e=>{ if(!e.relatedTarget) mouseIn=false; });
 document.addEventListener('mouseover', ()=>{ mouseIn=true; });
