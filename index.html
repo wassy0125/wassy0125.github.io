@@ -43,6 +43,8 @@ button.modeCard:hover{border-color:var(--accent)}
 .modeCard .mS{font-size:13px;color:var(--muted)}
 .modeCard.m1{border-color:var(--accent)}
 .modeCard.m3 .mT{color:#3f6fc9}
+.modeCard .mT,.modeCard .mS{word-break:keep-all}
+.modeCard.m3 .mT{white-space:nowrap;letter-spacing:-0.5px}
 .mBtns{display:flex;flex-direction:column;gap:6px;margin-top:auto}
 .mBtns button{min-height:40px;border-radius:10px;font-size:15px;font-weight:800;border:2px solid var(--accent);background:var(--panel)}
 .mBtns button:first-child{background:var(--accent);color:var(--accentInk)}
@@ -462,7 +464,7 @@ body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.07-m</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.18-a</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -479,6 +481,8 @@ body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3
     <div class="modeCard m1"><div class="mT">1:1</div><div class="mS">한 명씩 맞붙는 결투</div>
       <div class="mBtns"><button id="m1ai">컴퓨터와</button><button id="m1pvp">친구와 (PVP)</button></div></div>
     <button class="modeCard m3" id="m3ko"><div class="mT">3:3 녹아웃</div><div class="mS">3판 2선승 팀전 · 맵 3종</div></button>
+    <button class="modeCard m3" id="m3cap"><div class="mT">3:3 거점 점령</div><div class="mS">가운데 거점을 지켜 100점 먼저 · 3분</div></button>
+    <button class="modeCard m3" id="m3tow"><div class="mT">3:3 타워 부수기</div><div class="mS">상대 타워를 먼저 부수기 · 3분</div></button>
     <button class="modeCard mt" id="mTrain"><div class="mT">훈련장</div><div class="mS">허수아비로 스킬 연습</div></button>
   </div>
   <button class="close" id="modeClose">닫기</button>
@@ -1348,6 +1352,8 @@ $('oppClose').onclick=()=>$('oppPick').classList.remove('on');
 $('oppPick').addEventListener('click',e=>{ if(e.target.id==='oppPick') $('oppPick').classList.remove('on'); });
 $('m1pvp').onclick=()=>{ closeMode(); goFullscreen(); openWaiting(); };
 $('m3ko').onclick=()=>{ closeMode(); goFullscreen(); openTeamMatching('ko3'); };
+$('m3cap').onclick=()=>{ closeMode(); goFullscreen(); openTeamMatching('cap3'); };
+$('m3tow').onclick=()=>{ closeMode(); goFullscreen(); openTeamMatching('tow3'); };
 $('mTrain').onclick=()=>{ closeMode(); goFullscreen(); openSetup(null, false, true); };
 $('backBtn').onclick=()=>{ $('result').classList.remove('on'); showScreen('lobby'); if(net.st!=='idle') netIdle(); };
 $('exitBtn').addEventListener('mousedown',e=>e.preventDefault());
@@ -2111,7 +2117,7 @@ function foeUnits(u){
   for(const c of G.clones) if(!c.dead && teamOf(c)!==tm) a.push(c);
   return a.filter(t=>!allyOf(t,u));
 }
-function foesOf(u){ const a=foeUnits(u), tm=teamOf(u); for(const t of G.totems) if(!t.dead && teamOf(t)!==tm) a.push(t); for(const t of (G.soldiers||[])) if(!t.dead && teamOf(t)!==tm) a.push(t); return a; }   // 모래 병사(체력 있음)도 공격받음
+function foesOf(u){ const a=foeUnits(u), tm=teamOf(u); for(const t of G.totems) if(!t.dead && teamOf(t)!==tm) a.push(t); for(const t of (G.soldiers||[])) if(!t.dead && teamOf(t)!==tm) a.push(t); for(const t of (G.towers||[])) if(!t.dead && t.team!==tm) a.push(t); return a; }   // 모래 병사(체력 있음)·타워도 공격받음
 function nearestFoe(u,x,y,pred){ let best=null,bd=Infinity; for(const t of foeUnits(u)){ if(pred && !pred(t)) continue; const d=Math.hypot(t.x-x,t.y-y); if(d<bd){ bd=d; best=t; } } return best; }
 const curSkill=u=>u.c.skills[u.pat[u.pi]];
 const xOn=u=>!!(u.extra && u.extra.k===u.pat[u.pi]);   // 처치 보너스(extra)는 그 스킬 버튼을 눌렀을 때만 (다른 스킬은 평소대로)
@@ -4712,7 +4718,7 @@ function render(){
     const k=Math.min(1,G.banner/0.4);
     ctx.globalAlpha=k; ctx.font='900 44px "Pretendard","Noto Sans KR",system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
     ctx.lineWidth=6; ctx.strokeStyle='rgba(0,0,0,0.55)'; ctx.strokeText('전투 시작!',W/2,H*0.32); ctx.fillStyle='#fff'; ctx.fillText('전투 시작!',W/2,H*0.32);
-    if(G.ko && G.geo && G.geo.name){ ctx.font='800 20px "Pretendard","Noto Sans KR",system-ui,sans-serif'; ctx.lineWidth=4; const m='맵: '+G.geo.name+' · '+G.geo.sub; ctx.strokeText(m,W/2,H*0.32+40); ctx.fillText(m,W/2,H*0.32+40); }
+    if(G.team && G.geo && G.geo.name){ ctx.font='800 20px "Pretendard","Noto Sans KR",system-ui,sans-serif'; ctx.lineWidth=4; const m='맵: '+G.geo.name+' · '+G.geo.sub; ctx.strokeText(m,W/2,H*0.32+40); ctx.fillText(m,W/2,H*0.32+40); }
     ctx.globalAlpha=1;
   }
   drawFeed(); drawEndingBanner();
@@ -6513,7 +6519,7 @@ function readOpponent(dt){
 // 3:3 녹아웃: 3판 2선승, 라운드 중 부활 없음, 60초 뒤 독구름(초당 10)이 가장자리부터 좁혀 옴
 const KO={n:3, map:1000, w:600, poisonAt:60, poisonDps:10, poisonSpeed:7, poisonMin:45, wins:2, between:10, roundEnd:2.2};
 const isTeamMode=()=>!!(G&&G.team);
-const MODE_NAME={ko3:'3:3 녹아웃'};
+const MODE_NAME={ko3:'3:3 녹아웃', cap3:'3:3 거점 점령', tow3:'3:3 타워 부수기'};
 
 // ---------- 공통: 캐릭터 만들기 ----------
 function teamFighter(id,team,key,pat,x,y,human){
@@ -6542,7 +6548,8 @@ function startTeamBattle(mode, roster){
      zones:[],projs:[],fx:[],texts:[],parts:[],sparks:[],drops:[],waves:[],boom:[],delayed:[],totems:[],totemId:0,missiles:[],minions:[],minionId:0,clones:[],vortex:[],bolts:[],regen:[],
      time:0,shakeT:0,impactT:0,ending:null,over:false,banner:1.6, geo};
   rebuildIdx();
-  G.ko={round:1, wins:{A:0,B:0}, t:0, phase:'fight', endT:0, draws:0}; koPlace();
+  if(mode==='ko3'){ G.ko={round:1, wins:{A:0,B:0}, t:0, phase:'fight', endT:0, draws:0}; koPlace(); }
+  else objStart(mode);
   SU=null; held=false; spaceHeld=false; touchId=null; cam.x=G.p.x; cam.y=G.p.y;
   $('result').classList.remove('on'); showScreen('game'); buildPatternBar(); syncCamUI(); syncTeamHud();
   running=true; last=performance.now(); requestAnimationFrame(loop);
@@ -6563,13 +6570,14 @@ function teamUpdate(dt){
   if(G.ending) return;
   // 쓰러짐
   for(const f of G.fighters) if(!f.dead && f.hp<=0 && !f.linked) killFighter(f);
-  koUpdate(dt);
+  if(G.obj) objUpdate(dt); else koUpdate(dt);
 }
 function killFighter(f){
   sfx('death',f.x,f.y,0.8);
   G.fx.push({type:'deathPoof',x:f.x,y:f.y,r:f.r,t:0.7,max:0.7,seed:Math.random()*10,col:(f.c&&f.c.color)||'#888'});
   f.dead=true; f.held=false; f.extra=null; f.dash=null; f.leap=null; f.air=false; if(f===G.p) held=false;
   G.team.kills[f.team==='A'?'B':'A']++;
+  if(G.obj) f.respT=OBJ.respawn;   // 거점·타워: 5초 뒤 자기 진영에서 부활
   const cols=[hexRgb(f.c.color),'255,90,70','255,200,80','255,255,255'];
   for(let i=0;i<40;i++){ const t=Math.random()*Math.PI*2, sp=30+Math.random()*90; G.boom.push({x:f.x,y:f.y,vx:Math.cos(t)*sp,vy:Math.sin(t)*sp,size:1+Math.random()*2,color:cols[i%cols.length],t:0.3+Math.random()*0.25,max:0.55}); }
   G.fx.push({type:'shock',x:f.x,y:f.y,r:f.r*4,t:0.3,max:0.3});
@@ -6600,7 +6608,7 @@ function koPlace(){
     const x=f.team==='A'?s[0]:MAP-s[0], y=f.team==='A'?s[1]:MAP-s[1], sp=freeSpotNear(x,y,f.r); f.x=sp.x; f.y=sp.y; f.aimX=f.x; f.aimY=f.y; f.goalX=f.x; f.goalY=f.y;
     f.face = f.team==='A'?-Math.PI/2:Math.PI/2; });
 }
-function koPoisonMargin(){ const K=G.ko; if(K.t<KO.poisonAt) return 0; return Math.min((K.t-KO.poisonAt)*KO.poisonSpeed, (PLAY.y1-PLAY.y0)/2-KO.poisonMin); }   // 세로 기준 여백
+function koPoisonMargin(){ const K=G.ko; if(!K || K.t<KO.poisonAt) return 0; return Math.min((K.t-KO.poisonAt)*KO.poisonSpeed, (PLAY.y1-PLAY.y0)/2-KO.poisonMin); }   // 세로 기준 여백
 const poisonBox=()=>{ const m=koPoisonMargin(), k=(PLAY.x1-PLAY.x0)/(PLAY.y1-PLAY.y0), mx=Math.min(m*k,(PLAY.x1-PLAY.x0)/2-KO.poisonMin*k); return {m, x0:PLAY.x0+mx, x1:PLAY.x1-mx, y0:PLAY.y0+m, y1:PLAY.y1-m}; };   // 가로는 맵 비율만큼
 const inPoison=(x,y)=>{ const b=poisonBox(); return b.m>0 && (x<b.x0||y<b.y0||x>b.x1||y>b.y1); };
 const playCX=()=>(PLAY.x0+PLAY.x1)/2, playCY=()=>(PLAY.y0+PLAY.y1)/2;
@@ -6682,12 +6690,14 @@ function koConnected(){ const s=floodFrom(KO_SPAWN_A[1][0],KO_SPAWN_A[1][1]); re
 function visibleEnemyFighters(u,R){ return G.fighters.filter(f=>!f.dead && f.team!==u.team && !isHidden(f) && !f.air && Math.hypot(f.x-u.x,f.y-u.y)<=R); }
 function pickFighter(u,list){ let best=null, bs=Infinity; for(const f of list){ const d=Math.hypot(f.x-u.x,f.y-u.y), sc=d*(0.6+0.4*f.hp/f.maxHp); if(sc<bs){ bs=sc; best=f; } } return best; }
 function teamAiTarget(u,dt){
+  if(G.obj) return objAiTarget(u);
   const vis=visibleEnemyFighters(u,9999); return vis.length ? pickFighter(u,vis) : null;
 }
 function aiKeepHolding(u){ if(!u.held && !(u.stun>0) && !u.dash && !u.leap) startHold(u); u.holdT=0; }   // 이동만: 장전은 계속 0으로
 function teamAiIdle(u,dt){
   const A=u.ai;
   aiKeepHolding(u);
+  if(G.obj){ const g=objAiIdleGoal(u); u.goalX=g.x; u.goalY=g.y; return; }
   let gx=A.lx!=null&&A.t&&!A.t.dead?A.lx:MAP/2, gy=A.lx!=null&&A.t&&!A.t.dead?A.ly:MAP/2;
   if(!A.t || A.t.dead){ const foes=G.fighters.filter(f=>!f.dead && f.team!==u.team); if(foes.length){ const f=foes[0]; gx=(f.x+MAP/2)/2; gy=(f.y+MAP/2)/2; } }
   if(inPoison(u.x,u.y)||inPoison(gx,gy)){ gx=MAP/2; gy=MAP/2; }
@@ -6699,8 +6709,9 @@ function teamAiAdjustGoal(u,gx,gy,t){
 
 // ================= 팀전 그리기 =================
 const TEAM_COL={A:'#3f8ff5', B:'#e0473f', N:'#9b6bff'};
-function drawTeamGround(sx,sy){}
+function drawTeamGround(sx,sy){ if(G.obj) drawObjGround(sx,sy); }
 function drawTeamOverlay(sx,sy){
+  if(G.obj) drawObjOverlay(sx,sy);
   // 독구름
   if(G.team.mode==='ko3'){ const b=poisonBox(); if(b.m>0){ ctx.fillStyle='rgba(120,200,60,0.32)'; const P=PLAY;
       ctx.fillRect(sx(P.x0),sy(P.y0),(P.x1-P.x0)*S,(b.y0-P.y0)*S); ctx.fillRect(sx(P.x0),sy(b.y1),(P.x1-P.x0)*S,(P.y1-b.y1)*S); ctx.fillRect(sx(P.x0),sy(b.y0),(b.x0-P.x0)*S,(b.y1-b.y0)*S); ctx.fillRect(sx(b.x1),sy(b.y0),(P.x1-b.x1)*S,(b.y1-b.y0)*S);
@@ -6720,6 +6731,7 @@ function drawTeamHud(){
     if(K.banner){ const k=Math.min(1,K.endT/0.3); ctx.globalAlpha=Math.min(1,k); hudText(K.banner.text,W/2,H*0.32,40,K.result==='A'?'#9fd0ff':K.result==='B'?'#ff9f95':'#fff'); ctx.globalAlpha=1; }
     if(G.p.dead && K.phase==='fight') hudText('쓰러졌어요 · 팀원을 지켜보는 중',W/2,H*0.2,16,'#fff');
   }
+  if(G.obj) drawObjHud(top);
 }
 function drawRoster(x,y){
   const L=[...G.fighters.filter(f=>f.team==='A'),...G.fighters.filter(f=>f.team==='B')];
@@ -6727,6 +6739,163 @@ function drawRoster(x,y){
   L.forEach((f,i)=>{ const yy=y+i*17+(f.team==='B'?8:0); ctx.fillStyle='rgba(18,22,30,0.6)'; ctx.fillRect(x,yy-7,PORTRAIT?150:190,14);
     ctx.fillStyle=f.dead?'rgba(120,120,120,0.6)':(f.team==='A'?'#3f8ff5':'#e0473f'); ctx.fillRect(x+1,yy-6,46*Math.max(0,f.hp/f.maxHp),12);
     ctx.fillStyle=f.dead?'#8a8f99':'#fff'; ctx.fillText((f===G.p?'나 · ':'')+f.c.name+(f.dead?' (쓰러짐)':''),x+52,yy); });
+}
+// ================= 3:3 거점 점령 · 3:3 타워 부수기 =================
+// 공통: 3분, 쓰러지면 5초 뒤 자기 진영에서 부활, 맵은 3:3 녹아웃 맵 재사용
+// 거점: 가운데 1개, 혼자 있는 팀이 점령(인원수 상관없이 같은 속도), 양 팀이 같이 있으면 멈춤
+//       거점을 가진 팀은 1초마다 점수 2 (거점 안 우리 팀 2명이면 3, 3명이면 4), 100점 먼저 / 시간이 끝나면 점수 높은 팀
+// 타워: 각 팀 진영 끝에 하나, 체력 800, 공격 안 함, 먼저 부수면 승리 / 시간이 끝나면 남은 체력이 많은 팀
+const OBJ={time:180, respawn:5, capR:40, capTime:4, win:100, rate:[2,2,3,4], towerHp:800, towerR:18, towerEdge:70};
+const OBJ_SPAWN_A=(()=>{ const M=KO.map, c=M/2; return [[c-85,M-70],[c+85,M-70],[c,M-125]]; })();   // 거점·타워: 타워 양옆과 앞 (우리 팀 아래)
+const capPoint=()=>({x:MAP/2, y:MAP/2, r:OBJ.capR});
+function objStart(mode){
+  G.obj={mode, t:0, score:{A:0,B:0}, cap:0, own:null, tickT:1, done:false};
+  G.towers=[];
+  if(mode==='tow3') for(const tm of ['A','B']){ const y=tm==='A'?PLAY.y1-OBJ.towerEdge:PLAY.y0+OBJ.towerEdge;
+    G.towers.push({tower:true, building:true, struct:true, team:tm, id:'tw'+tm, x:MAP/2, y, x0:MAP/2, y0:y, r:OBJ.towerR, hp:OBJ.towerHp, maxHp:OBJ.towerHp,
+      weight:Infinity, hit:0, poisons:[], dead:false, z:0, face:0}); }
+  for(const f of G.fighters){ const sp=objSpawn(f); f.x=sp.x; f.y=sp.y; f.aimX=f.x; f.aimY=f.y; f.goalX=f.x; f.goalY=f.y; f.face=f.team==='A'?-Math.PI/2:Math.PI/2; }
+}
+function objSpawn(f){ const L=G.fighters.filter(q=>q.team===f.team), i=Math.max(0,L.indexOf(f)), s=OBJ_SPAWN_A[i%OBJ_SPAWN_A.length];
+  const x=f.team==='A'?s[0]:MAP-s[0], y=f.team==='A'?s[1]:MAP-s[1]; return freeSpotNear(x,y,f.r||10); }
+function objRespawn(f){
+  const sp=objSpawn(f), n=freshFighter(f,sp.x,sp.y);
+  n.x=sp.x; n.y=sp.y; n.aimX=n.x; n.aimY=n.y; n.goalX=n.x; n.goalY=n.y;
+  G.fx.push({type:'shock',x:n.x,y:n.y,r:n.r*3,t:0.35,max:0.35});
+  if(n===G.p){ held=false; buildPatternBar(); cam.x=n.x; cam.y=n.y; pushFeed('부활했어요','good'); }
+}
+function onPoint(f){ const P=capPoint(); return !f.dead && Math.hypot(f.x-P.x,f.y-P.y)<=P.r; }
+function objUpdate(dt){
+  const O=G.obj; if(O.done) return;
+  O.t+=dt;
+  // 부활
+  for(const f of G.fighters.slice()) if(f.dead && f.respT!=null){ f.respT-=dt; if(f.respT<=0) objRespawn(f); }
+  // 타워: 제자리 고정, 몸 충돌
+  for(const tw of (G.towers||[])){ if(tw.hit>0) tw.hit=Math.max(0,tw.hit-dt);
+    tw.x=tw.x0; tw.y=tw.y0; tw.air=false; tw.stun=0; tw.kb=null; tw.dash=null;
+    if(tw.dead) continue;
+    if(tw.hp<=0){ tw.dead=true; towerBreak(tw); continue; }
+    for(const f of G.fighters){ if(!f || f.dead || f.air || f.dash || f.leap || phase(f)) continue;
+      const dx=f.x-tw.x, dy=f.y-tw.y, d=Math.hypot(dx,dy), min=f.r+tw.r; if(d<min && d>1e-6){ f.x+=dx/d*(min-d); f.y+=dy/d*(min-d); pushOut(f); } } }
+  if(O.mode==='cap3'){
+    const nA=G.fighters.filter(f=>f.team==='A' && onPoint(f)).length, nB=G.fighters.filter(f=>f.team==='B' && onPoint(f)).length;
+    O.nA=nA; O.nB=nB; O.contest=nA>0 && nB>0;
+    if(!O.contest && (nA>0 || nB>0)){ const dir=nA>0?1:-1, before=O.cap;
+      O.cap=clamp(O.cap+dir*dt/OBJ.capTime,-1,1);
+      if(O.own && Math.sign(O.cap)!==(O.own==='A'?1:-1)){ if(before!==0 && O.cap*before<=0){ O.own=null; } }   // 0을 지나면 중립
+      if(O.cap>=1 && O.own!=='A'){ O.own='A'; pushFeed('우리 팀이 거점을 점령했어요!','good'); sfx('feedGood'); }
+      if(O.cap<=-1 && O.own!=='B'){ O.own='B'; pushFeed('상대 팀이 거점을 점령했어요','bad'); }
+    }
+    O.tickT-=dt;
+    while(O.tickT<=0){ O.tickT+=1;   // 1초마다 한 번에
+      if(O.own && !O.contest){ const n=O.own==='A'?nA:nB; O.score[O.own]=Math.min(OBJ.win,O.score[O.own]+OBJ.rate[Math.min(3,n)]); } }
+    if(O.score.A>=OBJ.win || O.score.B>=OBJ.win) return objFinish(O.score.A>=OBJ.win?'A':'B');
+    if(O.t>=OBJ.time) return objFinish(O.score.A===O.score.B?'draw':O.score.A>O.score.B?'A':'B');
+  } else {
+    const tA=G.towers.find(t=>t.team==='A'), tB=G.towers.find(t=>t.team==='B');
+    if(tA.dead || tB.dead) return objFinish(tA.dead&&tB.dead?'draw':tB.dead?'A':'B');
+    if(O.t>=OBJ.time){ const a=Math.ceil(tA.hp), b=Math.ceil(tB.hp); return objFinish(a===b?'draw':a>b?'A':'B'); }
+  }
+}
+function objFinish(res){
+  const O=G.obj; O.done=true; O.result=res;
+  const head=O.mode==='cap3' ? `${MODE_NAME.cap3} · ${O.score.A} : ${O.score.B}` : `${MODE_NAME.tow3} · 타워 ${Math.ceil(Math.max(0,G.towers[0].hp))} : ${Math.ceil(Math.max(0,G.towers[1].hp))}`;
+  teamEnd(res==='draw'?'draw':res==='A', head+' · '+G.p.c.name+(G.fighters.filter(f=>f.team==='A'&&f!==G.p).map(f=>', '+f.c.name).join(''))+' vs '+G.fighters.filter(f=>f.team==='B').map(f=>f.c.name).join(', '));
+}
+function towerBreak(tw){
+  sfx('death',tw.x,tw.y,1); G.shakeT=SHAKE_TIME;
+  for(let i=0;i<60;i++){ const a=Math.random()*Math.PI*2, sp=30+Math.random()*120; G.boom.push({x:tw.x,y:tw.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,size:1+Math.random()*2.5,color:['150,140,120','200,190,160',tw.team==='A'?'120,180,255':'255,120,110'][i%3],t:0.4+Math.random()*0.4,max:0.8}); }
+  G.fx.push({type:'shock',x:tw.x,y:tw.y,r:tw.r*4,t:0.45,max:0.45});
+  pushFeed(tw.team==='A'?'우리 타워가 무너졌어요':'상대 타워를 부쉈어요!', tw.team==='A'?'bad':'good');
+}
+// ---------- AI ----------
+function objAiTarget(u){
+  const O=G.obj, near=(f,x,y,R)=>Math.hypot(f.x-x,f.y-y)<=R;
+  if(O.mode==='cap3'){ const P=capPoint();
+    const vis=visibleEnemyFighters(u,9999).filter(f=>near(f,P.x,P.y,P.r+110) || near(f,u.x,u.y,110));   // 거점 근처나 내 근처 적
+    return vis.length ? pickFighter(u,vis) : null; }
+  const mine=G.towers.find(t=>t.team===u.team), foe=G.towers.find(t=>t.team!==u.team);
+  const vis=visibleEnemyFighters(u,9999).filter(f=>near(f,u.x,u.y,120) || (mine && near(f,mine.x,mine.y,200)));   // 내 근처 적, 우리 타워를 노리는 적
+  if(vis.length) return pickFighter(u,vis);
+  return foe && !foe.dead ? foe : null;
+}
+function objAiIdleGoal(u){
+  const P=capPoint(), L=G.fighters.filter(q=>q.team===u.team), i=Math.max(0,L.indexOf(u)), a=i*2.1+(u.team==='A'?0:Math.PI);
+  return {x:P.x+Math.cos(a)*P.r*0.45, y:P.y+Math.sin(a)*P.r*0.45};   // 거점 안으로 (서로 조금씩 떨어져서)
+}
+// ---------- 그리기 ----------
+function drawObjGround(sx,sy){
+  const O=G.obj, now=performance.now()/1000;
+  if(O.mode==='cap3'){ const P=capPoint(), X=sx(P.x), Y=sy(P.y), R=P.r*S;
+    const col=O.own==='A'?'63,143,245':O.own==='B'?'224,71,63':'235,200,110';
+    ctx.save();
+    ctx.fillStyle=`rgba(${col},${0.16+0.05*Math.sin(now*2.5)})`; ctx.beginPath(); ctx.arc(X,Y,R,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle=`rgba(${col},0.85)`; ctx.lineWidth=Math.max(2,2.5*S/2); ctx.beginPath(); ctx.arc(X,Y,R,0,Math.PI*2); ctx.stroke();
+    ctx.setLineDash([6,6]); ctx.lineDashOffset=-now*12; ctx.strokeStyle=`rgba(255,244,214,0.55)`; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(X,Y,R*0.8,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
+    // 가운데 문양 (돌아가는 룬)
+    ctx.translate(X,Y); ctx.rotate(now*0.4); ctx.strokeStyle=`rgba(${col},0.7)`; ctx.lineWidth=1.5;
+    for(let k=0;k<6;k++){ const a=k/6*Math.PI*2; ctx.beginPath(); ctx.moveTo(Math.cos(a)*R*0.25,Math.sin(a)*R*0.25); ctx.lineTo(Math.cos(a)*R*0.62,Math.sin(a)*R*0.62); ctx.stroke(); }
+    ctx.beginPath(); ctx.arc(0,0,R*0.22,0,Math.PI*2); ctx.stroke();
+    ctx.restore();
+    // 점령 진행 고리 (파랑 = 우리, 빨강 = 상대)
+    if(Math.abs(O.cap)>0.001 && Math.abs(O.cap)<0.999 || (O.own==null && O.cap!==0)){ const k=Math.abs(O.cap), c2=O.cap>0?'#5fa8ff':'#ff6b5f';
+      ctx.strokeStyle='rgba(0,0,0,0.45)'; ctx.lineWidth=6; ctx.beginPath(); ctx.arc(X,Y,R+5,0,Math.PI*2); ctx.stroke();
+      ctx.strokeStyle=c2; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(X,Y,R+5,-Math.PI/2,-Math.PI/2+Math.PI*2*k); ctx.stroke(); }
+    if(O.contest){ ctx.strokeStyle=`rgba(255,255,255,${0.5+0.4*Math.sin(now*10)})`; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(X,Y,R+10,0,Math.PI*2); ctx.stroke(); }
+  }
+  for(const tw of (G.towers||[])) drawTower(tw,sx,sy,now);
+}
+function drawTower(tw,sx,sy,now){
+  const X=sx(tw.x), Y=sy(tw.y), R=tw.r*S, team=tw.team==='A'?'63,143,245':'224,71,63', hit=tw.hit>0;
+  ctx.save();
+  ctx.fillStyle='rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(X,Y+R*0.35,R*1.25,R*0.55,0,0,Math.PI*2); ctx.fill();   // 그림자
+  if(tw.dead){   // 무너진 잔해
+    ctx.fillStyle='#7b7466'; for(let i=0;i<7;i++){ const a=i*0.9, d=R*(0.3+0.5*((i*37)%10)/10); ctx.beginPath(); ctx.arc(X+Math.cos(a)*d,Y+Math.sin(a)*d*0.6,R*0.28,0,Math.PI*2); ctx.fill(); }
+    ctx.restore(); return; }
+  // 바닥 돌판 (팔각)
+  const oct=(cx,cy,r,ry)=>{ ctx.beginPath(); for(let i=0;i<8;i++){ const a=Math.PI/8+i*Math.PI/4; ctx[i?'lineTo':'moveTo'](cx+Math.cos(a)*r,cy+Math.sin(a)*r*ry); } ctx.closePath(); };
+  oct(X,Y,R*1.15,0.62); ctx.fillStyle='#8d8572'; ctx.fill(); ctx.strokeStyle='#5c5546'; ctx.lineWidth=1.5; ctx.stroke();
+  // 기둥 (위로 솟은 원통)
+  const Hh=R*2.1, top=Y-Hh;
+  const g=ctx.createLinearGradient(X-R*0.75,0,X+R*0.75,0); g.addColorStop(0,'#a59c86'); g.addColorStop(0.45,'#d9d0b8'); g.addColorStop(1,'#7d7564');
+  ctx.fillStyle=hit?'#fff':g; ctx.beginPath(); ctx.moveTo(X-R*0.72,Y); ctx.lineTo(X-R*0.58,top); ctx.lineTo(X+R*0.58,top); ctx.lineTo(X+R*0.72,Y); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='rgba(60,54,42,0.55)'; ctx.lineWidth=1; for(let k=1;k<4;k++){ const yy=Y-Hh*k/4, w=R*(0.72-0.14*k/4); ctx.beginPath(); ctx.moveTo(X-w,yy); ctx.lineTo(X+w,yy); ctx.stroke(); }   // 돌 이음매
+  // 금 (체력이 줄수록)
+  const dmg=1-tw.hp/tw.maxHp; if(dmg>0.3){ ctx.strokeStyle='rgba(40,34,26,0.7)'; ctx.lineWidth=1.2; ctx.beginPath(); ctx.moveTo(X-R*0.2,top+Hh*0.2); ctx.lineTo(X+R*0.1,top+Hh*0.45); ctx.lineTo(X-R*0.15,top+Hh*0.7); if(dmg>0.6){ ctx.moveTo(X+R*0.35,top+Hh*0.15); ctx.lineTo(X+R*0.15,top+Hh*0.4); } ctx.stroke(); }
+  // 꼭대기 받침과 진영 색 수정
+  ctx.fillStyle='#6f6858'; ctx.beginPath(); ctx.ellipse(X,top,R*0.75,R*0.3,0,0,Math.PI*2); ctx.fill();
+  const bob=Math.sin(now*2+(tw.team==='A'?0:1.5))*R*0.12, cy=top-R*0.75+bob;
+  const glow=ctx.createRadialGradient(X,cy,0,X,cy,R*1.4); glow.addColorStop(0,`rgba(${team},0.55)`); glow.addColorStop(1,`rgba(${team},0)`);
+  ctx.fillStyle=glow; ctx.beginPath(); ctx.arc(X,cy,R*1.4,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle=`rgb(${team})`; ctx.beginPath(); ctx.moveTo(X,cy-R*0.7); ctx.lineTo(X+R*0.38,cy); ctx.lineTo(X,cy+R*0.55); ctx.lineTo(X-R*0.38,cy); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.moveTo(X,cy-R*0.7); ctx.lineTo(X+R*0.12,cy-R*0.05); ctx.lineTo(X-R*0.38,cy); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+function drawObjOverlay(sx,sy){
+  for(const tw of (G.towers||[])){ if(tw.dead) continue; const X=sx(tw.x), Y=sy(tw.y)-tw.r*S*3.3, w=HPB.w*1.8*S, h=HPB.h*1.3*S, x=X-w/2, rad=Math.min(h/2,3);
+    ctx.fillStyle='rgba(0,0,0,0.55)'; rrPath(x-1,Y-1,w+2,h+2,rad+1); ctx.fill();
+    ctx.save(); rrPath(x,Y,w,h,rad); ctx.clip(); ctx.fillStyle=tw.team==='A'?'#3f8ff5':'#e0473f'; ctx.fillRect(x,Y,w*Math.max(0,tw.hp)/tw.maxHp,h);
+    ctx.fillStyle='rgba(255,255,255,0.18)'; ctx.fillRect(x,Y,w*Math.max(0,tw.hp)/tw.maxHp,h*0.4);
+    ctx.fillStyle='rgba(0,0,0,0.35)'; for(let v=100; v<tw.maxHp; v+=100) ctx.fillRect(x+w*v/tw.maxHp-0.5,Y,1,h); ctx.restore();
+    if(showNums){ ctx.font=`800 ${Math.max(9,Math.round(5*S))}px "Pretendard","Noto Sans KR",system-ui,sans-serif`; ctx.textAlign='center'; ctx.textBaseline='bottom'; ctx.lineWidth=3; ctx.strokeStyle='rgba(0,0,0,0.6)'; const t=`${Math.ceil(Math.max(0,tw.hp))}/${tw.maxHp}`; ctx.strokeText(t,X,Y-2); ctx.fillStyle='#fff'; ctx.fillText(t,X,Y-2); } }
+}
+function drawObjHud(top){
+  const O=G.obj, left=Math.max(0,OBJ.time-O.t), mm=Math.floor(Math.ceil(left)/60), ss=String(Math.ceil(left)%60).padStart(2,'0');
+  hudText(`${MODE_NAME[O.mode]} · ${mm}:${ss}`,W/2,top-4,13,left<=30?'#ffd27a':'#e8edf5');
+  if(O.mode==='cap3'){
+    const bw=110, bh=10, y=top+16;
+    for(const [tm,dir] of [['A',-1],['B',1]]){ const x0=dir<0?W/2-24-bw:W/2+24, k=O.score[tm]/OBJ.win;
+      ctx.fillStyle='rgba(0,0,0,0.5)'; ctx.fillRect(x0-1,y-bh/2-1,bw+2,bh+2); ctx.fillStyle=tm==='A'?'#3f8ff5':'#e0473f';
+      if(dir<0) ctx.fillRect(x0+bw*(1-k),y-bh/2,bw*k,bh); else ctx.fillRect(x0,y-bh/2,bw*k,bh); }
+    hudText(`${O.score.A}`,W/2-12,y,18,'#9fd0ff'); hudText(`${O.score.B}`,W/2+12,y,18,'#ff9f95');
+    const st=O.contest?'거점 다툼 중!':O.own==='A'?'우리 거점'+(O.nA>=2?` · 초당 ${OBJ.rate[Math.min(3,O.nA)]}`:''):O.own==='B'?'상대 거점':'중립 거점';
+    hudText(st,W/2,top+38,12,O.contest?'#fff':O.own==='A'?'#9fd0ff':O.own==='B'?'#ff9f95':'#f2d58a');
+  } else {
+    const a=G.towers.find(t=>t.team==='A'), b=G.towers.find(t=>t.team==='B');
+    hudText(`우리 타워 ${Math.ceil(Math.max(0,a.hp))}`,W/2-70,top+16,15,'#9fd0ff'); hudText(':',W/2,top+16,15,'#fff'); hudText(`${Math.ceil(Math.max(0,b.hp))} 상대 타워`,W/2+70,top+16,15,'#ff9f95');
+  }
+  drawRoster(12,PORTRAIT?top+58:top-10);
+  if(G.p.dead && G.p.respT!=null && !O.done) hudText(`쓰러졌어요 · ${Math.ceil(Math.max(0,G.p.respT))}초 뒤 부활`,W/2,H*0.2,16,'#fff');
 }
 // ---------- 3:3 라운드 사이 패턴 바꾸기 ----------
 const teamKeys=()=>({mode:G.team.mode, A:G.fighters.filter(f=>f.team==='A').map(f=>f.key), B:G.fighters.filter(f=>f.team==='B').map(f=>f.key)});
