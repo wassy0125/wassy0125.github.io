@@ -466,7 +466,7 @@ body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.30-d</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.30-e</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -1053,9 +1053,9 @@ const CHARS = {
       {kind:'tStop', name:'시간정지', icon:'tStop', r:80, dur:1.5, cd:16, bar:'#7fb8ff',
        short:'주위 {r} 안의 모든 적과 적 투사체의 시간을 {dur}초 동안 멈춤 · 그동안 받은 피해는 시간이 풀릴 때 한꺼번에 들어감',
        desc:'쓰는 즉시 주위 {r} 안의 모든 적과 적의 투사체의 시간을 {dur}초 동안 멈춰요. 멈춘 적은 움직임·스킬·쿨타임·체력 회복·걸려 있는 효과까지 모두 멈춰요. 멈춘 동안 받은 피해는 바로 들어가지 않고, 시간이 다시 흐를 때 한꺼번에 들어가요.'},
-      {kind:'tJudge', name:'시간의 벌', icon:'tJudge', range:100, pick:40, dmg:5, hits:5, gap:0.2, dur:0.8, cd:20, bar:'#ffd54f',
-       short:'포인터 {pick} 안 가장 가까운 적 지정(사거리 {range}) · 거대한 시계 초침이 {dur}초 동안 {gap}초마다 꿰뚫어 {dmg}씩 {hits}번(총 {dmg*hits}) · 그동안 크로노 말고 모두의 시간이 멈춤',
-       desc:'포인터 {pick} 안의 가장 가까운 적을 지정해(나에게서 {range} 안) 시간의 벌을 내려요. 거대한 시계가 나타나 초침이 {dur}초 동안 {gap}초마다 대상을 꿰뚫어 {dmg}씩 {hits}번, 모두 {dmg*hits}의 피해를 줘요. 그동안 대상과 모든 적, 모든 아군의 시간이 멈춰요. 크로노만 움직일 수 있고, 스킬은 쓸 수 없어요.'},
+      {kind:'tJudge', name:'시간의 심판', icon:'tJudge', range:100, pick:40, dmg:4, hits:8, gap:0.25, bomb:10, bombR:20, slowDur:10, cdSlow:0.3, cd:20, bar:'#ffd54f',
+       short:'포인터 {pick} 안 가장 가까운 적 지정(사거리 {range}) · 시계 초침이 {gap}초마다 {dmg}씩 {hits}번(총 {dmg*hits}), 그동안 대상 이동·쿨타임 정지 · 끝나면 시간 폭탄: 주변 {bombR} 모든 적 {bomb} 피해 + {slowDur}초간 쿨타임 회복 -{cdSlow*100}%',
+       desc:'포인터 {pick} 안의 가장 가까운 적을 지정해(나에게서 {range} 안) 시간의 심판을 내려요. 거대한 시계가 나타나 초침이 {gap}초마다 대상을 꿰뚫어 {dmg}씩 {hits}번, 모두 {dmg*hits}의 피해를 줘요(첫 피해는 바로). 그동안 대상은 움직일 수 없고 쿨타임도 돌아오지 않아요(돌아와 있는 스킬은 쓸 수 있어요). 심판이 풀리면서 대상에게 시간 폭탄이 붙어, {hits}번째 피해 직후 바로 터져요. 폭탄은 대상을 포함해 주변 {bombR} 안의 모든 적에게 {bomb}의 피해를 주고, 맞은 적은 {slowDur}초 동안 쿨타임이 돌아오는 속도가 {cdSlow*100}% 느려져요(다시 맞으면 시간만 새로 시작).'},
     ]
   },
   scale: {
@@ -2329,7 +2329,7 @@ const TS_FX={tsDome:1,tsRing:1,tsBurst:1,sCutFx:1,sPortal:1};
 function teamPassive(u,kind){ if(!u || !u.c) return null; const al=G.team ? teamFighters(u) : [u];
   for(const f of al){ if(!f || f.dead) continue; const P=passiveOf(f,kind); if(P) return P; } return null; }
 // 스케일 순간 이동: 봉인·시간의 벌 말고는 어떤 상태이상 중에도 씀
-const canTele=u=>!G.wStop && !u.dead && !G.ending && !(u.silenceT>0) && !u.poss && !u.linked && !(u.bw && !CTL) && !isControlling(u) && !u.dash && !u.leap && !u.blink && !u.parry;
+const canTele=u=>!G.wStop && !(u.judgeT>0) && !u.dead && !G.ending && !(u.silenceT>0) && !u.poss && !u.linked && !(u.bw && !CTL) && !isControlling(u) && !u.dash && !u.leap && !u.blink && !u.parry;
 function timeMotes(x,y,n){ for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, sp=12+Math.random()*40;
   G.drops.push({x:x+Math.cos(a)*3,y:y+Math.sin(a)*3,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-8,r:0.7+Math.random()*1.1,t:0.55,max:0.55,col:i%3?'255,214,110':(i%2?'255,252,235':'127,184,255'),ts:true}); } }
 function spaceMotes(x,y,n){ const C=['143,220,255','123,92,240','63,214,160','255,255,255']; for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, sp=15+Math.random()*50;
@@ -2369,10 +2369,11 @@ function castTS(u,sk,K,ang,dist,foes){
     for(const pr of G.projs) if(!sameTeam(pr.owner,u) && Math.hypot(pr.x-u.x,pr.y-u.y)<=sk.r) pr.tsT=Math.max(pr.tsT||0,sk.dur);
     for(const m of G.missiles) if(!m.dead && !sameTeam(m.owner,u) && Math.hypot(m.x-u.x,m.y-u.y)<=sk.r) m.tsT=Math.max(m.tsT||0,sk.dur);
     G.fx.push({type:'tsDome',x:u.x,y:u.y,r:sk.r,t:sk.dur,max:sk.dur}); G.shakeT=Math.max(G.shakeT,0.12); timeMotes(u.x,u.y,24);
-  } else if(K==='tJudge'){ // 시간의 벌: 크로노 말고 모두의 시간이 멈춤
+  } else if(K==='tJudge'){ // 시간의 심판: 대상 이동·쿨타임 정지 + 8번 피해 → 시간 폭탄
     const t=mindTarget(u,sk); if(!t) return;
-    G.wStop={by:u.id, tg:t, t:0, dur:sk.dur, n:0, hits:sk.hits, gap:sk.gap, dmg:sk.dmg, mult:CAST_MULT, x:t.x, y:t.y, flash:0};
-    G.shakeT=Math.max(G.shakeT,0.2); timeMotes(t.x,t.y,18);
+    (G.judges||(G.judges=[])).push({by:u.id, team:teamOf(u), tg:t, t:0, dur:(sk.hits-1)*sk.gap, n:0, hits:sk.hits, gap:sk.gap, dmg:sk.dmg, bomb:sk.bomb, bombR:sk.bombR, slowDur:sk.slowDur, cdSlow:sk.cdSlow, mult:CAST_MULT, x:t.x, y:t.y, flash:0});
+    if(auth(t)) t.judgeT=(sk.hits-1)*sk.gap+0.02;
+    G.shakeT=Math.max(G.shakeT,0.15); timeMotes(t.x,t.y,14);
   } else if(K==='sCut'){ // 공간 절단: 고정 피해, 벽 너머까지
     const cx=u.x+cs*sk.h/2, cy=u.y+sn*sk.h/2;
     for(const t of foes) if(!t.air && circleInRect(t,cx,cy,ang,sk.h/2,sk.w/2)) dealDamage(t,sk.dmg,true,false,true);
@@ -2398,6 +2399,18 @@ function castTS(u,sk,K,ang,dist,foes){
   }
 }
 function updateTS(dt){
+  if(G.judges && G.judges.length){
+    for(const J of G.judges){ const t=J.tg; J.flash=Math.max(0,J.flash-dt); J.t+=dt; if(!t || t.dead){ J.done=true; continue; } J.x=t.x; J.y=t.y;
+      while(J.n<J.hits && J.t>=J.n*J.gap){ J.n++; J.flash=0.14; CAST_MULT=J.mult||1; try{ dealDamage(t,J.dmg); } finally{ CAST_MULT=1; }
+        G.impactT=Math.max(G.impactT,0.05); timeMotes(J.x,J.y,6); if(!QUIET) sfx('hit',J.x,J.y,0.8);
+        if(J.n>=J.hits){ // 시간 폭탄: 붙자마자 터짐
+          J.done=true; if(t.judgeT>0) t.judgeT=0;
+          for(const f of G.fighters){ if(!f || f.dead || f.air || f.decoy || !f.c || (J.team!=null && teamOf(f)===J.team) || f.id===J.by) continue; if(Math.hypot(f.x-J.x,f.y-J.y)-(f.r||0)>J.bombR) continue;
+            CAST_MULT=J.mult||1; try{ dealDamage(f,J.bomb); } finally{ CAST_MULT=1; }
+            if(auth(f) && !f.dead) f.tSlow={t:J.slowDur, cdSlow:J.cdSlow}; }
+          G.fx.push({type:'tsBurst',x:J.x,y:J.y,r:J.bombR+6,t:0.5,max:0.5,col:'255,216,107'}); G.fx.push({type:'tsRing',x:J.x,y:J.y,r:J.bombR,t:0.45,max:0.45,col:'255,240,200'});
+          timeMotes(J.x,J.y,20); G.shakeT=Math.max(G.shakeT,0.22); G.impactT=Math.max(G.impactT,0.1); if(!QUIET) sfx('boom',J.x,J.y,1); break; } } }
+    G.judges=G.judges.filter(J=>!J.done); }
   if(G.gravs && G.gravs.length){
     for(const g of G.gravs){ g.t+=dt;
       if(!g.done && g.t>=g.T){ g.done=true; CAST_MULT=g.mult||1;
@@ -2509,23 +2522,22 @@ function drawDirAura(sx,sy,hid,now){
   for(const u of G.fighters){ if(u.dead || hid(u) || (u.key!=='chrono' && u.key!=='scale')) continue;
     const ch=u.key==='chrono', X=sx(u.x), Y=sy(u.y), Z=(u.z||0)*S, R=(u.r+6)*S, by=Y-Z-u.r*S*1.05, pul=0.5+0.5*Math.sin(now*2.4+(ch?0:1.7));
     const C1=ch?'255,214,110':'123,92,240', C2=ch?'127,184,255':'63,214,160', C3=ch?'255,248,225':'143,220,255';
-    ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=0.5*dirA(u);
-    // 바닥 빛 웅덩이 + 두 겹 마법진
-    const fg=ctx.createRadialGradient(X,Y,0,X,Y,R*1.9); fg.addColorStop(0,`rgba(${C1},${0.3+0.12*pul})`); fg.addColorStop(0.6,`rgba(${C2},0.12)`); fg.addColorStop(1,'rgba(0,0,0,0)');
-    ctx.fillStyle=fg; ctx.beginPath(); ctx.ellipse(X,Y,R*1.9,R*1.9*0.55,0,0,Math.PI*2); ctx.fill();
+    ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=0.7*dirA(u);
+    const fk=u.dirFlashAt ? Math.max(0,1-(now-u.dirFlashAt)/0.3) : 0;   // 스킬 쓸 때 0.3초 동안 한 번 번쩍
+    if(fk>0){ const fg=ctx.createRadialGradient(X,Y,0,X,Y,R*1.9); fg.addColorStop(0,`rgba(${C1},${0.35*fk})`); fg.addColorStop(0.6,`rgba(${C2},${0.12*fk})`); fg.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=fg; ctx.beginPath(); ctx.ellipse(X,Y,R*1.9,R*1.9*0.55,0,0,Math.PI*2); ctx.fill(); }
     if(ch){ ctx.strokeStyle=`rgba(${C1},0.55)`; ctx.lineWidth=1.2; ctx.setLineDash([2,3]); ctx.beginPath(); ctx.ellipse(X,Y,R*1.45,R*1.45*0.55,0,-now*0.3,-now*0.3+Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
       for(let i=0;i<4;i++){ const a=-now*0.3+i*Math.PI/2; dirStar(X+Math.cos(a)*R*1.45,Y+Math.sin(a)*R*1.45*0.55,2.6*S,C3,0.85); } }
     else { for(let k=0;k<2;k++){ const n=k?4:6, rr=R*(k?1.0:1.45), rot=(k?1:-1)*now*0.6; ctx.strokeStyle=`rgba(${k?C2:C1},0.6)`; ctx.lineWidth=1.3; ctx.beginPath();
         for(let i=0;i<=n;i++){ const a=rot+i/n*Math.PI*2; const px=X+Math.cos(a)*rr, py=Y+Math.sin(a)*rr*0.55; i?ctx.lineTo(px,py):ctx.moveTo(px,py); } ctx.stroke(); }
       for(let i=0;i<6;i++){ const a=-now*0.6+i/6*Math.PI*2; ctx.fillStyle=`rgba(${C3},0.8)`; ctx.fillRect(X+Math.cos(a)*R*1.45-1.3*S,Y+Math.sin(a)*R*1.45*0.55-1.3*S,2.6*S,2.6*S); } }
-    // 몸 뒤 빛무리
-    const bg=ctx.createRadialGradient(X,by,0,X,by,R*1.9); bg.addColorStop(0,`rgba(${C3},${(ch?0.24:0.34)+0.12*pul})`); bg.addColorStop(0.35,`rgba(${C1},${ch?0.18:0.22})`); bg.addColorStop(1,'rgba(0,0,0,0)');
-    ctx.fillStyle=bg; ctx.beginPath(); ctx.arc(X,by,R*1.9,0,Math.PI*2); ctx.fill();
-    // 돌아가는 빛줄기
-    const N=ch?8:6, rot=ch?now*0.35:-now*0.45;
-    for(let i=0;i<N;i++){ const a=rot+i/N*Math.PI*2, w=(ch?0.075:0.1)*(0.7+0.3*Math.sin(now*3+i*1.7)), L=R*(1.7+0.35*Math.sin(now*1.9+i*2.3));
-      const g=ctx.createRadialGradient(X,by,R*0.3,X,by,L); g.addColorStop(0,`rgba(${i%2?C1:C3},${0.3*(0.6+0.4*pul)})`); g.addColorStop(1,'rgba(0,0,0,0)'); ctx.fillStyle=g;
-      ctx.beginPath(); ctx.moveTo(X,by); ctx.arc(X,by,L,a-w,a+w); ctx.closePath(); ctx.fill(); }
+    if(fk>0){ // 몸 뒤 빛무리 + 빛줄기 (번쩍할 때만)
+      const bg=ctx.createRadialGradient(X,by,0,X,by,R*1.9); bg.addColorStop(0,`rgba(${C3},${0.42*fk})`); bg.addColorStop(0.35,`rgba(${C1},${0.25*fk})`); bg.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=bg; ctx.beginPath(); ctx.arc(X,by,R*1.9,0,Math.PI*2); ctx.fill();
+      const N=ch?8:6, rot=ch?now*0.35:-now*0.45;
+      for(let i=0;i<N;i++){ const a=rot+i/N*Math.PI*2, w=ch?0.075:0.1, L=R*(1.4+0.6*(1-fk));
+        const g=ctx.createRadialGradient(X,by,R*0.3,X,by,L); g.addColorStop(0,`rgba(${i%2?C1:C3},${0.4*fk})`); g.addColorStop(1,'rgba(0,0,0,0)'); ctx.fillStyle=g;
+        ctx.beginPath(); ctx.moveTo(X,by); ctx.arc(X,by,L,a-w,a+w); ctx.closePath(); ctx.fill(); } }
     ctx.restore(); }
 }
 function drawDirAuraTop(sx,sy,hid,now){
@@ -2549,44 +2561,39 @@ function drawDirAuraTop(sx,sy,hid,now){
     ctx.restore(); }
 }
 function drawTSTop(sx,sy,hid){
-  const now=performance.now()/1000, WS=G.wStop;
-  // 시간의 벌: 세상이 멈춘 듯 어둡게 (크로노와 거대한 시계는 그 위에)
-  if(WS){ const k=Math.min(1,WS.t/0.12)*Math.min(1,(WS.dur+0.05-WS.t)/0.12+0.2);
-    ctx.save(); ctx.fillStyle=`rgba(28,34,70,${0.42*k})`; ctx.fillRect(-60,-60,W+120,H+120);
-    const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.3,W/2,H/2,Math.max(W,H)*0.75); vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,`rgba(255,200,90,${0.18*k})`); ctx.fillStyle=vg; ctx.fillRect(-60,-60,W+120,H+120); ctx.restore(); }
-  // 시간이 멈춘 캐릭터
-  for(const u of G.fighters){ if(u.dead || hid(u)) continue; const own=u.tStopT>0||u.tsV>0, world=WS && WS.by!==u.id; if(!own && !world) continue;
+  const now=performance.now()/1000;
+  // 시간이 멈춘 캐릭터 (시간정지)
+  for(const u of G.fighters){ if(u.dead || hid(u)) continue; const own=u.tStopT>0||u.tsV>0; if(!own) continue;
     const X=sx(u.x), Y=sy(u.y)-(u.z||0)*S, R=(u.r+4)*S; ctx.save();
     ctx.fillStyle='rgba(160,200,255,0.16)'; ctx.beginPath(); ctx.arc(X,Y-R*0.4,R*1.05,0,Math.PI*2); ctx.fill();
     ctx.strokeStyle='rgba(255,224,150,0.75)'; ctx.lineWidth=1.4; ctx.setLineDash([2,3]); ctx.beginPath(); ctx.arc(X,Y-R*0.4,R*1.05,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
-    if(own){ drawClockFace(X+R*0.85,Y-R*1.55,4.2*S,0.95,-Math.PI/2,0.6,null); }
+    drawClockFace(X+R*0.85,Y-R*1.55,4.2*S,0.95,-Math.PI/2,0.6,null);
     ctx.restore(); }
-  // 크로노 회귀 중: 표식으로 이어진 금빛 실은 바닥에서
-  if(WS){ const C=byId(WS.by), t=WS.tg;
-    if(C && !C.dead){ const X=sx(C.x), Y=sy(C.y), R=(C.r+8)*S; ctx.save(); const g=ctx.createRadialGradient(X,Y-R*0.3,R*0.2,X,Y-R*0.3,R*1.6); g.addColorStop(0,'rgba(255,240,190,0.45)'); g.addColorStop(1,'rgba(255,214,110,0)');
-      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(X,Y-R*0.3,R*1.6,0,Math.PI*2); ctx.fill(); ctx.strokeStyle='rgba(255,214,110,0.9)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(X,Y-R*0.3,R*1.1,now*2,now*2+Math.PI*1.5); ctx.stroke(); ctx.restore(); }
-    if(t){ const X=sx(WS.x), Y=sy(WS.y), CR=20*S, cy=Y-44*S, prog=Math.min(1,WS.t/WS.dur), e=Math.min(1,WS.t/0.15);
+  // 시간의 심판: 대상 머리 위 거대한 시계, 초침이 꿰뚫음
+  for(const WS of (G.judges||[])){ const t=WS.tg; if(!t || t.dead || hid(t)) continue;
+    { const X=sx(WS.x), Y=sy(WS.y), CR=20*S, cy=Y-44*S, prog=Math.min(1,WS.t/Math.max(0.01,WS.dur)), e=Math.min(1,WS.t/0.15+0.15);
       const sA=-Math.PI/2+WS.n*(Math.PI*2/Math.max(1,WS.hits));
       ctx.save(); ctx.globalAlpha=e;
       ctx.strokeStyle='rgba(255,214,110,0.55)'; ctx.lineWidth=1.5; ctx.setLineDash([3,4]); ctx.beginPath(); ctx.moveTo(X,cy+CR); ctx.lineTo(X,Y); ctx.stroke(); ctx.setLineDash([]);
-      for(let i=0;i<3;i++){ ctx.strokeStyle=`rgba(255,224,150,${0.35-i*0.1})`; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(X,cy,CR*(1.25+i*0.18)+Math.sin(now*6+i)*2,0,Math.PI*2); ctx.stroke(); }
+      for(let i=0;i<2;i++){ ctx.strokeStyle=`rgba(255,224,150,${0.3-i*0.1})`; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(X,cy,CR*(1.25+i*0.18)+Math.sin(now*6+i)*2,0,Math.PI*2); ctx.stroke(); }
+      // 대상 발밑: 멈춘 시간의 고리
+      ctx.strokeStyle='rgba(255,214,110,0.8)'; ctx.lineWidth=1.6; ctx.setLineDash([2,3]); ctx.beginPath(); ctx.ellipse(X,Y,((t.r||10)+6)*S,((t.r||10)+6)*S*0.5,0,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
       ctx.restore();
       drawClockFace(X,cy,CR*e,e,-Math.PI/2+prog*Math.PI*2/12,-Math.PI/2+prog*Math.PI*2,sA);
-      // 초침이 대상을 꿰뚫음
       const st=WS.flash>0?WS.flash/0.14:0, tipY=Y-(t.r||10)*S*0.2;
       ctx.save(); ctx.lineCap='round';
-      ctx.strokeStyle=`rgba(255,250,230,${0.55+0.45*st})`; ctx.lineWidth=3+6*st; ctx.beginPath(); ctx.moveTo(X,cy+CR*0.9); ctx.lineTo(X,tipY+8*st); ctx.stroke();
+      ctx.strokeStyle=`rgba(255,250,230,${0.55+0.45*st})`; ctx.lineWidth=3+5*st; ctx.beginPath(); ctx.moveTo(X,cy+CR*0.9); ctx.lineTo(X,tipY+8*st); ctx.stroke();
       ctx.strokeStyle='#d8323a'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(X,cy+CR*0.9); ctx.lineTo(X,tipY+8*st); ctx.stroke();
       ctx.fillStyle='#d8323a'; ctx.beginPath(); ctx.moveTo(X-5,tipY-4+8*st); ctx.lineTo(X+5,tipY-4+8*st); ctx.lineTo(X,tipY+8+8*st); ctx.closePath(); ctx.fill();
-      if(st>0){ ctx.fillStyle=`rgba(255,240,200,${0.6*st})`; ctx.beginPath(); ctx.arc(X,Y,((t.r||10)+10)*S*(1.2-0.2*st),0,Math.PI*2); ctx.fill();
-        ctx.strokeStyle=`rgba(255,214,110,${st})`; ctx.lineWidth=2; for(let i=0;i<8;i++){ const a=i/8*Math.PI*2+WS.n; ctx.beginPath(); ctx.moveTo(X+Math.cos(a)*10*S,Y+Math.sin(a)*10*S); ctx.lineTo(X+Math.cos(a)*22*S,Y+Math.sin(a)*22*S); ctx.stroke(); } }
+      if(st>0){ ctx.fillStyle=`rgba(255,240,200,${0.45*st})`; ctx.beginPath(); ctx.arc(X,Y,((t.r||10)+8)*S*(1.2-0.2*st),0,Math.PI*2); ctx.fill(); }
       ctx.restore(); } }
+  // 시간 지연(시간 폭탄에 맞음): 머리 위 작은 느린 시계
+  for(const u of G.fighters){ if(u.dead || hid(u) || !(u.tSlow||u.tslV>0)) continue; const R=(u.r+4)*S; drawClockFace(sx(u.x)-R*0.85,sy(u.y)-(u.z||0)*S-R*1.55,3.6*S,0.85,-Math.PI/2,now*0.4,null); }
   drawDirAuraTop(sx,sy,hid,now);
   // 스케일 주위를 도는 세 개의 정육면체
   for(const u of G.fighters){ if(u.dead || hid(u) || u.key!=='scale') continue; const X=sx(u.x), Y=sy(u.y)-(u.z||0)*S-u.r*S*1.1, R=(u.r+5)*S, C=['#8fdcff','#7b5cf0','#3fd6a0'];
     ctx.save(); const CP=[0,1,2].map(i=>{ const a=now*1.3+i*Math.PI*2/3; return [X+Math.cos(a)*R,Y+Math.sin(a)*R*0.45-3*S*Math.sin(now*2+i)]; });
     const BA=dirA(u); ctx.globalAlpha=0.6*BA; ctx.globalCompositeOperation='lighter'; ctx.strokeStyle=`rgba(143,220,255,${0.35+0.2*Math.sin(now*4)})`; ctx.lineWidth=1.2; ctx.beginPath(); CP.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])); ctx.closePath(); ctx.stroke();
-    for(let i=0;i<3;i++){ const g=ctx.createRadialGradient(CP[i][0],CP[i][1],0,CP[i][0],CP[i][1],7*S); g.addColorStop(0,`rgba(${['143,220,255','150,120,255','63,214,160'][i]},0.45)`); g.addColorStop(1,'rgba(0,0,0,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(CP[i][0],CP[i][1],7*S,0,Math.PI*2); ctx.fill(); }
     ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=BA;
     for(let i=0;i<3;i++){ const a=now*1.3+i*Math.PI*2/3; drawCube(X+Math.cos(a)*R,Y+Math.sin(a)*R*0.45-3*S*Math.sin(now*2+i),2.3*S,C[i],now*2+i); } ctx.restore(); }
 }
@@ -2595,6 +2602,7 @@ function drawTSScreen(){}
 function castInner(u, sk, h){
   if(!QUIET) sfxCast(u,sk);   // 효과음
   cpNotice(u,sk);   // 카피 전사: 다른 캐릭터가 스킬을 쓰면 카피 칸이 그 스킬로
+  if((u.key==='chrono'||u.key==='scale') && sk.kind!=='tFlow' && sk.kind!=='sCut') u.dirFlashAt=performance.now()/1000;   // 국장: 스킬 쓸 때 한 번 번쩍
   if(sk && !(STICK_STYLE[u.key]||{}).noAnim) u.anim={stage:sk.kind==='hCombo'?((u._hcForce!=null)?u._hcForce:hcStage(u)):0, k:sk.kind, t:0, max:((STICK_STYLE[u.key]||{}).animMax||{})[sk.kind]||(sk.kind==='ePunch'?0.22:sk.kind==='copy'?0.5:0.32), face:u.face, h:sk.angle?sk.angle/2*Math.PI/180:null, dir:1};   // 졸라맨 동작
   const ang=Math.atan2(u.aimY-u.y,u.aimX-u.x), dist=Math.hypot(u.aimX-u.x,u.aimY-u.y);
   const cs=Math.cos(ang), sn=Math.sin(ang);
@@ -3896,6 +3904,8 @@ function tickFighter(u,dt){
   if(u.held) u.holdT+=dt;
   updateGhost(u,dt);
   let cdRate=u.mind?1-u.mind.cdSlow:1;   // 정신 공격 디버프: 쿨타임이 느리게 참
+  if(u.tSlow){ cdRate*=1-u.tSlow.cdSlow; u.tSlow.t-=dt; if(u.tSlow.t<=0) u.tSlow=null; }   // 크로노 시간 폭탄: 쿨타임 회복 -30%
+  if(u.judgeT>0){ u.judgeT=Math.max(0,u.judgeT-dt); cdRate=0; }   // 크로노 시간의 심판: 쿨타임 정지
   { const ss=seaSwordOf(u); if(ss) cdRate/=1-ss.cdUp; }   // 바다 여왕 바다의 검: 쿨타임 -10%
   u.sinceAtk+=dt*cdRate;
   if(u.cds) for(let i=0;i<u.cds.length;i++) if(u.cds[i]>0) u.cds[i]=Math.max(0,u.cds[i]-dt*cdRate);
@@ -3916,7 +3926,7 @@ function tickFighter(u,dt){
 }
 function moveFighter(u,dt){
   if(u.dead) return;
-  if(u.tStopT>0) return;   // 시간정지: 제자리
+  if(u.tStopT>0 || u.judgeT>0) return;   // 시간정지·시간의 심판: 제자리
   if(u.gv){ moveGrav(u,dt); return; }   // 스케일 공간 압축·팽창에 끌려가거나 밀려남
   if(u.poss) return;    // 고스트 빙의 중: 대상과 함께 움직임
   if(u.carried){ const c=u.carried.by; if(!c || c.dead || !c.leap){ releaseCarry(u); return; }   // 혼격일살에 붙잡혀 함께 도약
@@ -5375,6 +5385,8 @@ function drawMarks(u,X,Y){
   if((!u.remote&&u.wake)||(f&1048576)) tags.push(['각성','#ffcf4a']);
   if(u.airT>0) tags.push(['에어본','#c6f0ff']);
   if(u.tStopT>0||u.tsV>0) tags.push(['시간 정지','#ffd86b']);
+  if(u.judgeT>0||u.jdV>0) tags.push(['시간의 심판','#ffd86b']);
+  if(u.tSlow||u.tslV>0) tags.push(['시간 지연','#e3b23c']);
   if(u.stun>0 && !u.remote && !(u.airT>0)) tags.push(['기절','#ffd23f']);
   if(u.remote ? (u.nf&16777216) : u.fear) tags.push(['공포','#b9a3ff']);
   if(u.remote ? (u.nf&33554432) : u.rageInvT>0) tags.push(['무적','#ff5a4a']);
@@ -6278,8 +6290,7 @@ function drawStick(u,x,y,r,face,hit){
       ctx.fillStyle=og; ctx.strokeStyle=ST.orb?'#1c2a70':'#b8921a'; ctx.lineWidth=Math.max(1,lw*0.4); ctx.beginPath(); ctx.arc(o.x,o.y,oR,0,Math.PI*2); ctx.fill(); ctx.stroke();
       if(ST.orbSand){ ctx.fillStyle='rgba(140,100,40,0.7)'; for(let i=0;i<5;i++){ const a=now*2+i*1.3, rr=oR*0.55*((i*7)%3)/2; ctx.beginPath(); ctx.arc(o.x+Math.cos(a)*rr,o.y+Math.sin(a)*rr,Math.max(0.6,oR*0.12),0,Math.PI*2); ctx.fill(); }   // 모래 구슬 속 알갱이
         ctx.strokeStyle='rgba(255,240,200,0.8)'; ctx.lineWidth=1; ctx.beginPath(); ctx.arc(o.x,o.y,oR*0.7,now*3,now*3+2.2); ctx.stroke(); }}
-      if(ST.clockOrb && !ST.noOrb){ const o=W2.orb; { ctx.save(); ctx.globalCompositeOperation='lighter'; const gr=lw*5*(1+0.1*Math.sin(now*5)), g=ctx.createRadialGradient(o.x,o.y,0,o.x,o.y,gr); g.addColorStop(0,'rgba(255,236,170,0.5)'); g.addColorStop(0.35,'rgba(255,200,90,0.2)'); g.addColorStop(1,'rgba(127,184,255,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(o.x,o.y,gr,0,Math.PI*2); ctx.fill();
-        ctx.strokeStyle='rgba(255,240,200,0.45)'; ctx.lineWidth=Math.max(0.7,lw*0.35); for(let i=0;i<4;i++){ const a=now*1.5+i*Math.PI/2, L=lw*(3.6+1.0*Math.sin(now*6+i)); ctx.beginPath(); ctx.moveTo(o.x+Math.cos(a)*lw*2.6,o.y+Math.sin(a)*lw*2.6); ctx.lineTo(o.x+Math.cos(a)*L,o.y+Math.sin(a)*L); ctx.stroke(); } ctx.restore(); }
+      if(ST.clockOrb && !ST.noOrb){ const o=W2.orb;
         drawClockFace(o.x,o.y,lw*2.15,1,-Math.PI/2+now*0.5,-Math.PI/2+now*2.6,-Math.PI/2+now*7); }   // 크로노: 봉 끝의 시계
       if(sp==='zone' && k>0.48){ const q=(k-0.48)/0.52; ctx.strokeStyle=`rgba(255,215,90,${1-q})`; ctx.lineWidth=2; ctx.beginPath(); ctx.ellipse(W2.butt.x,W2.butt.y,d*(0.25+q*1.1),d*(0.09+q*0.38),0,0,Math.PI*2); ctx.stroke(); }   // 바닥을 친 자리
       continue; }
@@ -6839,7 +6850,7 @@ function pvpAbort(msg){
 // 내 상태 + 최근 스킬 사용 기록을 보내고, 상대 화면에서 그 스킬을 다시 재현해 상대가 맞았는지 판정
 function logCast(ev){ ev.n=++G.atkN; G.atkLog.push(ev); if(G.atkLog.length>6) G.atkLog.shift(); }
 function statusFlags(u){
-  return (u.stun>0?1:0)|(u.vuln?2:0)|(u.curse?4:0)|(u.shield?8:0)|(u.silenceT>0?16:0)|((stealthHid(u)||ghostHid(u)||u.poss)?32:0)|(u.poisons.length?64:0)|(u.vAwakeT>0?128:0)|(u.awakeOn?256:0)|(u.empower?512:0)|(u.flyT>0?1024:0)|(u.hex?2048:0)|(u.bw?4096:0)|(u.mind?8192:0)|(u.research?16384:0)|(u.spirit&&u.spirit.clone&&!u.spirit.clone.dead?32768:0)|(u.slowFx?65536:0)|(u.zZone?131072:0)|(u.calm?262144:0)|(fluidOn(u)?524288:0)|(u.wake?1048576:0)|(u.ghostOn?2097152:0)|(u.poss?4194304:0)|(u.gInvT>0?8388608:0)|(u.fear?16777216:0)|(u.rageInvT>0?33554432:0)|(u.airT>0?67108864:0)|(u.tStopT>0?134217728:0);
+  return (u.stun>0?1:0)|(u.vuln?2:0)|(u.curse?4:0)|(u.shield?8:0)|(u.silenceT>0?16:0)|((stealthHid(u)||ghostHid(u)||u.poss)?32:0)|(u.poisons.length?64:0)|(u.vAwakeT>0?128:0)|(u.awakeOn?256:0)|(u.empower?512:0)|(u.flyT>0?1024:0)|(u.hex?2048:0)|(u.bw?4096:0)|(u.mind?8192:0)|(u.research?16384:0)|(u.spirit&&u.spirit.clone&&!u.spirit.clone.dead?32768:0)|(u.slowFx?65536:0)|(u.zZone?131072:0)|(u.calm?262144:0)|(fluidOn(u)?524288:0)|(u.wake?1048576:0)|(u.ghostOn?2097152:0)|(u.poss?4194304:0)|(u.gInvT>0?8388608:0)|(u.fear?16777216:0)|(u.rageInvT>0?33554432:0)|(u.airT>0?67108864:0)|(u.tStopT>0?134217728:0)|(u.judgeT>0?268435456:0)|(u.tSlow?536870912:0);
 }
 function sendMyState(){
   const p=G.p, sk=effSkill(p);
@@ -6899,7 +6910,7 @@ function readOpponent(dt){
     o.hp=pr.hp;
   }
   o.barrier = typeof pr.bs==='number' ? pr.bs : 0;
-  o.nf = typeof pr.fl==='number' ? pr.fl : 0; o.flyT = (o.nf&1024) ? 0.3 : 0; o.airT = (o.nf&67108864) ? 0.3 : 0; o.tsV = (o.nf&134217728) ? 0.3 : 0;   // 에어본 (바람의 심판 지정용)
+  o.nf = typeof pr.fl==='number' ? pr.fl : 0; o.flyT = (o.nf&1024) ? 0.3 : 0; o.airT = (o.nf&67108864) ? 0.3 : 0; o.tsV = (o.nf&134217728) ? 0.3 : 0; o.jdV = (o.nf&268435456) ? 0.3 : 0; o.tslV = (o.nf&536870912) ? 0.3 : 0;   // 에어본 (바람의 심판 지정용)
   if(o.poss && o.poss.age>0.6 && !(o.nf&4194304)) endPossess(o);   // 상대 고스트가 빙의에서 나옴
   o.bw = (o.nf&4096) ? (o.bw||{t:9, by:'p'}) : null;
   if(o.nf&131072){ if(!o.zZone){ const Z=o.c.skills.find(s=>s.kind==='zZone'); if(Z) o.zZone={t:9, sk:Z, acc:0, x:o.x, y:o.y}; } } else o.zZone=null; // 좀비 영역 (상대 화면 표시용)                 // 내가 세뇌한 상대: 내 공격에 안 맞는 아군
