@@ -471,7 +471,7 @@ body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.31-r</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.31-s</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -1340,8 +1340,8 @@ function charInfo(c){
 // ===== 등급: Common < Rare < Epic < Star = God. Super는 한 단계 위와 같음 (카피 전사만 Star), Star·God는 그대로 =====
 const GRADES={Common:'#7f8897', Rare:'#2f7fe0', Epic:'#9b4ddb', Star:'#d29200', God:'#e0322f'};
 const CHAR_GRADE={chrono:'God', scale:'God', void:'Star', hostess:'Star',
-  assassin:'Epic', snow:'Epic', aqua:'Epic', raito:'Epic', berserker:'Epic', sandream:'Epic', healer:'Epic', zombie:'Epic', magician:'Epic', boil4:'Epic', scientist:'Epic', boil6:'Epic', soul:'Epic',
-  archer:'Rare', drongk:'Rare', mel:'Rare', ghost:'Rare', gasser:'Rare', sand:'Rare', wninja:'Rare',
+  assassin:'Epic', snow:'Epic', aqua:'Epic', raito:'Epic', berserker:'Epic', sandream:'Epic', healer:'Epic', zombie:'Epic', magician:'Epic', boil4:'Epic', scientist:'Epic', boil6:'Epic', soul:'Epic', archer:'Epic',
+  drongk:'Rare', mel:'Rare', ghost:'Rare', gasser:'Rare', sand:'Rare', wninja:'Rare',
   space:'Common', ninja:'Common', genova:'Common', electro:'Common', robot:'Common', spaceS:'Star'};
 const gradeOf=k=>{ if(CHAR_GRADE[k]) return CHAR_GRADE[k]; const g=CHAR_GRADE[baseKeyOf(k)]; return baseKeyOf(k)===k ? g : ({Common:'Rare',Rare:'Epic',Epic:'Star'})[g]||g; };
 function gradeTile(t,key){ const g=gradeOf(key); if(!g) return; t.style.setProperty('--gr',GRADES[g]); const e=document.createElement('div'); e.className='tGrade'; e.textContent=g; t.appendChild(e); }
