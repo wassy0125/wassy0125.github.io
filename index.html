@@ -466,7 +466,7 @@ body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.31-h</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.31-i</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -718,7 +718,7 @@ const CHARS = {
     name:'공허', color:'#4a0f1a', outline:'#7a1d5a', dot:'#ff5a7a', hp:150, weight:140, size:10, speed:55, regen:15,
     counts:[6,1,1],
     skills:[
-      {kind:'beam', name:'공허 에너지 방출', icon:'voidBeam', dmg:18, heal:8, w:20, h:50, cd:0.8, bar:SK1, awake:{dmg:30, heal:10, near:30, far:45, h:60},
+      {kind:'beam', name:'공허 에테르 방출', icon:'voidBeam', dmg:18, heal:8, w:20, h:50, cd:0.8, bar:SK1, awake:{dmg:30, heal:10, near:30, far:45, h:60},
        short:'세로 {h} × 가로 {w}, {dmg} 피해, 적당 {heal} 회복',
        desc:'바라보는 방향 세로 {h} × 가로 {w} 범위의 모든 적에게 {dmg}의 피해를 주고, 맞힌 적 하나당 체력을 {heal} 회복해요.'},
       {kind:'drainWave', name:'흡수·방출', icon:'drainWave', r:60, drain:12, wave:20, window:3, lunge:40, lungeSpeed:240, cd:8, cd2:1, bar:'#c9a6ff',
@@ -740,7 +740,7 @@ const CHARS = {
        short:'반지름 {r}, {angle}° 부채꼴, {dmg} 피해, 맞힌 적 하나당 보호막 {barrier} (사라지지 않고 쌓임)',
        desc:'앞쪽 반지름 {r}, 중심각 {angle}°의 좁은 부채꼴 안 모든 적에게 {dmg}의 피해를 주고, 맞힌 적 하나당 보호막 {barrier}을 얻어요. 보호막은 체력보다 먼저 피해를 대신 받고, 사라지지 않고 계속 쌓여요.'},
       {kind:'soulDomain', name:'영혼 영역', icon:'soulDomain', r:200, dur:8, speed:60, reduce:0.15, dps:2, cd:18, bar:'#f3dfe3',
-       copyNote:'카피 전사가 복사하면: 영역 안에서 에너지 펀치가 영혼 검격 강화판(순간이동 + 주위 피해)으로 바뀜',
+       copyNote:'카피 전사가 복사하면: 영역 안에서 에테르 펀치가 영혼 검격 강화판(순간이동 + 주위 피해)으로 바뀜',
        short:'내 위치 중심 반지름 {r} 영역 {dur}초: 영역 안에서 스킬 1 강화 · 이동속도 {speed} · 받는 피해 -{reduce*100}%, 영역 안 적 초당 {dps} 피해',
        desc:'쓰는 순간 내 위치를 중심으로 반지름 {r}의 영혼 영역을 {dur}초 동안 만들어요(다시 쓰면 새 위치로 옮겨져요). 내가 영역 안에 있으면 영혼 검격이 강화되고, 이동속도가 {speed}이 되며, 받는 피해가 {reduce*100}% 줄어요. 영역 안의 적은 1초마다 {dps}의 피해를 받아요.'}
     ]
@@ -749,10 +749,10 @@ const CHARS = {
     name:'카피 전사', color:'#f7f5ff', rainbow:true, bg:'conic-gradient(from 20deg,#ffffff,#ffd3df,#ffe6c8,#fff7c4,#d6f7d6,#cfeeff,#e2d9ff,#ffffff)', outline:'#9d98c9', dot:'#5b5490', hp:100, weight:100, size:10, speed:50, regen:10,
     counts:[3,1,1],
     skills:[
-      {kind:'ePunch', name:'에너지 펀치', icon:'ePunch', dmg:10, w:20, h:30, cd:0.5, bar:SK1,
+      {kind:'ePunch', name:'에테르 펀치', icon:'ePunch', dmg:10, w:20, h:30, cd:0.5, bar:SK1,
        short:'세로 {h} × 가로 {w}, {dmg} 피해',
        desc:'바라보는 방향 세로 {h} × 가로 {w} 범위 안의 모든 적에게 {dmg}의 피해를 줘요.'},
-      {kind:'eLeap', name:'에너지 돌진', icon:'eLeap', dmg:15, range:80, speed:120, heightK:0, cd:5, bar:'#b48cff',
+      {kind:'eLeap', name:'에테르 돌진', icon:'eLeap', dmg:15, range:80, speed:120, heightK:0, cd:5, bar:'#b48cff',
        short:'최대 {range} 돌진(속도 {speed}), 돌진 중 무적, 벽에 막힘, 가장 먼저 닿은 적 하나에 {dmg} 피해 후 멈춤',
        desc:'조준한 위치로 돌진해요(최대 거리 {range}, 속도 {speed}). 돌진하는 동안은 공격을 받지 않아요. 벽에 닿으면 그 자리에서 멈춰요. 돌진하며 가장 먼저 닿은 적 하나에게만 {dmg}의 피해를 주고 그 자리에서 멈춰요.'},
       {kind:'copy', name:'카피', icon:'copyIcon', cd:0, bar:'#e2d9ff',
@@ -764,7 +764,7 @@ const CHARS = {
     name:'로봇', color:'#8d97a5', outline:'#4a525e', dot:'#46d9ff', hp:80, weight:85, size:10, speed:50, regen:6,
     counts:[6,1,1],
     skills:[
-      {kind:'rBurst', name:'에너지 탄환 발사', icon:'rBurst', dmg:7, w:5, len:8, speed:200, range:100, gap:0.2, cd:1.2, bar:SK1,
+      {kind:'rBurst', name:'에테르 탄환 발사', icon:'rBurst', dmg:7, w:5, len:8, speed:200, range:100, gap:0.2, cd:1.2, bar:SK1,
        short:'가로 {w} × 세로 {len} 탄환 2발({gap}초 간격), 사거리 {range}, 속도 {speed}, 맞으면 {dmg} 피해',
        desc:'가로 {w} × 세로 {len}의 탄환을 {gap}초 간격으로 두 번 쏴요(두 번째 탄환도 첫 번째와 같은 방향으로). 탄환은 속도 {speed}로 {range}만큼 날아가고, 처음 맞은 적에게 {dmg}의 피해를 주고 사라져요.'},
       {kind:'rFly', name:'비행', icon:'rFly', heal:10, speed:15, dur:5, n:6, mSpeed:120, straight:10, maxDist:240, dmg:12, aoe:10, turn:200, cd:14, bar:'#ffb347',
@@ -782,7 +782,7 @@ const CHARS = {
      short:'한 판에 한 번, 체력이 0이 되면 추가 체력 {hp}을 얻고 {dur}초 동안 아무것도 못 함. 버티면 남은 추가 체력으로 부활',
      desc:'한 판에 한 번, 체력이 0이 되면 쓰러지는 대신 마법 세계와 연동돼요. 추가 체력 {hp}을 얻고 {dur}초 동안 아무것도 할 수 없어요(이동도 불가). 그동안 추가 체력이 모두 깎이면 쓰러지고, {dur}초를 버티면 남은 추가 체력만큼의 체력으로 부활해요.'},
     skills:[
-      {kind:'eBolt', name:'에너지 폭파', icon:'eBolt', dmg:15, r:20, range:120, delay:0.4, cd:1, bar:SK1,
+      {kind:'eBolt', name:'에테르 폭파', icon:'eBolt', dmg:15, r:20, range:120, delay:0.4, cd:1, bar:SK1,
        short:'최대 {range} 거리 지정 위치, {delay}초 뒤 반지름 {r} 안 적 {dmg} 피해',
        desc:'마우스 포인터 위치(최대 거리 {range})를 찍으면 그 자리에 파란 눈동자가 나타나 {delay}초 동안 눈을 떠요. 눈을 완전히 뜨는 순간 반지름 {r} 안의 모든 적에게 {dmg}의 피해를 줘요.'},
       {kind:'spiritWorld', name:'영혼 세계로', icon:'spiritWorld', dur:2.5, heal:5, healGap:0.5, cd:16, bar:'#7ee07a',
@@ -852,8 +852,8 @@ const CHARS = {
     counts:[3,1,1],
     skills:[
       {kind:'eShock', name:'전기 공격', icon:'eShock', range:80, w:10, dmg:10, jump:60, gap:0.3, chains:3, shock:0.4, cd:1.1, bar:SK1,
-       short:'거리 {range} 에너지 빔, 처음 맞은 적 {dmg} 피해 → {gap}초마다 {jump} 안 가장 가까운 다른 적에게 튀어 {dmg} 피해(최대 {chains}번) · 맞은 적 모두 감전({shock}초 기절 + 시전 중인 스킬 끊김)',
-       desc:'조준 방향으로 거리 {range}의 에너지 빔을 바로 쏴요(너비 {w}, 벽에 막혀요). 처음 맞은 적에게 {dmg}의 피해를 주고, {gap}초 뒤 그 적에서 {jump} 안의 가장 가까운 다른 적에게 전기가 튀어 {dmg}의 피해를 줘요. 이렇게 최대 {chains}번까지 연쇄돼요(이미 맞은 적에게는 다시 튀지 않아요). 전기에 맞은 적은 모두 감전돼서 {shock}초 동안 기절하고, 누르고 있거나 시전 중이던 스킬이 끊겨요.'},
+       short:'거리 {range} 에테르 빔, 처음 맞은 적 {dmg} 피해 → {gap}초마다 {jump} 안 가장 가까운 다른 적에게 튀어 {dmg} 피해(최대 {chains}번) · 맞은 적 모두 감전({shock}초 기절 + 시전 중인 스킬 끊김)',
+       desc:'조준 방향으로 거리 {range}의 에테르 빔을 바로 쏴요(너비 {w}, 벽에 막혀요). 처음 맞은 적에게 {dmg}의 피해를 주고, {gap}초 뒤 그 적에서 {jump} 안의 가장 가까운 다른 적에게 전기가 튀어 {dmg}의 피해를 줘요. 이렇게 최대 {chains}번까지 연쇄돼요(이미 맞은 적에게는 다시 튀지 않아요). 전기에 맞은 적은 모두 감전돼서 {shock}초 동안 기절하고, 누르고 있거나 시전 중이던 스킬이 끊겨요.'},
       {kind:'thunder', name:'낙뢰', icon:'thunder', range:80, r:20, dmg:20, cd:10, bar:'#ffe14a',
        short:'최대 {range} 거리 조준 지점에 낙뢰, 반지름 {r} 안 적 {dmg} 피해',
        desc:'최대 {range} 거리의 조준 지점에 바로 낙뢰를 떨어뜨려 반지름 {r} 안의 모든 적에게 {dmg}의 피해를 줘요.'},
@@ -1027,8 +1027,8 @@ const CHARS = {
     counts:[6,1,1],
     skills:[
       {kind:'pShot', name:'광자탄', icon:'pShot', range:110, speed:220, size:5, dmg:10, cd:0.6, bar:SK1,
-       short:'에너지 탄(사거리 {range}, 속도 {speed}) · 처음 맞은 적 {dmg} 피해 (초신성 중엔 관통 + 피해 1.5배)',
-       desc:'손에서 에너지 탄을 쏴요(사거리 {range}, 속도 {speed}). 처음 맞은 적에게 {dmg}의 피해를 줘요. 초신성 중에는 적을 관통하고 피해가 1.5배가 돼요.'},
+       short:'에테르 탄(사거리 {range}, 속도 {speed}) · 처음 맞은 적 {dmg} 피해 (초신성 중엔 관통 + 피해 1.5배)',
+       desc:'손에서 에테르 탄을 쏴요(사거리 {range}, 속도 {speed}). 처음 맞은 적에게 {dmg}의 피해를 줘요. 초신성 중에는 적을 관통하고 피해가 1.5배가 돼요.'},
       {kind:'pFly', name:'비행 돌격', icon:'pFly', dist:100, speed:260, dmg:14, cd:8, bar:'#ffd54f',
        short:'조준 방향으로 {dist} 날아 돌진(속도 {speed}, 벽 넘음) · 지나가는 모든 적 {dmg} 피해 + 옆으로 밀침 (초신성 중 쿨타임 절반)',
        desc:'날아올라 조준 방향으로 속도 {speed}로 {dist}만큼 돌진해요. 날아가는 동안 벽을 넘고, 지나가는 모든 적에게 {dmg}의 피해를 주며 옆으로 밀쳐내요. 초신성 중에는 쿨타임이 절반이에요.'},
@@ -2035,8 +2035,8 @@ function copyChar(key, pat){
   const cl=o=>JSON.parse(JSON.stringify(o));
   for(const sk of skills.slice(base.skills.length)){
     const from=CHARS[sk.from];
-    if(sk.kind==='soulDomain'){ const e=from.skills.find(s=>s.enh); if(e){ skills[0]=Object.assign(cl(skills[0]),{enh:cl(e.enh)}); } }   // 영역 안: 에너지 펀치 → 영혼 검격 강화판
-    if(sk.kind==='voidAwake'){ const b=from.skills.find(s=>s.kind==='beam'); if(b){ skills[0]=Object.assign(cl(skills[0]),{swap:Object.assign(cl(b),{name:b.name+' (각성)'})}); } } // 각성 중: 에너지 펀치 → 각성 방출
+    if(sk.kind==='soulDomain'){ const e=from.skills.find(s=>s.enh); if(e){ skills[0]=Object.assign(cl(skills[0]),{enh:cl(e.enh)}); } }   // 영역 안: 에테르 펀치 → 영혼 검격 강화판
+    if(sk.kind==='voidAwake'){ const b=from.skills.find(s=>s.kind==='beam'); if(b){ skills[0]=Object.assign(cl(skills[0]),{swap:Object.assign(cl(b),{name:b.name+' (각성)'})}); } } // 각성 중: 에테르 펀치 → 각성 방출
     if(sk.kind==='stealth') extra.empowerAny=sk.mult;                                                           // 은신 뒤 첫 공격 피해 배수
   }
   return {c:Object.assign({},base,{skills, counts},extra), pat:pat.filter(s=>s<COPY_BASE || map[s]!=null).map(s=>s>=COPY_BASE?map[s]:s)};
@@ -2225,7 +2225,7 @@ function effSkill(u){ const sk=curSkill(u);
   if(sk.step && u.dagger && u.dagger.state==='ground') return (sk.ret && !u.ai && u.held && u.holdT>=RET_HOLD) ? sk.ret : sk.step;   // 닌자: 떨어진 단검 불러오기
   if(sk.bare && u.dagger && u.dagger.state!=='hand') return sk.bare;
   if(sk.wind2 && u.wake) return sk.wind2;   // 궁수 각성 중: 화살 → 바람 화살
-  if(sk.swap && u.vAwakeT>0) return sk.swap; // 카피 전사(공허 각성 복사): 각성 중 에너지 펀치 → 각성 방출
+  if(sk.swap && u.vAwakeT>0) return sk.swap; // 카피 전사(공허 각성 복사): 각성 중 에테르 펀치 → 각성 방출
   if(sk.recast && xOn(u) && u.extra.recast) return sk.recast; // 좀비 음파: 표식 뒤 다시 쓰면 날아가기
   if(sk.enh && myZone(u)) return sk.enh;   // 영혼 검사: 내 영역 안이면 강화
   return sk; }
@@ -2845,7 +2845,7 @@ function castInner(u, sk, h){
     for(let i=0;i<sk.n;i++){ const a=ang+(i-(sk.n-1)/2)*sk.spread*Math.PI/180; fireKnife(u.id,u.x,u.y,a,sk,sk.hit,false,{dmg:sk.dot,ticks:sk.dotTicks}); }
   } else if(K==='stealth'){ // 모래자객 은신: 아군 하나(없으면 나) 지정. 나일 때만 피해 강화
     const t=(sk.range?blessTarget(u,sk):u); t.stealthT=sk.dur; t.stealthSpd=sk.speed; if(t===u) u.empower=true; smoke(t.x,t.y);
-  } else if(K==='beam'){ // 공허 에너지 방출 (각성 중 사다리꼴)
+  } else if(K==='beam'){ // 공허 에테르 방출 (각성 중 사다리꼴)
     const aw=u.vAwakeT>0, D=aw?sk.awake.dmg:sk.dmg, Hh=aw?sk.awake.heal:sk.heal; let n=0;
     for(const t of foes) if(!t.air && voidShapeHit(t,u.x,u.y,ang,sk,aw)){ dealDamage(t,D); n++; }
     if(n) heal(u,Hh*n);
@@ -2869,7 +2869,7 @@ function castInner(u, sk, h){
     G.fx.push({type:'voidSilence',x:u.x,y:u.y,r:sk.r,t:0.6,max:0.6});
   } else if(K==='wave'){
     G.waves.push({owner:u.id,x:u.x,y:u.y,ang,w:sk.w,u0:-sk.back,u1:sk.front,speed:sk.speed,dmg:sk.dmg,kbTime:sk.kbTime,kbBase:sk.kbBase,t:0,hit:new Set()});
-  } else if(K==='eBolt'){ // 매드 매지션 에너지 폭파: 지정 위치 벼락
+  } else if(K==='eBolt'){ // 매드 매지션 에테르 폭파: 지정 위치 벼락
     const D=Math.min(dist,sk.range), tx=u.x+cs*D, ty=u.y+sn*D;
     G.bolts.push({owner:ownerOf(u),x:tx,y:ty,t:sk.delay,max:sk.delay,sk,mul:1});   // delay초 뒤 떨어짐
   } else if(K==='spiritWorld'){ // 매드 매지션 영혼 세계로: 은신 + 회복 + 분신
@@ -2919,17 +2919,17 @@ function castInner(u, sk, h){
       const st={type:'streak',x1:u.x,y1:u.y,x2:u.x,y2:u.y,w:8,t:0.3,max:0.3}; G.fx.push(st); u.dash.streak=st; if(tg.zMark) tg.zMark=null; }
   } else if(K==='zZone'){ // 좀비 영역: 쓴 자리에 고정 (안에 있을 때만 효과)
     u.zZone={t:sk.dur, sk, acc:0, x:u.x, y:u.y};
-  } else if(K==='ePunch'){ // 카피 전사 에너지 펀치: 앞쪽 직사각형 안 모든 적
+  } else if(K==='ePunch'){ // 카피 전사 에테르 펀치: 앞쪽 직사각형 안 모든 적
     const cx=u.x+cs*sk.h/2, cy=u.y+sn*sk.h/2;
     for(const t of foes) if(!t.air && circleInRect(t,cx,cy,ang,sk.h/2,sk.w/2)) dealDamage(t,sk.dmg);
     G.fx.push({type:'ePunch',x:u.x,y:u.y,ang,w:sk.w,h:sk.h,t:0.22,max:0.22});
     for(let i=0;i<8;i++){ const q=sk.h*(0.4+Math.random()*0.6), v=(Math.random()-0.5)*sk.w; G.drops.push({x:u.x+cs*q-sn*v,y:u.y+sn*q+cs*v,vx:cs*50,vy:sn*50,r:0.8,t:0.25,max:0.25,col:'150,200,255'}); }
-  } else if(K==='eLeap'){ // 카피 전사 에너지 도약
+  } else if(K==='eLeap'){ // 카피 전사 에테르 도약
     const D=Math.min(dist,sk.range);
     const tx=clamp(u.x+cs*D,u.r,MAP-u.r), ty=clamp(u.y+sn*D,u.r,MAP-u.r);
     u.leap=makeLeap(u.x,u.y,tx,ty,ang,D,sk,null); u.air=true; u.dash=null; u.kb=null;
     energyBurst(u.x,u.y,10,30);
-  } else if(K==='eShot'){ // 카피 전사 에너지 구체
+  } else if(K==='eShot'){ // 카피 전사 에테르 구체
     spawnProj(u.id,u.x,u.y,ang,{speed:sk.speed,size:sk.size,range:sk.range,dmg:sk.dmg});
     G.projs[G.projs.length-1].energy=true;
   } else if(K==='rBurst'){ // 로봇 탄환 2연발 (두 번째는 gap초 뒤, 첫 번째와 같은 방향)
@@ -3316,7 +3316,7 @@ function landLeap(u){
   const f=freeSpotNear(L.tx,L.ty,u.r); u.x=f.x; u.y=f.y;
   if(atk.kind==='hSlam'){ hLand(u,L); return; }
   if(atk.kind==='gnVault'){ G.fx.push({type:'sDust',x:u.x,y:u.y,t:0.35,max:0.35}); /* 착지 지점 반지름 lr 안 적 피해 */ const lm=L.mult||1; for(const t of foesOf(u)) if(!t.dead && !t.air && Math.hypot(t.x-u.x,t.y-u.y)-t.r<=(atk.lr||0)) dealDamage(t,(atk.ldmg||0)*lm); return; }
-  if(atk.kind==='eLeap'){ energyBurst(u.x,u.y,10,40); return; } // 에너지 돌진: 피해는 돌진 중에
+  if(atk.kind==='eLeap'){ energyBurst(u.x,u.y,10,40); return; } // 에테르 돌진: 피해는 돌진 중에
   impactFx(L.tx,L.ty,L.ang,atk);
   const hits=foesOf(u).filter(t=>!t.dead && !t.air && circleInRect(t,L.tx,L.ty,L.ang,atk.h/2,atk.w/2)).sort((m,n)=>n.hp-m.hp);
   const lm=L.mult||1;
@@ -3745,7 +3745,7 @@ function lMarkDur(u){ const s=u.c && u.c.skills.find(q=>q.kind==='lSword'); retu
 function lSlash(u,t,sk){
   if(lMarked(t,ownerOf(u))){ t.lMark=null; dealDamage(t,sk.pop); G.fx.push({type:'lPop',x:t.x,y:t.y,r:t.r,t:0.35,max:0.35}); sparks(t.x,t.y,12,0,Math.PI,40,140); }
   else { dealDamage(t,sk.dmg); lMarkOn(u,t,sk.markDur); } }
-function updateBolts(dt){ // 에너지 폭파: 예고 뒤 떨어짐 (반월 검사 유성검무: 쓴 사람을 따라다님)
+function updateBolts(dt){ // 에테르 폭파: 예고 뒤 떨어짐 (반월 검사 유성검무: 쓴 사람을 따라다님)
   for(const b of G.bolts){ if(b.follow){ if(b.follow.dead){ b.done=true; continue; } b.x=b.follow.x; b.y=b.follow.y; }
     b.t-=dt; if(b.t>0) continue; b.done=true; const A=b.sk, own=byId(b.owner);
     if(b.smash){ for(const t of foesOf(own)) if(!t.air && Math.hypot(t.x-b.x,t.y-b.y)-t.r<=A.r) dealDamage(t,A.dmg*b.mul);
@@ -4063,11 +4063,11 @@ function moveFighter(u,dt){
     const L=u.leap; L.t+=dt; const q=Math.min(1,L.t/L.T);
     const px=u.x, py=u.y;
     u.x=L.x0+(L.tx-L.x0)*q; u.y=L.y0+(L.ty-L.y0)*q; u.z=leapZ(L);
-    if(L.atk.kind==='eLeap' && circleHitsTerrain(u.x,u.y,u.r,'dash')){ u.x=px; u.y=py; L.tx=u.x; L.ty=u.y; landLeap(u); return; }   // 에너지 돌진: 벽에 막힘
-    if(L.atk.kind==='eLeap'){ // 카피 전사 에너지 돌진: 가장 먼저 닿은 적 하나에만 피해
+    if(L.atk.kind==='eLeap' && circleHitsTerrain(u.x,u.y,u.r,'dash')){ u.x=px; u.y=py; L.tx=u.x; L.ty=u.y; landLeap(u); return; }   // 에테르 돌진: 벽에 막힘
+    if(L.atk.kind==='eLeap'){ // 카피 전사 에테르 돌진: 가장 먼저 닿은 적 하나에만 피해
       if(!L.hitDone){ const t=nearestFoe(u,u.x,u.y,q=>!q.dead && !q.air && Math.hypot(q.x-u.x,q.y-u.y)<q.r+u.r);
         if(t){ L.hitDone=true; dealDamage(t,L.atk.dmg*(L.mult||1)); energyBurst(t.x,t.y,16,70); G.impactT=IMPACT_TIME*0.6; L.tx=u.x; L.ty=u.y; landLeap(u); return; } } // 처음 닿은 적에서 멈춤
-      u.z=0;   // 땅 위로 돌진 (뜨지 않음): 잔상 + 뒤로 흩어지는 에너지
+      u.z=0;   // 땅 위로 돌진 (뜨지 않음): 잔상 + 뒤로 흩어지는 에테르
       const ba=L.ang+Math.PI; G.fx.push({type:'ghost',x:u.x,y:u.y,r:u.r,c:u.c,t:0.18,max:0.18});
       for(let i=0;i<2;i++){ const sp=30+Math.random()*50, a2=ba+(Math.random()-0.5)*0.8; G.drops.push({x:u.x+(Math.random()-0.5)*u.r,y:u.y+(Math.random()-0.5)*u.r,vx:Math.cos(a2)*sp,vy:Math.sin(a2)*sp,r:1.1,t:0.3,max:0.3,col:'190,170,255'}); }
     } else if(Math.random()<0.5) droplets(u.x,u.y,1,0,Math.PI,5,20);
@@ -4707,7 +4707,7 @@ function render(){
         ctx.lineTo(X+Math.cos(a+0.12)*R2*0.55,Y+Math.sin(a+0.12)*R2*0.55); ctx.lineTo(X+Math.cos(a-0.05)*R2*0.85,Y+Math.sin(a-0.05)*R2*0.85); ctx.stroke(); }
       continue;
     }
-    if(f.type==='voidBeam'){ // 공허 에너지 방출
+    if(f.type==='voidBeam'){ // 공허 에테르 방출
       const k=f.t/f.max, A=f.atk; ctx.save(); ctx.translate(sx(f.x),sy(f.y)); ctx.rotate(f.ang);
       const g=ctx.createLinearGradient(0,0,(f.aw?A.awake.h:A.h)*S,0); g.addColorStop(0,`rgba(255,60,100,${0.6*k})`); g.addColorStop(1,`rgba(74,15,26,${0.15*k})`);
       ctx.fillStyle=g; ctx.beginPath();
@@ -4743,7 +4743,7 @@ function render(){
       ctx.strokeStyle = f.type==='voidDrain' ? `rgba(255,90,140,${k})` : `rgba(255,60,100,${k})`; ctx.lineWidth=3; ctx.stroke();
       continue;
     }
-    if(f.type==='voidSilence'){ // 공허: 검은 에너지가 빠르게 퍼짐 (가장자리가 들쭉날쭉한 검은 물결 + 뻗어 나가는 검은 줄기)
+    if(f.type==='voidSilence'){ // 공허: 검은 에테르가 빠르게 퍼짐 (가장자리가 들쭉날쭉한 검은 물결 + 뻗어 나가는 검은 줄기)
       const k=f.t/f.max, X=sx(f.x), Y=sy(f.y), e=Math.min(1,(1-k)*4.5+0.05), R2=f.r*S*e, al=Math.min(1,k*1.8);
       ctx.fillStyle=`rgba(8,0,4,${0.68*al})`; ctx.beginPath(); for(let i=0;i<=96;i++){ const a=i/96*Math.PI*2, rr=R2*(0.93+0.05*Math.sin(a*9+f.x)+0.03*Math.sin(a*23+f.t*30)); i?ctx.lineTo(X+Math.cos(a)*rr,Y+Math.sin(a)*rr):ctx.moveTo(X+Math.cos(a)*rr,Y+Math.sin(a)*rr); } ctx.closePath(); ctx.fill();
       ctx.lineCap='round'; for(let i=0;i<20;i++){ const a=i/20*Math.PI*2+f.x*0.1; ctx.strokeStyle=`rgba(0,0,0,${0.85*al})`; ctx.lineWidth=2.4; ctx.beginPath(); ctx.moveTo(X,Y);
@@ -4927,14 +4927,14 @@ function render(){
     so.key='sandSoldier'; so._yaw=so.face; drawStick(so,X,Y,(so.r||5)*0.75*S,so.face,so.hit||0);   // 모래 병사: 작은 졸라맨 (캐릭터의 3/4 크기)
     ctx.strokeStyle='rgba(255,244,214,0.85)'; ctx.lineWidth=2; ctx.beginPath(); ctx.ellipse(X,Y+R*0.3,R*1.1+3,R*0.45+3,0,-Math.PI/2,-Math.PI/2+Math.PI*2*k); ctx.stroke();
         if(so.maxHp && so.hp<so.maxHp){ const bw=R*2.6, bh=3, bx=X-bw/2, by=Y-R*3.1; ctx.fillStyle='rgba(0,0,0,0.55)'; ctx.fillRect(bx-1,by-1,bw+2,bh+2); ctx.fillStyle=mine?'#6dd36d':'#e0564a'; ctx.fillRect(bx,by,bw*Math.max(0,so.hp/so.maxHp),bh); }   /* 병사 체력바 */ }
-  // 에너지 폭파 예고
+  // 에테르 폭파 예고
   for(const b of G.bolts){ const k=b.t/b.max, X=sx(b.x), Y=sy(b.y), R=b.sk.r*S;
     if(b.smash){ ctx.fillStyle=`rgba(192,57,43,${0.1+0.2*(1-k)})`; ctx.beginPath(); ctx.arc(X,Y,R,0,Math.PI*2); ctx.fill();   // 내려찍기 예고
       ctx.strokeStyle='rgba(122,90,58,0.9)'; ctx.lineWidth=2; ctx.stroke(); ctx.strokeStyle='rgba(255,207,138,0.95)'; ctx.beginPath(); ctx.arc(X,Y,R*(1-k),0,Math.PI*2); ctx.stroke(); continue; }
     if(b.meteor){ ctx.fillStyle=`rgba(255,209,102,${0.08+0.14*(1-k)})`; ctx.beginPath(); ctx.arc(X,Y,R,0,Math.PI*2); ctx.fill();   // 유성검무 예고
       ctx.strokeStyle='rgba(43,108,176,0.85)'; ctx.lineWidth=2; ctx.stroke(); ctx.strokeStyle='rgba(255,209,102,0.95)'; ctx.beginPath(); ctx.arc(X,Y,R*k,0,Math.PI*2); ctx.stroke(); continue; }
     ctx.fillStyle=`rgba(40,70,170,${0.12+0.15*(1-k)})`; ctx.beginPath(); ctx.arc(X,Y,R,0,Math.PI*2); ctx.fill(); ctx.strokeStyle='rgba(90,150,255,0.7)'; ctx.lineWidth=1.5; ctx.stroke();
-    drawMagicEye(X,Y-R*0.15,R,Math.pow(1-k,1.6),1); }   // 에너지 폭파: 파란 눈동자가 떠오르며 눈을 뜸
+    drawMagicEye(X,Y-R*0.15,R,Math.pow(1-k,1.6),1); }   // 에테르 폭파: 파란 눈동자가 떠오르며 눈을 뜸
   // 정신 공격 회오리
   for(const v of G.vortex){ const X=sx(v.x), Y=sy(v.y), R=v.sk.r*S, t=performance.now()/1000, vt=v.t, sw=Math.min(1,Math.max(0,(vt-0.22)/0.35));
     if(sw>0){ ctx.fillStyle=`rgba(20,35,110,${0.22*sw})`; ctx.beginPath(); ctx.arc(X,Y,R*sw,0,Math.PI*2); ctx.fill();   // 짙은 파랑·파랑·검정 소용돌이
@@ -4965,7 +4965,7 @@ function render(){
     else if(f.type==='eRing'){ const k=f.t/f.max; ctx.strokeStyle=`rgba(180,140,255,${k})`; ctx.lineWidth=3;
       ctx.beginPath(); ctx.arc(sx(f.x),sy(f.y),f.r*S*(1.05-0.45*k),0,Math.PI*2); ctx.stroke();
       ctx.fillStyle=`rgba(127,216,255,${0.25*k})`; ctx.fill(); }
-    else if(f.type==='bolt'){ const k=f.t/f.max, X=sx(f.x), Y=sy(f.y); // 에너지 벼락
+    else if(f.type==='bolt'){ const k=f.t/f.max, X=sx(f.x), Y=sy(f.y); // 에테르 벼락
       ctx.strokeStyle=`rgba(199,255,154,${k})`; ctx.lineWidth=3; ctx.beginPath(); let yy=Y-120; ctx.moveTo(X,yy);
       for(let i=1;i<=6;i++){ yy=Y-120+i*20; ctx.lineTo(X+Math.sin(f.seed+i*1.7)*10*(i<6?1:0),yy); } ctx.stroke();
       ctx.fillStyle=`rgba(126,224,122,${0.35*k})`; ctx.beginPath(); ctx.arc(X,Y,f.r*S*(1.3-0.3*k),0,Math.PI*2); ctx.fill();
@@ -5543,7 +5543,7 @@ function unitFill(u,x,y){
   RAINBOW.forEach((c,i)=>g.addColorStop(i/(RAINBOW.length-1),c));
   return g;
 }
-// 카피 전사 에너지 구체 / 로봇 탄환
+// 카피 전사 에테르 구체 / 로봇 탄환
 function drawMyProj(pr,sx,sy){
   const X=sx(pr.x), Y=sy(pr.y);
   if(pr.tflow){ drawTimeLight(pr,sx,sy); return; }
@@ -5615,7 +5615,7 @@ function drawMindNeedles(sx,sy){   // 정신 공격: 대상 위에 나타나 살
       const py2=tipY-L; ctx.fillStyle='#2f6bff'; ctx.strokeStyle='#0f2a7a'; ctx.beginPath(); ctx.moveTo(Xn,py2-hr*0.14); ctx.lineTo(Xn+hr*0.11,py2); ctx.lineTo(Xn,py2+hr*0.14); ctx.lineTo(Xn-hr*0.11,py2); ctx.closePath(); ctx.fill(); ctx.stroke();   // 파란 보석
       if(vt>0.18 && vt<0.4){ ctx.strokeStyle=`rgba(140,190,255,${1-(vt-0.18)/0.22})`; ctx.lineWidth=1.5; ctx.beginPath(); ctx.ellipse(Xn,tipY,hr*0.5*(1+(vt-0.18)*6),hr*0.18*(1+(vt-0.18)*6),0,0,Math.PI*2); ctx.stroke(); }   // 찌른 자리
       ctx.restore(); } }
-function drawKong(m,x,y,r){   // 네 발로 걷는 킹콩: 두툼한 등·긴 앞팔(주먹으로 짚음)·짧은 뒷다리, 몸에서 보라 에너지가 튐
+function drawKong(m,x,y,r){   // 네 발로 걷는 킹콩: 두툼한 등·긴 앞팔(주먹으로 짚음)·짧은 뒷다리, 몸에서 보라 에테르가 튐
   const now=performance.now()/1000, dt=Math.min(0.05,now-(m._st||now)); m._st=now;
   const mv=m._sx==null?0:Math.hypot(m.x-m._sx,m.y-m._sy); m._sx=m.x; m._sy=m.y; if(dt>0) m._walk=(m._walk||0)*0.8+Math.min(1,(mv/dt)/20)*0.2; m._wph=(m._wph||0)+mv*0.35;
   const w=m._walk||0, ph=m._wph||0, face=m.face||0, cf=Math.cos(face), sf=Math.sin(face), d=r*1.0, lw=Math.max(2,r*0.24), hit=m.hit>0;   // 판정 크기는 그대로, 그림만 크게
@@ -5636,7 +5636,7 @@ function drawKong(m,x,y,r){   // 네 발로 걷는 킹콩: 두툼한 등·긴 �
   const core=hit?HIT_COLOR:'#5a2a99', rim='#c9a6ff';
   ctx.lineCap='round'; ctx.lineJoin='round';
   ctx.fillStyle='rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.ellipse(x,footY,r*1.9,r*0.62,0,0,Math.PI*2); ctx.fill();
-  ctx.strokeStyle='rgba(170,90,255,0.28)'; ctx.lineWidth=lw*3; for(const g of segs){ ctx.beginPath(); g.p.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.stroke(); }   // 보라 에너지 빛
+  ctx.strokeStyle='rgba(170,90,255,0.28)'; ctx.lineWidth=lw*3; for(const g of segs){ ctx.beginPath(); g.p.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.stroke(); }   // 보라 에테르 빛
   for(const g of all){
     if(g.head){ const h=g.head, R2=d*0.5; ctx.fillStyle='rgba(170,90,255,0.3)'; ctx.beginPath(); ctx.arc(h.x,h.y,R2+lw*1.2,0,Math.PI*2); ctx.fill();
       ctx.fillStyle=core; ctx.strokeStyle=rim; ctx.lineWidth=lw*0.6; ctx.beginPath(); ctx.arc(h.x,h.y,R2,0,Math.PI*2); ctx.fill(); ctx.stroke();
@@ -5647,7 +5647,7 @@ function drawKong(m,x,y,r){   // 네 발로 걷는 킹콩: 두툼한 등·긴 �
     ctx.strokeStyle=rim; ctx.lineWidth=lw*1.7; ctx.beginPath(); g.p.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.stroke(); ctx.strokeStyle=core; ctx.lineWidth=lw*1.15; ctx.stroke();
     const tp=g.p[2]; ctx.fillStyle=core; ctx.beginPath(); ctx.arc(tp.x,tp.y,lw*0.75,0,Math.PI*2); ctx.fill(); }   // 주먹·발
   ctx.strokeStyle='#e8c8ff'; ctx.lineWidth=1;
-  for(let i=0;i<3;i++){ const g=all[Math.floor(Math.random()*all.length)], q=g.head||(g.body?g.body[Math.floor(Math.random()*2)]:g.p[Math.floor(Math.random()*3)]), a=Math.random()*Math.PI*2, L=d*(0.2+Math.random()*0.35);   // 튀는 에너지
+  for(let i=0;i<3;i++){ const g=all[Math.floor(Math.random()*all.length)], q=g.head||(g.body?g.body[Math.floor(Math.random()*2)]:g.p[Math.floor(Math.random()*3)]), a=Math.random()*Math.PI*2, L=d*(0.2+Math.random()*0.35);   // 튀는 에테르
     ctx.globalAlpha=0.5+Math.random()*0.5; ctx.beginPath(); ctx.moveTo(q.x,q.y); ctx.lineTo(q.x+Math.cos(a+0.6)*L*0.5,q.y+Math.sin(a+0.6)*L*0.5); ctx.lineTo(q.x+Math.cos(a)*L,q.y+Math.sin(a)*L); ctx.stroke(); ctx.globalAlpha=1; }
   ctx.lineCap='butt'; ctx.lineJoin='miter'; }
 function drawMagicEye(X,Y,R,open,al){   // 매드 매지션의 눈: open 0(감음)~1(완전히 뜸)
@@ -6265,7 +6265,7 @@ function drawStick(u,x,y,r,face,hit){
     const hp=[P(add(head,{a:-0.22,b:-0.36,c:-0.12},1)),P(add(head,{a:-0.22,b:0.36,c:-0.12},1)),P(add(head,{a:-0.4,b:0,c:-0.05},1)),
       P({a:head.a-0.34+sw,b:0.3,c:sh.c-0.45*(ST.hairLen||1)}),P({a:head.a-0.34+sw,b:-0.3,c:sh.c-0.45*(ST.hairLen||1)}),P({a:head.a-0.38+sw,b:0,c:sh.c-0.55*(ST.hairLen||1)})];
     segs.push({hairBack:convexHull(hp), z:P(add(head,bk,0.3)).z-0.005}); }
-  if(ST.tentacles){ // 공허: 등에서 뻗은 검붉은 에너지 촉수 (계속 꿈틀거림)
+  if(ST.tentacles){ // 공허: 등에서 뻗은 검붉은 에테르 촉수 (계속 꿈틀거림)
     for(let ti=0;ti<ST.tentacles;ti++){ const sg=ti%2?1:-1, lv=ti<2?0:1, ph3=now*2.2+ti*1.3, base={a:sh.a-0.14, b:sg*0.1, c:sh.c-0.1-lv*0.24}, pts=[];
       for(let j=0;j<=7;j++){ const t=j/7; pts.push(P({a:base.a-(0.22+0.42*t)*t*1.6+0.08*Math.sin(ph3+t*3), b:base.b+sg*(0.3*t+0.55*t*t)*(1+0.15*Math.sin(ph3*0.8)), c:base.c+(lv?-0.08:0.4)*Math.sin(t*Math.PI)+(lv?-0.6:-0.28)*t*t+0.1*Math.sin(ph3+t*4)})); }
       segs.push({tent:pts, z:zz(...pts)-0.01}); } }
@@ -6323,7 +6323,7 @@ function drawStick(u,x,y,r,face,hit){
         const gr=ctx.createLinearGradient(mx,my,mx+nx*len,my+ny*len); gr.addColorStop(0,`rgba(255,252,230,${0.55+0.4*fl})`); gr.addColorStop(1,'rgba(255,213,79,0)');
         ctx.strokeStyle=gr; ctx.lineWidth=lw*(0.9+0.6*fl); ctx.beginPath(); ctx.moveTo(mx,my); ctx.lineTo(mx+nx*len,my+ny*len); ctx.stroke(); } }
     ctx.fillStyle=`rgba(255,240,180,${0.35+0.15*Math.sin(now*9)})`; ctx.beginPath(); ctx.arc(J.head.x,J.head.y,d*0.75,0,Math.PI*2); ctx.fill(); }
-  if(ST.energy){ ctx.strokeStyle=`rgba(${ST.energy.glow},${ST.novaLeak&&u.nova?0.5:0.28})`; ctx.lineWidth=lw*(ST.novaLeak&&u.nova?3.6:2.8); ctx.lineCap='round';   // 공허: 에너지로 된 몸 — 바깥으로 번지는 검붉은 빛
+  if(ST.energy){ ctx.strokeStyle=`rgba(${ST.energy.glow},${ST.novaLeak&&u.nova?0.5:0.28})`; ctx.lineWidth=lw*(ST.novaLeak&&u.nova?3.6:2.8); ctx.lineCap='round';   // 공허: 에테르로 된 몸 — 바깥으로 번지는 검붉은 빛
     for(const g of segs) if(g.p){ ctx.beginPath(); ctx.moveTo(g.p[0].x,g.p[0].y); for(let q=1;q<g.p.length;q++) ctx.lineTo(g.p[q].x,g.p[q].y); ctx.stroke(); } }
   if(ST.aura && (u.wake || (ST.auraGiant && u.giant))){ // 각성: 몸 전체에서 연두색 오오라
     const fl=0.75+0.25*Math.sin(now*9); ctx.strokeStyle=`rgba(${ST.aura},${0.32*fl})`; ctx.lineWidth=lw*4.6;
@@ -6402,7 +6402,7 @@ function drawStick(u,x,y,r,face,hit){
       ctx.fillStyle=H.head; ctx.strokeStyle=H.headDk; ctx.lineWidth=Math.max(1,lw*0.45); quad(-hw,hw,-hh,hh); ctx.fill(); ctx.stroke();
       ctx.fillStyle=H.band; quad(-hw*0.2,hw*0.2,-hh,hh); ctx.fill(); ctx.stroke(); continue; }
     if(g.wpn && ST.weapon==='staff'){ const W2=g.wpn;
-      if(ST.staffShaft){ if(ST.staffGlow){ ctx.strokeStyle=`rgba(${ST.staffGlow},${0.3+0.1*Math.sin(now*6)+(sp?0.25*(1-k):0)})`; ctx.lineWidth=lw*2.3; ctx.beginPath(); ctx.moveTo(W2.butt.x,W2.butt.y); ctx.lineTo(W2.top.x,W2.top.y); ctx.stroke(); }   // 푸른 에너지 빛
+      if(ST.staffShaft){ if(ST.staffGlow){ ctx.strokeStyle=`rgba(${ST.staffGlow},${0.3+0.1*Math.sin(now*6)+(sp?0.25*(1-k):0)})`; ctx.lineWidth=lw*2.3; ctx.beginPath(); ctx.moveTo(W2.butt.x,W2.butt.y); ctx.lineTo(W2.top.x,W2.top.y); ctx.stroke(); }   // 푸른 에테르 빛
         ctx.strokeStyle=ST.staffShaftDk||'#8a93b8'; ctx.lineWidth=lw*0.95; ctx.beginPath(); ctx.moveTo(W2.butt.x,W2.butt.y); ctx.lineTo(W2.top.x,W2.top.y); ctx.stroke();   // 파랑·하양 마법 지팡이
         ctx.strokeStyle=ST.staffShaft; ctx.lineWidth=lw*0.7; ctx.stroke(); if(ST.staffStripe){ ctx.strokeStyle=ST.staffStripe; ctx.setLineDash(ST.orbSand?[lw*0.5,lw*7]:[lw*0.9,lw*0.9]); ctx.stroke(); ctx.setLineDash([]); }
         if(ST.staffGlow){ ctx.strokeStyle='rgba(235,248,255,0.9)'; ctx.lineWidth=lw*0.25; ctx.stroke(); } }
