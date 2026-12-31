@@ -466,7 +466,7 @@ body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.31-c</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.31-d</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -1065,9 +1065,9 @@ const CHARS = {
       {kind:'sCut', name:'공간 절단', icon:'sCut', dmg:17, w:20, h:75, cd:1, bar:SK1,
        short:'조준 방향 가로 {w} × 세로 {h}(벽 너머까지) 안의 모든 적에게 고정 피해 {dmg} · 피해 감소·증가 무시(보호막·무적에는 막힘)',
        desc:'공간 자체를 베어 바라보는 방향 가로 {w} × 세로 {h} 범위 안의 모든 적에게 고정 피해 {dmg}을 줘요. 벽 너머까지 닿아요. 어떤 피해 감소·증가 효과와도 상관없이 항상 {dmg}이 들어가지만, 보호막과 무적에는 막혀요.'},
-      {kind:'sTele', name:'순간 이동', icon:'sTele', range:200, r:25, dmg:10, cd:8, bar:'#9fd8ff',
-       short:'최대 {range} 거리의 조준 지점으로 즉시 순간이동(벽 위면 가장 가까운 빈자리) · 도착 지점 {r} 안 적 {dmg} 피해 · 기절 등 상태이상 중에도 씀(봉인 제외)',
-       desc:'최대 {range} 거리 안의 어느 곳이든 즉시 순간이동해요. 벽 위를 고르면 가장 가까운 빈자리로 가요. 도착하면 주위 {r} 안의 적에게 {dmg}의 피해를 줘요. 공간 자체를 조작하는 스킬이라 기절·묶음·공포·에어본·시간정지 중에도 쓸 수 있어요(봉인 중에는 못 써요).'},
+      {kind:'sTele', name:'순간 이동', icon:'sTele', range:200, pr:12, pdur:5, stand:1, cd:8, bar:'#9fd8ff',
+       short:'최대 {range} 거리로 즉시 순간이동 + 원래 자리·도착 자리에 포탈({pdur}초) · 아군이 포탈 위에 {stand}초 서 있으면 반대쪽으로(양방향) · 포탈 있을 때 다시 누르면 포탈 닫힘 · 기절 등 중에도 씀(봉인 제외)',
+       desc:'최대 {range} 거리 안의 어느 곳이든 즉시 순간이동해요(벽 위를 고르면 가장 가까운 빈자리). 이때 원래 자리와 도착 자리에 서로 이어진 포탈이 열려 최대 {pdur}초 동안 유지돼요. 아군(나 포함)이 포탈 위(반경 {pr})에 {stand}초 동안 서 있으면 반대쪽 포탈로 순간이동해요(양방향, 넘어간 뒤 다시 쓰려면 포탈 밖으로 한 번 나갔다 들어와야 해요). 적은 포탈을 쓸 수 없어요. 포탈이 열려 있을 때 이 스킬을 다시 누르면 쿨타임과 상관없이 포탈만 바로 닫혀요. 공간 자체를 조작하는 스킬이라 기절·묶음·공포·에어본·시간정지 중에도 쓸 수 있어요(봉인 중에는 못 써요).'},
       {kind:'sCompress', name:'공간 압축', icon:'sCompress', range:75, r:40, dmg:15, time:0.5, cd:10, share:'sExpand', bar:'#b48cff',
        short:'최대 {range} 지점에 중력장 · 주위 {r} 안의 적을 {time}초 만에 가운데로 끌어모으며 {dmg} 피해(무게 무시) · 공간 팽창과 쿨타임 공유',
        desc:'최대 {range} 거리의 조준 지점에 중력장을 만들어 주위 {r} 안의 모든 적을 {time}초 만에 가운데로 끌어모으고, 다 모았을 때 {dmg}의 피해를 줘요. 무게와 상관없이 끌려와요. 쓰면 공간 팽창의 쿨타임도 {cd}초로 다시 시작돼요.'},
@@ -2287,7 +2287,7 @@ function onRelease(u){
   if(sk.kind==='copy'){ copyRelease(u,sk,h); return; }   // 카피 전사 카피: 지정은 쿨타임과 상관없음
   if(sk.kind==='research'){ if(canAct(u)) researchRelease(u,sk,h); return; }   // 연구: 지정은 쿨타임과 상관없음
   if(u.poss){ if(sk.kind==='possess') endPossess(u); return; }   // 빙의 중: 빙의 버튼을 다시 누르면 나옴 (다른 스킬은 못 씀)
-  if(sk.kind==='sTele'){ if(canTele(u) && cdReady(u)) cast(u,sk,h); return; }   // 스케일 순간 이동: 기절·묶음·공포·에어본·시간정지 중에도 (봉인 제외)
+  if(sk.kind==='sTele'){ if(sPortalOf(u.id)){ sPortalClose(u.id); if(G.mode==='pvp' && u===G.p) logCast({k:selK(u), spc:1}); return; } if(canTele(u) && cdReady(u)) cast(u,sk,h); return; }   // 포탈이 열려 있으면 다시 눌러 닫기   // 스케일 순간 이동: 기절·묶음·공포·에어본·시간정지 중에도 (봉인 제외)
   if(!canAct(u)) return;                      // 기절·봉인·돌진·도약 중엔 발사 안 됨
   if(sk.kind==='none') return;                // 빈 복사 칸
   if(!cdReady(u)) return;                     // 쿨타임 중이면 아무 일도 없음
@@ -2387,12 +2387,12 @@ function castTS(u,sk,K,ang,dist,foes){
     for(const t of foes) if(!t.air && circleInRect(t,cx,cy,ang,sk.h/2,sk.w/2)) dealDamage(t,sk.dmg,true,false,true);
     G.fx.push({type:'sCutFx',x:u.x,y:u.y,ang,h:sk.h,w:sk.w,t:0.38,max:0.38,seed:Math.random()*10});
   } else if(K==='sTele'){ // 순간 이동
-    const D=Math.min(dist,sk.range), f=freeSpotNear(u.x+cs*D,u.y+sn*D,u.r);
+    const D=Math.min(dist,sk.range), f=freeSpotNear(u.x+cs*D,u.y+sn*D,u.r), ox=u.x, oy=u.y;
     G.fx.push({type:'sPortal',x:u.x,y:u.y,r:13,t:0.45,max:0.45}); spaceMotes(u.x,u.y,10);
     if(!u.remote){ if(u.carried) releaseCarry(u); u.kb=null; u.pulled=null; u.gv=null; u.dive=null; u.dash=null; }
     u.x=f.x; u.y=f.y; if(u.remote){ u.rx=f.x; u.ry=f.y; }
-    for(const t of foes) if(!t.air && Math.hypot(t.x-u.x,t.y-u.y)-(t.r||0)<=sk.r) dealDamage(t,sk.dmg);
-    G.fx.push({type:'sPortal',x:u.x,y:u.y,r:sk.r,t:0.55,max:0.55,arrive:true}); spaceMotes(u.x,u.y,18);
+    G.fx.push({type:'sPortal',x:u.x,y:u.y,r:18,t:0.55,max:0.55,arrive:true}); spaceMotes(u.x,u.y,18);
+    sPortalClose(u.id,true); (G.sPortals||(G.sPortals=[])).push({by:u.id, team:teamOf(u), a:{x:ox,y:oy}, b:{x:u.x,y:u.y}, t:sk.pdur, max:sk.pdur, r:sk.pr, need:sk.stand, st:{}, blk:{[u.id]:'b'}});   // 막 도착한 나는 한 번 나갔다 들어와야 다시
   } else if(K==='sCompress'||K==='sExpand'){ // 공간 압축·팽창
     const inward=K==='sCompress', D=Math.min(dist,sk.range), cx=u.x+cs*D, cy=u.y+sn*D;
     const g={x:cx,y:cy,r:sk.r,out:sk.out||0,t:0,T:sk.time,inward,owner:u.id,dmg:sk.dmg,mult:CAST_MULT,tg:[],done:false};
@@ -2408,7 +2408,42 @@ function castTS(u,sk,K,ang,dist,foes){
 }
 // 크로노 편(크로노 자신·소환물·아군)의 것인지: 1:1에서도 크로노 투사체는 멈추지 않게
 function tsFriendly(o,C,J){ for(let n=0;o && n<6;n++){ if(o===C || o===J.by || (o.id && o.id===J.by)) return true; if(J.team!=null && teamOf(o)===J.team) return true; o=(typeof o==='string')?null:o.owner; } return false; }
+// ===== 스케일 포탈 (순간 이동이 남김): 아군이 1초 서 있으면 반대쪽으로 =====
+function sPortalOf(id){ return (G.sPortals||[]).find(P=>P.by===id); }
+function sPortalClose(id,quiet){ if(!G.sPortals) return; for(const P of G.sPortals) if(P.by===id){ P.dead=true; if(!quiet) for(const q of [P.a,P.b]){ G.fx.push({type:'sPortal',x:q.x,y:q.y,r:14,t:0.35,max:0.35}); spaceMotes(q.x,q.y,6); } } G.sPortals=G.sPortals.filter(P=>!P.dead); }
+function updatePortals(dt){
+  if(!G.sPortals || !G.sPortals.length) return;
+  for(const P of G.sPortals){ P.t-=dt; const own=byId(P.by); if(P.t<=0 || !own || own.dead){ P.dead=true; for(const q of [P.a,P.b]) G.fx.push({type:'sPortal',x:q.x,y:q.y,r:14,t:0.35,max:0.35}); continue; }
+    for(const a of G.fighters){ if(!a || a.dead || a.decoy || a.building || !a.c) continue; if(a.id!==P.by && !(P.team!=null && teamOf(a)===P.team)) continue;
+      const da=Math.hypot(a.x-P.a.x,a.y-P.a.y), db=Math.hypot(a.x-P.b.x,a.y-P.b.y), side= da<=P.r ? 'a' : db<=P.r ? 'b' : null;
+      if(!side || a.air){ delete P.st[a.id]; delete P.blk[a.id]; continue; }
+      if(P.blk[a.id]===side) continue;   // 방금 넘어옴: 한 번 나갔다 들어와야 다시
+      const S0=P.st[a.id]; if(!S0 || S0.side!==side) P.st[a.id]={side, t:0};
+      P.st[a.id].t+=dt;
+      if(P.st[a.id].t>=P.need && auth(a)){ const to=side==='a'?P.b:P.a, fr=side==='a'?P.a:P.b, f=freeSpotNear(to.x,to.y,a.r||10);
+        G.fx.push({type:'sPortal',x:a.x,y:a.y,r:13,t:0.4,max:0.4}); spaceMotes(fr.x,fr.y,8);
+        if(!a.remote){ if(a.carried) releaseCarry(a); a.kb=null; a.pulled=null; a.gv=null; a.dive=null; a.dash=null; }
+        a.x=f.x; a.y=f.y; if(a.remote){ a.rx=f.x; a.ry=f.y; }
+        P.blk[a.id]=side==='a'?'b':'a'; delete P.st[a.id];
+        G.fx.push({type:'sPortal',x:a.x,y:a.y,r:16,t:0.5,max:0.5,arrive:true}); spaceMotes(a.x,a.y,12); if(!QUIET) sfx('dash',a.x,a.y,0.7); } } }
+  G.sPortals=G.sPortals.filter(P=>!P.dead);
+}
+function drawPortals(sx,sy,now){
+  if(!G.sPortals) return;
+  for(const P of G.sPortals){ const fade=Math.min(1,P.t/0.6), k=Math.min(1,(P.max-P.t)/0.25);
+    const ax=sx(P.a.x), ay=sy(P.a.y), bx=sx(P.b.x), by=sy(P.b.y);
+    ctx.save(); ctx.globalAlpha=0.35*fade; ctx.strokeStyle='#8fdcff'; ctx.lineWidth=1.2; ctx.setLineDash([2,6]); ctx.lineDashOffset=-now*20; ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(bx,by); ctx.stroke(); ctx.restore();
+    for(const [X,Y,q] of [[ax,ay,'a'],[bx,by,'b']]){ const R=P.r*S*k;
+      ctx.save(); ctx.globalAlpha=fade;
+      const g=ctx.createRadialGradient(X,Y,0,X,Y,R*1.3); g.addColorStop(0,'rgba(20,10,60,0.85)'); g.addColorStop(0.6,'rgba(90,60,220,0.55)'); g.addColorStop(1,'rgba(63,214,160,0)');
+      ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(X,Y,R*1.3,R*1.3*0.55,0,0,Math.PI*2); ctx.fill();
+      for(let i=0;i<3;i++){ const rot=(q==='a'?1:-1)*now*(2+i*0.7)+i*2.1; ctx.strokeStyle=['#7b5cf0','#8fdcff','#3fd6a0'][i]; ctx.lineWidth=1.6; ctx.beginPath(); ctx.ellipse(X,Y,R*(1-i*0.22),R*(1-i*0.22)*0.55,0,rot,rot+Math.PI*1.3); ctx.stroke(); }
+      // 서 있는 아군 진행 표시
+      for(const id in P.st){ const S0=P.st[id]; if(S0.side!==q) continue; const pr=Math.min(1,S0.t/P.need); ctx.strokeStyle='#f6f8ff'; ctx.lineWidth=2.4; ctx.beginPath(); ctx.ellipse(X,Y,R*1.15,R*1.15*0.55,0,-Math.PI/2,-Math.PI/2+pr*Math.PI*2); ctx.stroke(); }
+      ctx.restore(); } }
+}
 function updateTS(dt){
+  updatePortals(dt);
   if(G.judges && G.judges.length){
     for(const J of G.judges){ const t=J.tg; J.flash=Math.max(0,J.flash-dt); J.t+=dt; if(!t || t.dead){ J.done=true; continue; } J.x=t.x; J.y=t.y;
       while(J.n<J.hits && J.t>=J.n*J.gap){ J.n++; J.flash=0.14; CAST_MULT=J.mult||1; try{ dealDamage(t,J.dmg); } finally{ CAST_MULT=1; }
@@ -2491,6 +2526,7 @@ function drawTSGround(sx,sy,hid){
     else { for(let i=0;i<6;i++){ const a=i/6*Math.PI*2-now*0.5, b=a+Math.PI/3; ctx.strokeStyle=['rgba(143,220,255,0.6)','rgba(123,92,240,0.6)','rgba(63,214,160,0.6)'][i%3]; ctx.lineWidth=1.6;
         ctx.beginPath(); ctx.moveTo(X+Math.cos(a)*R,Y+Math.sin(a)*R*0.55); ctx.lineTo(X+Math.cos(b)*R,Y+Math.sin(b)*R*0.55); ctx.stroke(); } }
     ctx.restore(); }
+  drawPortals(sx,sy,now);
   drawDirAura(sx,sy,hid,now);
   // 회귀 표식 (상대에게도 보임)
   for(const u of G.fighters){ const R=u.rw; if(!R || u.dead) continue; const X=sx(R.x), Y=sy(R.y), k=Math.max(0,R.t/R.max), rr=15*S;
@@ -4155,7 +4191,7 @@ function aiPlan(u, sk, d){
     case 'tStop':  return {lo:0, hi:55, fire:d<=sk.r-6};
     case 'tJudge': return {lo:0, hi:140, fire:d<=sk.range-4};
     case 'sCut':   return {lo:0, hi:sk.h*0.7, fire:d<=sk.h+r-2};
-    case 'sTele':  return {lo:0, hi:140, fire:d>=45 && d<=sk.range-5};
+    case 'sTele':  return sPortalOf(u.id) ? {lo:0,hi:9999,fire:false} : {lo:0, hi:140, fire:(u.hp<u.maxHp*0.35 && d<=90) || (d>=90 && d<=sk.range-5)};
     case 'sCompress': return {lo:30, hi:90, fire:d<=sk.range+sk.r-10};
     case 'sExpand': return {lo:0, hi:60, fire:d<=28};
     case 'wJudge': return {lo:0, hi:120, fire:!!wjAny(u,sk)};
@@ -4357,7 +4393,8 @@ function aiUpdate(u,dt){
   if(sk.kind==='mSword'){ const t2=aiSeaTarget(u,sk); if(t2){ ax=t2.x; ay=t2.y; } }
   if(sk.kind==='gnBless'){ const t2=aiBlessTarget(u,sk); if(t2){ ax=t2.x; ay=t2.y; } }
   if(sk.kind==='wJudge'){ const t2=wjAny(u,sk); if(t2){ ax=t2.x; ay=t2.y; } }
-  if(sk.kind==='tJudge'||sk.kind==='sTele'){ ax=tx; ay=ty; }   // 크로노 시간의 벌: 대상 지정 · 스케일 순간 이동: 상대 위로
+  if(sk.kind==='tJudge'){ ax=tx; ay=ty; }
+  if(sk.kind==='sTele'){ if(u.hp<u.maxHp*0.35){ ax=u.x-dx/Math.max(1,d0)*190; ay=u.y-dy/Math.max(1,d0)*190; } else { const k=Math.max(0,d0-45)/Math.max(1,d0); ax=u.x+dx*k; ay=u.y+dy*k; } }   // 스케일: 위험하면 반대로 도망, 아니면 상대 앞 45까지   // 크로노 시간의 벌: 대상 지정 · 스케일 순간 이동: 상대 위로
   if(sk.kind==='sExpand'){ ax=u.x+dx*0.25; ay=u.y+dy*0.25; }   // 공간 팽창: 내 앞에서 밀어냄
   if(sk.kind==='tGift'){ ax=u.x; ay=u.y; }   // 시간의 선물: 내 자리 (팀 모드면 아군이 모인 쪽이 좋지만 우선 나)
   if(sk.kind==='possess'){ const t2=aiPossTarget(u,sk); if(t2){ ax=t2.x; ay=t2.y; } }
@@ -5309,7 +5346,7 @@ function drawAimHint(p,PX,PY,sx,sy){
     ctx.restore(); ctx.save(); const t=mindTarget(p,atk);
     if(t){ ctx.setLineDash([]); ctx.beginPath(); ctx.arc(sx(t.x),sy(t.y),(t.r+6)*S,0,Math.PI*2); ctx.fill(); ctx.stroke(); } }
   else if(K==='sCut'){ ctx.beginPath(); ctx.rect(0,-atk.w/2*S,atk.h*S,atk.w*S); ctx.fill(); ctx.stroke(); }
-  else if(K==='sTele'){ const L=Math.min(dist,atk.range)*S; ctx.setLineDash([3,5]); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(L,0); ctx.stroke(); if(ready) ctx.setLineDash([]); ctx.beginPath(); ctx.arc(L,0,atk.r*S,0,Math.PI*2); ctx.fill(); ctx.stroke(); }
+  else if(K==='sTele'){ const L=Math.min(dist,atk.range)*S; ctx.setLineDash([3,5]); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(L,0); ctx.stroke(); if(ready) ctx.setLineDash([]); ctx.beginPath(); ctx.arc(L,0,atk.pr*S,0,Math.PI*2); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.arc(0,0,atk.pr*S,0,Math.PI*2); ctx.stroke(); }
   else if(K==='sCompress'||K==='sExpand'){ const L=Math.min(dist,atk.range)*S, R=atk.r*S; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(L-R,0); ctx.stroke(); ctx.beginPath(); ctx.arc(L,0,R,0,Math.PI*2); ctx.fill(); ctx.stroke();
     const inw=K==='sCompress'; for(let i=0;i<6;i++){ const a=i/6*Math.PI*2, r0=R*(inw?0.95:0.35), r1=R*(inw?0.55:0.8); ctx.beginPath(); ctx.moveTo(L+Math.cos(a)*r0,Math.sin(a)*r0); ctx.lineTo(L+Math.cos(a)*r1,Math.sin(a)*r1); ctx.stroke(); }
     if(K==='sExpand'){ ctx.setLineDash([2,5]); ctx.beginPath(); ctx.arc(L,0,atk.out*S,0,Math.PI*2); ctx.stroke(); } }
@@ -6898,6 +6935,7 @@ function sendMyState(){
 function applyOppCast(ev){
   if(ev.cp){ cpTake(G.o,ev.cp[0],ev.cp[1]); return; }   // 상대 카피 전사 카피 (스킬 카드)
   if(ev.pc){ return; }   // 상대 무투가 간파 성공 (반격 없음)
+  if(ev.spc){ sPortalClose(G.o.id); return; }   // 상대 스케일 포탈 닫기
   const o=G.o, base=o.c.skills[ev.k]; if(!base) return;
   const sk = (ev.wa && base.wind2) ? base.wind2 : (ev.ss && base.step) ? base.step : (ev.rt && base.ret) ? base.ret : ev.b && base.bare ? base.bare : (ev.zl && base.recast) ? base.recast : (ev.sw && base.swap) ? base.swap : (ev.en && base.enh) ? base.enh : base;
   if(ev.zl) o._zTarget = ev.tg==='opp' ? G.p : null;   // 좀비 음파 다시 쓰기: 날아갈 대상
