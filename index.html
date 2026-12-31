@@ -129,7 +129,7 @@ button.modeCard:hover{border-color:var(--accent)}
 .sk.charged{box-shadow:0 0 0 3px #fff,0 0 14px var(--c)}
 .sk.active{box-shadow:0 0 0 3px #8fe0ff,0 0 16px #8fe0ff}
 .sk.open{outline:2px solid #fff;outline-offset:2px}
-.sk.cpw{border-style:dashed}.sk.cpw svg{opacity:.8}
+.sk.cpw{border-style:dashed}.sk.cpP::before{content:'✦';position:absolute;top:1px;right:4px;font-size:15px;line-height:1;color:#ffd86b;text-shadow:0 0 3px #7a4a00,0 0 6px #ffcf4d;pointer-events:none;z-index:3}.sk.cpw svg{opacity:.8}
 .sk.cpd{box-shadow:0 0 0 2px #e2d9ff,0 0 10px #e2d9ff}
 #skillInfo{position:absolute;left:24px;bottom:calc(96px + env(safe-area-inset-bottom,0px));width:330px;max-width:calc(100% - 48px);background:rgba(18,22,30,.94);color:#fff;border-radius:12px;padding:14px 16px;display:none;font-size:13px;line-height:1.6}
 #skillInfo.on{display:block}
@@ -466,7 +466,7 @@ body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.31-f</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.31-g</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -756,8 +756,8 @@ const CHARS = {
        short:'최대 {range} 돌진(속도 {speed}), 돌진 중 무적, 벽에 막힘, 가장 먼저 닿은 적 하나에 {dmg} 피해 후 멈춤',
        desc:'조준한 위치로 돌진해요(최대 거리 {range}, 속도 {speed}). 돌진하는 동안은 공격을 받지 않아요. 벽에 닿으면 그 자리에서 멈춰요. 돌진하며 가장 먼저 닿은 적 하나에게만 {dmg}의 피해를 주고 그 자리에서 멈춰요.'},
       {kind:'copy', name:'카피', icon:'copyIcon', cd:0, bar:'#e2d9ff',
-       short:'다른 캐릭터(적·아군)가 스킬을 쓰면 이 칸이 그 스킬로 바뀜 → 누르면 카피(쿨타임 없음) → 한 번 쓰면 다시 카피 대기',
-       desc:'거리와 상관없이 나 말고 다른 캐릭터(적·아군 모두)가 스킬을 쓰면, 이 칸이 마지막으로 쓰인 그 스킬 모양으로 바뀌어요. 이때 이 칸을 누르면 그 스킬을 카피해요(쿨타임 없음, 기절 중에도 가능). 카피한 스킬은 이 칸에서 바로 쓸 수 있고, 쓰기 전까지는 다른 스킬이 쓰여도 바뀌지 않아요. 한 번 쓰면 칸이 다시 카피를 기다리는 상태로 돌아가요. 패시브는 카피되지 않아요.'},
+       short:'다른 캐릭터(적·아군)가 스킬을 쓰면 이 칸이 그 스킬로 바뀜 → 누르면 카피(쿨타임 없음, 주인 패시브도 함께) → 한 번 쓰면 다시 카피 대기',
+       desc:'거리와 상관없이 나 말고 다른 캐릭터(적·아군 모두)가 스킬을 쓰면, 이 칸이 마지막으로 쓰인 그 스킬 모양으로 바뀌어요. 이때 이 칸을 누르면 그 스킬을 카피해요(쿨타임 없음, 기절 중에도 가능). 카피한 스킬은 이 칸에서 바로 쓸 수 있고, 쓰기 전까지는 다른 스킬이 쓰여도 바뀌지 않아요. 한 번 쓰면 칸이 다시 카피를 기다리는 상태로 돌아가요. 그 스킬 주인에게 패시브가 있으면(칸 구석에 ✦ 표시) 패시브도 함께 카피되어, 카피한 스킬을 쓸 때까지 내 것이 돼요(무투가 천여주박은 카피 안 됨, 한 판에 한 번 부활하는 패시브는 카피 전사도 한 판에 한 번).'},
     ]
   },
   robot: {
@@ -1038,7 +1038,7 @@ const CHARS = {
     ]
   },
   chrono: {
-    name:'크로노', color:'#e3b23c', bg:'linear-gradient(135deg,#fffaf0 0%,#f2cf6b 38%,#e3b23c 62%,#2f5fbf 100%)', outline:'#8a6a1a', dot:'#2f5fbf', hp:110, weight:100, size:10, speed:50, regen:11,
+    name:'시간 군주', color:'#e3b23c', bg:'linear-gradient(135deg,#fffaf0 0%,#f2cf6b 38%,#e3b23c 62%,#2f5fbf 100%)', outline:'#8a6a1a', dot:'#2f5fbf', hp:110, weight:100, size:10, speed:50, regen:11,
     counts:[6,1,1],
     passive:{kind:'chronoAura', name:'시간의 가호', icon:'chronoAura', cdr:0.1,
      short:'나를 포함한 모든 아군의 쿨타임 -{cdr*100}%',
@@ -1056,7 +1056,7 @@ const CHARS = {
     ]
   },
   scale: {
-    name:'스케일', color:'#4a6fe0', bg:'linear-gradient(135deg,#ffffff 0%,#8fdcff 30%,#7b5cf0 64%,#3fd6a0 100%)', outline:'#2a2f8a', dot:'#3fd6a0', hp:120, weight:100, size:10, speed:55, regen:12,
+    name:'공간 군주', color:'#4a6fe0', bg:'linear-gradient(135deg,#ffffff 0%,#8fdcff 30%,#7b5cf0 64%,#3fd6a0 100%)', outline:'#2a2f8a', dot:'#3fd6a0', hp:120, weight:100, size:10, speed:55, regen:12,
     counts:[6,1,1],
     passive:{kind:'scaleAura', name:'공간의 가호', icon:'scaleAura', spd:0.1,
      short:'나를 포함한 모든 아군의 이동속도 +{spd*100}%',
@@ -1992,6 +1992,7 @@ function updatePatternBar(){
     const wsE = base.kind==='wSlash' && wsEnhNext(p,base); if(wsE) ic='wSlashE'; s.el.classList.toggle('enh',wsE);   // 바람 닌자: 다음 바람 검술이 강화(토네이도)면 아이콘이 바뀜
     if(base.kind==='copy'){ const sv=p.cpSeen && CHARS[p.cpSeen.key] && CHARS[p.cpSeen.key].skills[p.cpSeen.j]; ic = sv ? sv.icon : base.icon; s.el.classList.toggle('cpw',!!sv); const bc=sv?(sv.bar||'#e2d9ff'):base.bar; if(s.bar!==bc){ s.bar=bc; s.el.style.setProperty('--c',bc); } }
     s.el.classList.toggle('cpd', !!(p.cpTake && p.cpTake.ci===p.pat[i]));
+    s.el.classList.toggle('cpP', base.kind==='copy' ? !!(p.cpSeen && cpPassives(p.cpSeen.key).length) : !!(p.cpTake && p.cpTake.ci===p.pat[i] && p.cpTake.pas));   // 패시브도 딸려옴
     if(ic!==s.icon){ s.icon=ic; const old=s.el.querySelector('svg'); if(old) old.outerHTML=ICONS[ic]||''; else s.el.insertAdjacentHTML('afterbegin',ICONS[ic]||''); }
     if(base.bar!==s.bar){ s.bar=base.bar; s.el.style.setProperty('--c',base.bar); }
     const key=cur+'|'+p.held+'|'+ratio.toFixed(3)+'|'+txt+'|'+ready;
@@ -2078,24 +2079,29 @@ function cpSource(u,sk){ const key=sk.from || (u.c && u.c.morphOf) || u.key, ch=
 function cpNotice(u,sk){ if(!G || !G.fighters || !sk || sk.kind==='copy' || sk.kind==='none' || !u || u.decoy || u.building) return; let src=null;
   for(const w of G.fighters){ if(!w || w===u || w.dead || w.cpTake || cpSlot(w)<0) continue;
     if(!src){ src=cpSource(u,sk); if(!src) return; } w.cpSeen=src; } }
+const CP_NOPASS={hollow:1};   // 카피 불가 패시브: 무투가 천여주박
+function cpPassives(key){ const ch=CHARS[key]; if(!ch) return []; return [ch.passive,...(ch.passives||[])].filter(q=>q && !CP_NOPASS[q.kind]); }
 function cpTake(u,key,j){ const ci=cpSlot(u); if(ci<0 || u.cpTake) return false;
   const ch=CHARS[key], src=ch && ch.skills[j]; if(!src) return false;
   const base=u.c0||u.c; u.c0=base;
   const sk=Object.assign(JSON.parse(JSON.stringify(src)),{copied:true, from:key});
-  const skills=base.skills.slice(); skills[ci]=sk; u.c=Object.assign({},base,{skills});
-  u.cpTake={key,j,sk,ci}; u.cpSeen=null;
+  const skills=base.skills.slice(); skills[ci]=sk; const pas=cpPassives(key).map(q=>Object.assign(JSON.parse(JSON.stringify(q)),{copied:true, from:key}));
+  u.c=Object.assign({},base,{skills, passives:[...(base.passives||[]),...pas]});   // 스킬 주인의 패시브도 함께 (카피한 스킬을 쓸 때까지)
+  u.cpTake={key,j,sk,ci,pas:pas.length}; u.cpSeen=null;
   u.cds[ci]=0; (u.cdMax||(u.cdMax=[]))[ci]=0;
   if(!u.ammo) u.ammo=[]; u.ammo[ci]= sk.ammo ? {n:sk.ammo,t:0} : null;
   if(sk.kind==='throw') u.dagger={state:'hand',id:(u.dagger&&u.dagger.id)||0};
   if(u.dw && u.dw.k===ci) u.dw=null; if(u.extra && u.extra.k===ci) u.extra=null;
   if(G.mode==='pvp' && u===G.p) logCast({k:ci, cp:[key,j]});
-  energyBurst(u.x,u.y,14,50); G.texts.push({x:u.x,y:u.y-u.r-10,label:ch.name+' '+src.name+' 카피!',color:'#e2d9ff',t:1,max:1});
+  energyBurst(u.x,u.y,14,50); G.texts.push({x:u.x,y:u.y-u.r-10,label:ch.name+' '+src.name+(pas.length?' + '+pas.map(q=>q.name).join('·'):'')+' 카피!',color:'#e2d9ff',t:1.2,max:1.2});
   return true; }
 function cpRevert(u){ const T=u.cpTake; if(!T) return; u.cpTake=null; const base=u.c0||u.c;
   u.c=Object.assign({},base,{skills:base.skills.slice()});
   u.cds[T.ci]=0; if(u.cdMax) u.cdMax[T.ci]=0; if(u.ammo) u.ammo[T.ci]=null;
   if(T.sk.kind==='throw') u.cpThrow=T.sk;
-  if(u.dw && u.dw.k===T.ci) u.dw=null; if(u.extra && u.extra.k===T.ci) u.extra=null; }
+  if(u.dw && u.dw.k===T.ci) u.dw=null; if(u.extra && u.extra.k===T.ci) u.extra=null;
+  if(T.pas){ u.gInvis=false; u.gStill=0; if(!u.remote && circleHitsTerrain(u.x,u.y,u.r)){ const q=freeSpotNear(u.x,u.y,u.r); u.x=q.x; u.y=q.y; } }   // 고스트 실체 없음을 잃을 때 벽 속이면 가장 가까운 빈자리로
+}
 function cpUsed(u,sk){ const T=u&&u.cpTake; if(!T || !sk) return; const S=T.sk; if(sk===S || CP_VAR.some(v=>S[v]===sk)) cpRevert(u); }
 function copyRelease(u,sk,h){
   if(u.cpTake) return;
