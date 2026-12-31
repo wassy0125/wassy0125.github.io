@@ -466,7 +466,7 @@ body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.31-g</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.31-h</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -914,8 +914,8 @@ const CHARS = {
     name:'무투가', color:'#3b3b46', outline:'#e8e6df', dot:'#f2c14e', hp:160, weight:140, size:10, speed:60, regen:18,
     counts:[6,1,1],
     passive:{kind:'hollow', name:'천여주박', icon:'hollow', healRed:0.5,
-     short:'에너지 0: 봉인·둔화·저주·정신 공격·한기 같은 에너지 디버프에 면역 · 다른 이에게 받는 회복·보호막 -{healRed*100}%',
-     desc:'타고난 에너지가 0이라 봉인, 둔화, 저주(따끔한 훈육·마녀의 저주), 정신 공격, 한기 같은 에너지 디버프가 걸리지 않아요. 대신 다른 이에게 받는 회복과 보호막이 {healRed*100}% 줄어요(스스로의 정지 재생은 그대로).'},
+     short:'에테르 0: 봉인·둔화·저주·정신 공격·한기 같은 에테르 디버프에 면역 · 다른 이에게 받는 회복·보호막 -{healRed*100}%',
+     desc:'타고난 에테르가 0이라 봉인, 둔화, 저주(따끔한 훈육·마녀의 저주), 정신 공격, 한기 같은 에테르 디버프가 걸리지 않아요. 대신 다른 이에게 받는 회복과 보호막이 {healRed*100}% 줄어요(스스로의 정지 재생은 그대로).'},
     skills:[
       {kind:'hCombo', name:'연타', icon:'hCombo', cd:0.45, window:1.2, w:20, h:30, dmg:10,
        hits:[{shape:'rect',w:20,h:30,dmg:10,lunge:20,lungeSpeed:180},{shape:'circle',r:30,dmg:12},{shape:'rect',w:20,h:45,dmg:15,kb:true}], bar:SK1,
@@ -1084,7 +1084,7 @@ function fillTpl(tpl, sk){
     try{ const f=_tplFn[e]||(_tplFn[e]=new Function('s','with(s){return ('+e.replace(/\bthrow\./g,'s["throw"].')+');}')); /* throw는 예약어라 s["throw"]로 */ const v=f(sk); return typeof v==='number'?String(Math.round(v*100)/100):String(v); }catch(err){ return m; }
   });
 }
-// 에너지: 판 시작 때 한 사람에게 400, 캐릭터마다 비용 (남는 에너지는 나중에 장비·강화에 씀)
+// 에테르: 판 시작 때 한 사람에게 400, 캐릭터마다 비용 (남는 에테르는 나중에 장비·강화에 씀)
 const ENERGY_START=400;
 const CHAR_ENERGY={chrono:250, scale:250, wninja:200, gasser:200, boil4:200, boil6:200, mel:150, drongk:150, genova:150, hostess:250, sandream:200, ghost:150, raito:200, electro:150, void:250, zombie:200, snow:200, assassin:200, soul:200, magician:200, berserker:200, archer:200, aqua:200, scientist:200, healer:200, robot:150, ninja:150, sand:150, space:150};
 for(const k in CHAR_ENERGY) if(CHARS[k]) CHARS[k].energy=CHAR_ENERGY[k];
@@ -1279,33 +1279,33 @@ function equipEffText(e){ const t=[]; if(e.hp) t.push('체력 +'+e.hp); return t
 function refreshEquipBtn(){ const box=$('eqIcons'); if(!box) return; box.innerHTML='';
   if(!myEquip.length){ box.appendChild(document.createElement('span')); }
   for(const k of myEquip){ const sp=document.createElement('span'); sp.className='on'; sp.innerHTML=EQ_ICON[k]||''; box.appendChild(sp); }
-  const n=myEquip.length; $('eqSub').textContent = n ? myEquip.map(k=>EQUIP[k].name).join(', ')+' · '+equipEnergy(myEquip)+' 에너지' : '장착한 장비 없음'; }
+  const n=myEquip.length; $('eqSub').textContent = n ? myEquip.map(k=>EQUIP[k].name).join(', ')+' · '+equipEnergy(myEquip)+' 에테르' : '장착한 장비 없음'; }
 function buildEquip(){ const list=$('eqList'); list.innerHTML='';
   const c=CHARS[selected], ce=c.energy||0, ee=equipEnergy(myEquip);
-  $('eqSum').innerHTML=''; const sum=$('eqSum'); sum.append(c.name+' '+ce+' + 장비 '+ee+' = '); const b=document.createElement('b'); b.textContent='총 '+(ce+ee)+' 에너지'; sum.appendChild(b);
+  $('eqSum').innerHTML=''; const sum=$('eqSum'); sum.append(c.name+' '+ce+' + 장비 '+ee+' = '); const b=document.createElement('b'); b.textContent='총 '+(ce+ee)+' 에테르'; sum.appendChild(b);
   { const keys=Object.keys(EQUIP);
     const g=document.createElement('div'); g.className='eqGroup';
     const row=document.createElement('div'); row.className='eqRow';
     for(const k of keys){ const e=EQUIP[k], on=myEquip.includes(k), bt=document.createElement('button'); bt.className='eqItem'+(on?' sel':''); bt.setAttribute('aria-pressed',on?'true':'false');
       bt.innerHTML=(EQ_ICON[k]||'')+'<div><div class="nm"></div><div class="ef"></div></div><div class="en"></div>';
       const nm=bt.querySelector('.nm'); nm.textContent=e.name; const gr=document.createElement('span'); gr.className='grade'; gr.textContent=e.grade; nm.appendChild(gr);
-      bt.querySelector('.ef').textContent=equipEffText(e); bt.querySelector('.en').textContent=e.energy+' 에너지';
+      bt.querySelector('.ef').textContent=equipEffText(e); bt.querySelector('.en').textContent=e.energy+' 에테르';
       bt.onclick=()=>{ if(myEquip.includes(k)) myEquip=myEquip.filter(q=>q!==k); else myEquip=validEquip([...myEquip, k]); saveEquip(); buildEquip(); refreshLobby(); };
       row.appendChild(bt); }
     g.appendChild(row); list.appendChild(g); }
   const note=document.createElement('div'); note.className='eqNote'; note.textContent='강화: 캐릭터별 강화는 준비 중이에요.'; list.appendChild(note); }
 function refreshLobby(){ if(!CHARS[selected]) selected='assassin'; const c=CHARS[selected]; let sk=false; try{ sk=!!STICK_KEYS[selected]; }catch(e){} $('lobbyAvatar').style.background=sk?avatarBg(selected):charBg(c); $('lobbyAvatar').style.boxShadow=sk?`inset 0 0 0 5px ${c.color}, inset 0 -10px 0 rgba(0,0,0,.12)`:''; $('lobbyName').textContent=c.name;
-  const le=$('lobbyEnergy'); if(le){ const ce=c.energy||0, ee=equipEnergy(myEquip); le.textContent = ee ? '에너지 '+ce+' + 장비 '+ee+' = '+(ce+ee) : '에너지 '+ce; }
+  const le=$('lobbyEnergy'); if(le){ const ce=c.energy||0, ee=equipEnergy(myEquip); le.textContent = ee ? '에테르 '+ce+' + 장비 '+ee+' = '+(ce+ee) : '에테르 '+ce; }
   refreshEquipBtn(); }
 function charInfo(c){
-  const rows=[['에너지',c.energy!=null?c.energy:'-'],['체력',c.hp],['무게',c.weight],['크기',c.size],['이동속도',c.speed],['정지 재생','3초 멈추면 초당 '+c.regen]];
+  const rows=[['에테르',c.energy!=null?c.energy:'-'],['체력',c.hp],['무게',c.weight],['크기',c.size],['이동속도',c.speed],['정지 재생','3초 멈추면 초당 '+c.regen]];
   c.skills.forEach((sk,i)=>rows.push([`${MOBILE?i+1:SK_LABEL[i]} ${sk.name}`, skShort(sk)+' · '+cdText(sk)]));
   if(c.copy) rows.push(['복사 (임시)', '마지막 스킬 칸 = 상대가 마지막으로 쓴 스킬 (그림자 이동·단검 던지기 제외)']);
   if(c.passive) rows.push(['패시브 '+c.passive.name, skShort(c.passive)]);
   for(const p2 of (c.passives||[])) rows.push(['패시브 '+p2.name, skShort(p2)]);
   return rows;
 }
-// 캐릭터 선택 창 순서: 에너지 낮은 순 (같으면 CHAR_ENERGY에 적힌 순서의 반대)
+// 캐릭터 선택 창 순서: 에테르 낮은 순 (같으면 CHAR_ENERGY에 적힌 순서의 반대)
 const cardOrder=()=>{ const E=Object.keys(CHAR_ENERGY), pos=k=>{ const j=E.indexOf(k); return j<0?-1:j; };
   return Object.keys(CHARS).sort((x,y)=>((CHARS[x].energy||0)-(CHARS[y].energy||0)) || (pos(y)-pos(x))); };
 // 졸라맨(3D) 캐릭터의 대표 이미지: 기본 자세(살짝 오른쪽 아래를 봄)를 작은 캔버스에 그려 둠
@@ -1329,7 +1329,7 @@ function buildCards(){
   const order=cardOrder(), grades=[...new Set(order.map(k=>CHARS[k].energy||0))];
   for(const g of grades){
     const sec=document.createElement('div'); sec.className='grade';
-    const h=document.createElement('h3'); const b=document.createElement('b'); b.textContent=g+' 에너지'; h.appendChild(b); sec.appendChild(h);
+    const h=document.createElement('h3'); const b=document.createElement('b'); b.textContent=g+' 에테르'; h.appendChild(b); sec.appendChild(h);
     const tiles=document.createElement('div'); tiles.className='tiles';
     for(const key of order.filter(k=>(CHARS[k].energy||0)===g)){ const c=CHARS[key];
       const t=document.createElement('button'); t.className='tile'+(key===selected?' sel':''); t.setAttribute('aria-label',c.name);
@@ -1340,7 +1340,7 @@ function buildCards(){
 }
 let detailKey=null;
 function openCharDetail(key){ const c=CHARS[key]; detailKey=key;
-  $('dDot').style.background=avatarBg(key); $('dDot').style.boxShadow=STICK_KEYS[key]?`inset 0 0 0 3px ${c.color}, inset 0 -6px 0 rgba(0,0,0,.12)`:''; $('dName').textContent=c.name; $('dEnergy').textContent='에너지 '+(c.energy||0)+(key===selected?' · 사용 중':'');
+  $('dDot').style.background=avatarBg(key); $('dDot').style.boxShadow=STICK_KEYS[key]?`inset 0 0 0 3px ${c.color}, inset 0 -6px 0 rgba(0,0,0,.12)`:''; $('dName').textContent=c.name; $('dEnergy').textContent='에테르 '+(c.energy||0)+(key===selected?' · 사용 중':'');
   const st=$('dStats'); st.innerHTML='';
   for(const [k,v] of [['체력',c.hp],['무게',c.weight],['크기',c.size],['이동속도',c.speed],['정지 재생',c.regen]]){ const d=document.createElement('div'), sp=document.createElement('span'), b=document.createElement('b'); sp.textContent=k; b.textContent=v; d.append(sp,b); st.appendChild(d); }
   const sk=$('dSkills'); sk.innerHTML='';
@@ -1390,7 +1390,7 @@ function openOppPick(){
   const order=cardOrder().filter(k=>k!==selected), grades=[...new Set(order.map(k=>CHARS[k].energy||0))];
   for(const g of grades){
     const sec=document.createElement('div'); sec.className='grade';
-    const h=document.createElement('h3'); const b=document.createElement('b'); b.textContent=g+' 에너지'; h.appendChild(b); sec.appendChild(h);
+    const h=document.createElement('h3'); const b=document.createElement('b'); b.textContent=g+' 에테르'; h.appendChild(b); sec.appendChild(h);
     const tiles=document.createElement('div'); tiles.className='tiles';
     for(const key of order.filter(k=>(CHARS[k].energy||0)===g)){ const c=CHARS[key];
       const t=document.createElement('button'); t.className='tile'; t.setAttribute('aria-label',c.name);
@@ -3647,7 +3647,7 @@ function aiBlessTarget(u,sk){ const c=[u,...alliesOf(u).filter(t=>t && !t.dead &
   return c.filter(t=>t.hp<t.maxHp*0.7).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0] || null; }
 // ===== 무투가 =====
 const hollowOf=u=>u && u.c && ((u.c.passive && u.c.passive.kind==='hollow') ? u.c.passive : (u.c.passives||[]).find(q=>q.kind==='hollow'));
-const hollowOn=u=>!!hollowOf(u);   // 봉인돼도 꺼지지 않음 (에너지가 0이라 봉인할 게 없음)
+const hollowOn=u=>!!hollowOf(u);   // 봉인돼도 꺼지지 않음 (에테르가 0이라 봉인할 게 없음)
 function hcStage(u){ return (u.hc && G.time-u.hc.t<=u.hc.win) ? u.hc.n : 0; }
 function counterHit(h,t,sk){ const o=CAST_MULT; CAST_MULT=1;
   try{ dealDamage(t,sk.cdmg); applyStun(t,sk.cstun); } finally{ CAST_MULT=o; }
@@ -3995,7 +3995,7 @@ function tickFighter(u,dt){
   if(u.rageInvT>0){ u.rageInvT=Math.max(0,u.rageInvT-dt); if(u.hp>1) u.hp=1; }
   if(!u.remote && !u.building && !u.struct){ u.x=clamp(u.x,PLAY.x0+u.r,PLAY.x1-u.r); u.y=clamp(u.y,PLAY.y0+u.r,PLAY.y1-u.r); }   // 맵 밖으로 못 나감
   { const mv=u._lx==null || Math.hypot(u.x-u._lx,u.y-u._ly)>0.02 || u.dash || u.leap || u.kb; u.stillT=mv?0:(u.stillT||0)+dt; u._lx=u.x; u._ly=u.y; }   // 나무 정령 뿌리내림: 멈춘 시간
-  if(hollowOn(u)){ u.silenceT=0; u.curse=null; u.mind=null; u.hex=null; u.slowFx=null; u.chill=null; u.rootT=0; }   // 천여주박: 에너지 디버프 즉시 풀림
+  if(hollowOn(u)){ u.silenceT=0; u.curse=null; u.mind=null; u.hex=null; u.slowFx=null; u.chill=null; u.rootT=0; }   // 천여주박: 에테르 디버프 즉시 풀림
   if(u.poss) updatePossess(u,dt);
   { const ph=phase(u); if(u._ph && !ph && !u.remote && !u.leap && circleHitsTerrain(u.x,u.y,u.r)){ const f=freeSpotNear(u.x,u.y,u.r); u.x=f.x; u.y=f.y; } u._ph=ph; }   // 실체가 다시 생기면 벽 밖으로
   if(u.zZone && !u.remote){ const Z=u.zZone; Z.t-=dt; Z.acc+=dt; while(Z.acc>=1){ Z.acc-=1; if(Z.sk.heal && zIn(u)) heal(u,Z.sk.heal); } if(Z.t<=0) u.zZone=null; }
