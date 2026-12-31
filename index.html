@@ -477,7 +477,7 @@ body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.31-za</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.31-zb</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -4584,6 +4584,7 @@ function aiUsable(u,i){ const s=u.c.skills[i]; if(!s || s.kind==='none') return 
 function aiPossTarget(u,sk){ const ok=t=>t && !t.dead && !t.decoy && !t.building && !t.air && !untouch(t) && Math.hypot(t.x-u.x,t.y-u.y)-t.r<=sk.range;
   const al=alliesOf(u).filter(t=>ok(t) && t.maxHp && t.hp<t.maxHp*0.75).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0]; if(al) return al;
   let best=null, bd=1e9; for(const t of foeUnits(u)){ if(!ok(t)) continue; const d=Math.hypot(t.x-u.x,t.y-u.y); if(d<bd){ bd=d; best=t; } } return best; }
+const AI_REPICK={chrono:1, scale:1, healer:1, magician:1, sandream:1};   // 골라 둔 스킬을 지금 쓸 수 없으면 0.5초마다 다시 고름 (기본 공격을 쉬지 않게)
 // 궁수: 화살을 당기고 있어도, 붙으면 바람 구르기 · 싸움이 시작되면 각성으로 바꿈
 function aiArcherSwitch(u,d){ if(effSkill(u).kind!=='arrow') return false; const rdy=k=>{ const i=u.c.skills.findIndex(q=>q.kind===k); return i>=0 && (u.cds[i]||0)<=0; };
   return (d<=55 && rdy('windRoll')) || (d<=170 && !u.wake && rdy('aWake')); }
@@ -4596,7 +4597,7 @@ function aiPick(u,d,vis){
     if(s.kind==='windRoll' && d>55) continue;   // 궁수 구르기: 붙었을 때만 (미리 골라 두고 화살을 못 쏘는 일이 없게)
     if((s.kind==='lDash'||s.kind==='gnVault') && d<30) continue;   // 반월 검사 돌진: 이미 붙어 있으면 안 고름
     const pl=aiPlan(u,s,d), inBand=d>=pl.lo && d<=pl.hi;
-    const sc=(pl.fire&&vis?3:inBand?1.5:0) + (s.cd||0)/maxCd*2 + (s.kind==='copy'?3:0) + Math.random()*0.8 - left;   // 카피는 공짜라 가져올 게 있으면 먼저
+    const sc=(pl.fire&&vis?3:inBand&&!AI_REPICK[u.key]?1.5:0) + (s.cd||0)/maxCd*2 + (s.kind==='copy'?3:0) + Math.random()*0.8 - left;   // 카피는 공짜라 가져올 게 있으면 먼저
     if(sc>bs){ bs=sc; best=i; } }
   { const ai=u.c.skills.findIndex(q=>q.kind==='arrow'); if(ai>=0 && u.key==='archer' && (best<0 || (u.c.skills[best].kind==='aWake' && d>170))) best=ai; }   // 궁수: 쓸 게 없으면 다음 화살을 당김
   const k = best>=0 ? best : soon>=0 ? soon : 0;
@@ -4632,7 +4633,7 @@ function aiUpdate(u,dt){
   if(!(u.stun>0) && !u.dash && !u.leap) u.face=Math.atan2(dy,dx);
   // 쓸 스킬 고르기: 누르기 전, 그리고 누르는 동안 0.5초마다 (장전 시간은 바꿔도 유지)
   A.pickT=(A.pickT||0)-dt;
-  if(!u.held || (A.pickT<=0 && (!fireReady(u) || (u.c.cpAt!=null && u.c.skills[u.pat[u.pi]].kind!=='copy' && aiUsable(u,u.c.skills.findIndex(q=>q.kind==='copy'))) || aiArcherSwitch(u,d)))){ A.pickT=0.5; aiPick(u,d,vis); }
+  if(!u.held || (A.pickT<=0 && (!fireReady(u) || (AI_REPICK[u.key] && !aiPlan(u,effSkill(u),d).fire) || (u.c.cpAt!=null && u.c.skills[u.pat[u.pi]].kind!=='copy' && aiUsable(u,u.c.skills.findIndex(q=>q.kind==='copy'))) || aiArcherSwitch(u,d)))){ A.pickT=0.5; aiPick(u,d,vis); }
   const sk=effSkill(u);
   // 누르기 시작 (떼고 나서 잠깐 쉰 뒤)
   if(!u.held){
