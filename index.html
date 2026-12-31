@@ -477,7 +477,7 @@ body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.31-zd</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.31-ze</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -992,8 +992,8 @@ const CHARS = {
        short:'조준 지점(최대 {range}) 반지름 {r} 안 모든 적을 {dur}초 동안 묶음(이동 불가)',
        desc:'조준 지점(최대 거리 {range})에서 덩굴이 솟아 반지름 {r} 안의 모든 적을 {dur}초 동안 묶어요. 묶인 적은 걸어서 움직일 수 없어요(스킬은 쓸 수 있어요).'},
       {kind:'dForest', name:'숲의 장막', icon:'dForest', r:60, dur:5, heal:4, slow:0.3, cd:16, bar:'#7cc26a',
-       short:'{dur}초 동안 쓴 자리에 반지름 {r} 숲: 안의 아군(나 포함) 초당 {heal} 회복 · 적 이동속도 -{slow*100}%',
-       desc:'{dur}초 동안 지금 자리에 반지름 {r}의 숲을 펼쳐요(움직이지 않아요). 숲 안에 있는 아군(나 포함)은 초당 {heal}씩 회복하고, 적은 이동속도가 {slow*100}% 느려져요.'}
+       short:'{dur}초 동안 쓴 자리에 반지름 {r} 숲: 안의 아군(나 포함) 초당 {heal} 회복 + 수풀처럼 숨음 · 적 이동속도 -{slow*100}%',
+       desc:'{dur}초 동안 지금 자리에 반지름 {r}의 숲을 펼쳐요(움직이지 않아요). 숲 안에 있는 아군(나 포함)은 초당 {heal}씩 회복하고 수풀에 들어간 것처럼 적에게 보이지 않아요(스킬을 쓰거나 맞으면 0.3초 동안, 적 캐릭터가 30 안에 오면 드러나요). 숲 안의 적은 숨을 수 없고 이동속도가 {slow*100}% 느려져요.'}
     ]
   },
   mel: {
@@ -3595,7 +3595,9 @@ const RB=['255,255,255','226,236,255','255,255,255','200,212,255','255,255,255',
 function rbSparks(x,y,n,sp){ for(let i=0;i<n;i++) energyBurst(x,y,1,sp,RB[i%7]); }
 function energyBurst(x,y,n,sp,col){ for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, v=sp*(0.4+Math.random()*0.6); G.drops.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:0.7+Math.random()*0.6,t:0.35,max:0.35,col:col||(i%2?'170,150,255':'130,220,255')}); } }
 // 로봇 유도탄: 처음 straight만큼 곧게, 그 뒤 가장 가까운 적 쪽으로 부드럽게 회전 (각속도를 서서히 바꿔 급회전 없음)
-const inBush=u=>cellAt(u.x,u.y)===T_BUSH;
+// 나무 정령 숲의 장막: 우리 편이 펼친 숲 안은 수풀과 똑같이 숨을 수 있음 (적은 못 숨음)
+const inOwnForest=u=>{ if(!G || !G.forests || !G.forests.length || !u.c) return false; const tm=teamOf(u); return G.forests.some(f=>teamOf(byId(f.owner))===tm && Math.hypot(u.x-f.x,u.y-f.y)<=f.r); };
+const inBush=u=>cellAt(u.x,u.y)===T_BUSH || inOwnForest(u);
 const dirBush=u=>(u.key==='chrono'||u.key==='scale') && inBush(u);   // 크로노·스케일: 수풀 속이면 몸·빛 효과 모두 반투명 (모든 모드)
 const dirA=u=>dirBush(u)?0.45:1;
 function bushHidden(t){ // 수풀 속: 공격하거나 맞은 뒤 1초 동안, 또는 적 캐릭터가 30 안에 오면 드러남
@@ -5155,7 +5157,11 @@ function render(){
     ctx.strokeStyle=L.foe?'rgba(150,230,70,0.8)':'rgba(140,255,190,0.8)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(sx(t.x),sy(t.y)-(t.z||0)*S,t.r*S+3,0,Math.PI*2); ctx.stroke(); }
   // 나무 정령 숲의 장막
   for(const f of (G.forests||[])){ const k=Math.min(1,f.t/0.4), X=sx(f.x), Y=sy(f.y), R=f.r*S;
-    ctx.fillStyle=`rgba(124,194,106,${0.16*k})`; ctx.beginPath(); ctx.arc(X,Y,R,0,Math.PI*2); ctx.fill();
+    ctx.save(); ctx.globalAlpha=k; ctx.fillStyle='rgba(61,110,44,0.62)'; ctx.beginPath(); ctx.arc(X,Y,R,0,Math.PI*2); ctx.fill();
+    const lr=sRnd(Math.round(f.x*7+f.y*13)), gr=Math.min(1,(f.max-f.t)/0.35), tw=performance.now()/1000;   // 덤불: 펼치면 자라나고 살짝 흔들림
+    for(let i=0;i<34;i++){ const a=i*2.39996, q=Math.sqrt((i+0.5)/34)*0.93, rr=R*(0.13+0.05*lr())*gr, bx=X+Math.cos(a)*R*q+Math.sin(tw*1.5+i)*0.5*S, by=Y+Math.sin(a)*R*q; ctx.fillStyle=i%3?'rgba(79,143,58,0.8)':'rgba(94,163,70,0.8)'; ctx.beginPath(); ctx.arc(bx,by,rr,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='rgba(140,205,100,0.55)'; ctx.beginPath(); ctx.arc(bx-rr*0.28,by-rr*0.32,rr*0.42,0,Math.PI*2); ctx.fill(); }
+    ctx.restore();
     ctx.strokeStyle=`rgba(63,122,58,${0.7*k})`; ctx.lineWidth=2.5; ctx.setLineDash([6,5]); ctx.beginPath(); ctx.arc(X,Y,R,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
     ctx.strokeStyle=`rgba(255,255,255,${0.6*k})`; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(X,Y,R+3,-Math.PI/2,-Math.PI/2+Math.PI*2*(f.t/f.max)); ctx.stroke(); }
   // 모래 군주 모래 병사 · 토네이도
@@ -5308,7 +5314,7 @@ function render(){
   // 캐릭터
   for(const u of others){ if(u.dead||hid(u)) continue;
     if(u.dummy){ drawUnit(sx(u.x),sy(u.y),u.r*S,u.face,u.c.color,u.hit,unitOpts(u)); continue; }
-    const Y=sy(u.y)-(u.z||0)*S; if((G.team && inBush(u)) || dirBush(u)) ctx.globalAlpha=0.45;   // 수풀 속: 반투명
+    const Y=sy(u.y)-(u.z||0)*S; if((G.team && inBush(u)) || dirBush(u) || inOwnForest(u)) ctx.globalAlpha=0.45;   // 수풀 속: 반투명
     diveLines(u,sx(u.x),Y); drawUnit(sx(u.x),Y,u.r*S*(1+(u.z||0)/60),u.face,unitFill(u,sx(u.x),Y),u.hit,unitOpts(u)); ctx.globalAlpha=1; }
   for(const m of mobs){ // 몬스터: 뿔 + 남은 시간 고리
     const X=sx(m.x), Y=sy(m.y), R=m.r*S;
@@ -5387,7 +5393,7 @@ function render(){
     if(u.zMark){ ctx.strokeStyle='rgba(182,255,74,0.95)'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(X,Y,u.r*S+6+Math.sin(t*10)*1.5,0,Math.PI*2); ctx.stroke(); }
     const bk=bkTier(u); if(bk && Math.random()<(bk.lv===2?0.8:0.4)) G.drops.push({x:u.x+(Math.random()-0.5)*u.r*1.6,y:u.y+(Math.random()-0.3)*u.r,vx:(Math.random()-0.5)*10,vy:-30-Math.random()*20,r:0.8,t:0.35,max:0.35,col:bk.lv===2?'255,60,40':'255,140,60'});
     if(u.bw||(u.remote&&(u.nf&4096))){ ctx.strokeStyle='rgba(255,107,232,0.85)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(X,Y-u.r*S-6,5,t*6,t*6+4.5); ctx.stroke(); } }
-  if(!p.dead){ if((G.team && inBush(p)) || dirBush(p)) ctx.globalAlpha=0.45; diveLines(p,PX,PY-p.z*S); drawUnit(PX,PY-p.z*S,p.r*S*(1+p.z/60),p.face,unitFill(p,PX,PY-p.z*S),p.hit,unitOpts(p)); ctx.globalAlpha=1; }
+  if(!p.dead){ if((G.team && inBush(p)) || dirBush(p) || inOwnForest(p)) ctx.globalAlpha=0.45; diveLines(p,PX,PY-p.z*S); drawUnit(PX,PY-p.z*S,p.r*S*(1+p.z/60),p.face,unitFill(p,PX,PY-p.z*S),p.hit,unitOpts(p)); ctx.globalAlpha=1; }
   if(G.team) drawTeamOverlay(sx,sy);
   for(const q of G.drops){ // 물방울
     const k=q.t/q.max;
@@ -7226,7 +7232,7 @@ function pvpAbort(msg){
 // 내 상태 + 최근 스킬 사용 기록을 보내고, 상대 화면에서 그 스킬을 다시 재현해 상대가 맞았는지 판정
 function logCast(ev){ ev.n=++G.atkN; G.atkLog.push(ev); if(G.atkLog.length>6) G.atkLog.shift(); }
 function statusFlags(u){
-  return (u.stun>0?1:0)|(u.vuln?2:0)|(u.curse?4:0)|(u.shield?8:0)|(u.silenceT>0?16:0)|((stealthHid(u)||ghostHid(u)||u.poss)?32:0)|(u.poisons.length?64:0)|(u.vAwakeT>0?128:0)|(u.awakeOn?256:0)|(u.empower?512:0)|(u.flyT>0?1024:0)|(u.hex?2048:0)|(u.bw?4096:0)|(u.mind?8192:0)|(u.research?16384:0)|(u.spirit&&u.spirit.clone&&!u.spirit.clone.dead?32768:0)|(u.slowFx?65536:0)|(u.zZone?131072:0)|(u.calm?262144:0)|(fluidOn(u)?524288:0)|(u.wake?1048576:0)|(u.ghostOn?2097152:0)|(u.poss?4194304:0)|(u.gInvT>0?8388608:0)|(u.fear?16777216:0)|(u.rageInvT>0?33554432:0)|(u.airT>0?67108864:0)|(u.tStopT>0?134217728:0)|(u.judgeT>0?268435456:0)|(u.tSlow && !(u.tSlow.wait>0) && !(u.tStopT>0)?536870912:0)|(u.held && effSkill(u).kind==='sPrison' && prisonOf(u.id)?1073741824:0);
+  return (u.stun>0?1:0)|(u.vuln?2:0)|(u.curse?4:0)|(u.shield?8:0)|(u.silenceT>0?16:0)|((stealthHid(u)||bushHidden(u)||ghostHid(u)||u.poss)?32:0)|(u.poisons.length?64:0)|(u.vAwakeT>0?128:0)|(u.awakeOn?256:0)|(u.empower?512:0)|(u.flyT>0?1024:0)|(u.hex?2048:0)|(u.bw?4096:0)|(u.mind?8192:0)|(u.research?16384:0)|(u.spirit&&u.spirit.clone&&!u.spirit.clone.dead?32768:0)|(u.slowFx?65536:0)|(u.zZone?131072:0)|(u.calm?262144:0)|(fluidOn(u)?524288:0)|(u.wake?1048576:0)|(u.ghostOn?2097152:0)|(u.poss?4194304:0)|(u.gInvT>0?8388608:0)|(u.fear?16777216:0)|(u.rageInvT>0?33554432:0)|(u.airT>0?67108864:0)|(u.tStopT>0?134217728:0)|(u.judgeT>0?268435456:0)|(u.tSlow && !(u.tSlow.wait>0) && !(u.tStopT>0)?536870912:0)|(u.held && effSkill(u).kind==='sPrison' && prisonOf(u.id)?1073741824:0);
 }
 function sendMyState(){
   const p=G.p, sk=effSkill(p);
