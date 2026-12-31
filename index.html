@@ -466,7 +466,7 @@ body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.31-d</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.31-e</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -1057,7 +1057,7 @@ const CHARS = {
   },
   scale: {
     name:'스케일', color:'#4a6fe0', bg:'linear-gradient(135deg,#ffffff 0%,#8fdcff 30%,#7b5cf0 64%,#3fd6a0 100%)', outline:'#2a2f8a', dot:'#3fd6a0', hp:120, weight:100, size:10, speed:55, regen:12,
-    counts:[6,1,1,1],
+    counts:[6,1,1],
     passive:{kind:'scaleAura', name:'공간의 가호', icon:'scaleAura', spd:0.1,
      short:'나를 포함한 모든 아군의 이동속도 +{spd*100}%',
      desc:'공간을 다스리는 신급 국장의 가호로, 나를 포함한 모든 아군의 이동속도가 {spd*100}% 빨라져요.'},
@@ -1068,12 +1068,9 @@ const CHARS = {
       {kind:'sTele', name:'순간 이동', icon:'sTele', range:200, pr:12, pdur:5, stand:1, cd:8, bar:'#9fd8ff',
        short:'최대 {range} 거리로 즉시 순간이동 + 원래 자리·도착 자리에 포탈({pdur}초) · 아군이 포탈 위에 {stand}초 서 있으면 반대쪽으로(양방향) · 포탈 있을 때 다시 누르면 포탈 닫힘 · 기절 등 중에도 씀(봉인 제외)',
        desc:'최대 {range} 거리 안의 어느 곳이든 즉시 순간이동해요(벽 위를 고르면 가장 가까운 빈자리). 이때 원래 자리와 도착 자리에 서로 이어진 포탈이 열려 최대 {pdur}초 동안 유지돼요. 아군(나 포함)이 포탈 위(반경 {pr})에 {stand}초 동안 서 있으면 반대쪽 포탈로 순간이동해요(양방향, 넘어간 뒤 다시 쓰려면 포탈 밖으로 한 번 나갔다 들어와야 해요). 적은 포탈을 쓸 수 없어요. 포탈이 열려 있을 때 이 스킬을 다시 누르면 쿨타임과 상관없이 포탈만 바로 닫혀요. 공간 자체를 조작하는 스킬이라 기절·묶음·공포·에어본·시간정지 중에도 쓸 수 있어요(봉인 중에는 못 써요).'},
-      {kind:'sCompress', name:'공간 압축', icon:'sCompress', range:75, r:40, dmg:15, time:0.5, cd:10, share:'sExpand', bar:'#b48cff',
-       short:'최대 {range} 지점에 중력장 · 주위 {r} 안의 적을 {time}초 만에 가운데로 끌어모으며 {dmg} 피해(무게 무시) · 공간 팽창과 쿨타임 공유',
-       desc:'최대 {range} 거리의 조준 지점에 중력장을 만들어 주위 {r} 안의 모든 적을 {time}초 만에 가운데로 끌어모으고, 다 모았을 때 {dmg}의 피해를 줘요. 무게와 상관없이 끌려와요. 쓰면 공간 팽창의 쿨타임도 {cd}초로 다시 시작돼요.'},
-      {kind:'sExpand', name:'공간 팽창', icon:'sExpand', range:75, r:40, out:80, dmg:15, time:0.5, cd:10, share:'sCompress', bar:'#3fd6a0',
-       short:'최대 {range} 지점에 반중력장 · 주위 {r} 안의 적을 {time}초 만에 중심에서 {out}까지 밀어내며 {dmg} 피해(무게 무시, 벽에 막힘) · 공간 압축과 쿨타임 공유',
-       desc:'최대 {range} 거리의 조준 지점에 반중력장을 만들어 주위 {r} 안의 모든 적을 {time}초 만에 중심에서 {out}만큼 떨어진 곳까지 밀어내고, 다 밀었을 때 {dmg}의 피해를 줘요. 무게와 상관없이 밀리고, 벽에 닿으면 그 자리에서 멈춰요. 쓰면 공간 압축의 쿨타임도 {cd}초로 다시 시작돼요.'},
+      {kind:'sPrison', name:'차원 감옥', icon:'sPrison', range:100, r:40, r1:15, shrink:1, dur:2.5, tick:0.25, dmg:7, boom:20, spd:50, cd:20, bar:'#b9a6ff',
+       short:'최대 {range} 지점에 반경 {r} 원형 감옥 · 안의 적 모두 가둠(무적도) · {shrink}초 동안 반경 {r1}까지 옥죄며 몰아넣음 · {dur}초 동안 {tick}초마다 {dmg} 피해 + 포인터 쪽으로 초당 {spd} 끌고 감 · 끝에 폭파 {boom}',
+       desc:'최대 {range} 거리의 지점에 반경 {r}의 원형 차원 감옥을 만들어요. 그 순간 원 안에 있던 적은 무게와 상관없이, 무적이어도 모두 갇혀요. 감옥은 {shrink}초 동안 반경 {r1}까지 줄어들며 갇힌 적을 안쪽으로 몰아넣고, {dur}초 동안 {tick}초마다 {dmg}의 피해를 줘요. 그동안 감옥은 내 포인터 쪽으로 초당 {spd}의 속도로 움직이며 갇힌 적을 끌고 가요(벽은 못 지나가요). 갇힌 적은 원 밖으로 나갈 수 없어요(순간이동·돌진도 막혀요). 스킬은 쓸 수 있고 밖에서 들어오는 공격도 맞아요. {dur}초가 지나면 감옥이 폭파하며 {boom}의 피해를 줘요.'},
     ]
   }
 };
@@ -1240,6 +1237,7 @@ ICONS.pShot='<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round"><circle
 ICONS.pFly='<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round"><path d="M6 32 L30 10" stroke="#ffd54f" stroke-width="2.6" stroke-dasharray="4 3"/><circle cx="30" cy="10" r="5" fill="#1f3a93" stroke="#e74c3c" stroke-width="2"/><path d="M24 22 l6 4 M18 16 l-4 -6" stroke="#ffe9a8" stroke-width="2"/></svg>';
 ICONS.pNova='<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round"><circle cx="20" cy="20" r="7" fill="#ffd54f"/><path d="M20 4 v7 M20 29 v7 M4 20 h7 M29 20 h7 M9 9 l5 5 M26 26 l5 5 M31 9 l-5 5 M14 26 l-5 5" stroke="#ff9f1c" stroke-width="2.4"/></svg>';
 ICONS.tFlow='<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round"><path d="M4 27 Q9 13 15 21 T26 19 T34 11" stroke="#2f5fbf" stroke-width="5" opacity=".35"/><path d="M4 27 Q9 13 15 21 T26 19 T34 11" stroke="#ffd86b" stroke-width="3"/><path d="M4 27 Q9 13 15 21 T26 19 T34 11" stroke="#fffbe8" stroke-width="1.1"/><circle cx="34" cy="11" r="4.2" fill="#fffaf0" stroke="#e3b23c" stroke-width="1.6"/><path d="M34 8.6 V11 L35.8 12" stroke="#2f5fbf" stroke-width="1.2"/></svg>';
+ICONS.sPrison='<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="20" cy="27" rx="15" ry="7" fill="rgba(123,92,240,0.35)" stroke="#7b5cf0" stroke-width="2"/><ellipse cx="20" cy="13" rx="15" ry="7" stroke="#8fdcff" stroke-width="1.6"/><path d="M5 13v14M35 13v14M12 18.5v14M28 18.5v14M20 20v14" stroke="#b9a6ff" stroke-width="1.8"/><path d="M20 21l4 2-4 2-4-2z" fill="#3fd6a0" stroke="#1f8f6a" stroke-width="1"/><path d="M15 27l5 3 5-3" stroke="#f6f8ff" stroke-width="1.6"/></svg>';
 ICONS.tGift='<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="20" r="16" fill="rgba(255,224,138,0.25)" stroke="#e3b23c" stroke-width="2" stroke-dasharray="3 3"/><path d="M13 9h14M13 31h14" stroke="#8a6a1a" stroke-width="2.6"/><path d="M14.5 9c0 6 11 6 11 11s-11 5-11 11M25.5 9c0 6-11 6-11 11s11 5 11 11" stroke="#2f5fbf" stroke-width="2"/><path d="M17 13h6l-3 4zM16.5 29.5c1-2.5 6-2.5 7 0z" fill="#ffd86b" stroke="#e3b23c" stroke-width="1"/><path d="M31 7l1 2.3 2.3 1-2.3 1-1 2.3-1-2.3-2.3-1 2.3-1zM8 27l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8z" fill="#fff6d6" stroke="#e3b23c" stroke-width=".8"/></svg>';
 ICONS.tRewind='<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="21" cy="21" r="11.5" fill="rgba(255,216,107,.16)" stroke="#ffd86b" stroke-width="2.4"/><path d="M21 13.5 V21 L26 24" stroke="#fffbe8" stroke-width="2.3"/><path d="M8.5 28 A14 14 0 1 0 9.5 12" stroke="#7fb8ff" stroke-width="2.6"/><path d="M5 9 L9.6 12.4 L12.8 7.6" stroke="#7fb8ff" stroke-width="2.6"/></svg>';
 ICONS.tStop='<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round"><circle cx="20" cy="20" r="14" fill="rgba(127,184,255,.18)" stroke="#7fb8ff" stroke-width="2.4"/><circle cx="20" cy="20" r="9.5" stroke="#ffd86b" stroke-width="1.6" stroke-dasharray="1.5 3.2"/><path d="M16 14.5 V25.5 M24 14.5 V25.5" stroke="#fffbe8" stroke-width="3.4"/></svg>';
@@ -1550,7 +1548,7 @@ function sfx(name,x,y,vol=1){ if(!SFX.ac || SFX.vol<=0 || !SFX_DEF[name]) return
 const SFX_KIND={swing:'sCut fan rect round bSword lSword hCombo dSlam wSlash jab gSmash sSpear zPunch ePunch gnStaff aChain',
   shot:'tFlow knife bKnives arrow pShot throw gRock eBolt syringe mBubble daggerRet beam poisonFan',
   zap:'eShock thunder thunderStep wBolt tStop', dash:'sTele tRewind tGift dash lDash bRush eLeap zLeap gnVault aBlink shadowStep soulBlink windRoll rFly pFly hSlam',
-  boom:'tJudge sCompress sExpand slam pNova rBurst soulBurst lMeteor zSonic gRage'};
+  boom:'tJudge sCompress sExpand sPrison slam pNova rBurst soulBurst lMeteor zSonic gRage'};
 const SFX_OF={}; for(const k in SFX_KIND) for(const n of SFX_KIND[k].split(' ')) SFX_OF[n]=k;
 function sfxCast(u,sk){ if(!sk || sk.kind==='none') return; sfx(SFX_OF[sk.kind]||'magic',u.x,u.y,u===G.p?1:0.75); }
 const sfxSl=$('sfxSl'); function syncSfxUI(){ sfxSl.value=Math.round(SFX.vol*10); $('sfxVal').textContent=Math.round(SFX.vol*100)+'%'; }
@@ -2321,7 +2319,7 @@ function cast(u, sk, h){
   if(u.dash) u.dash.dmg*=boost; if(u.blink) u.blink.mult=boost; if(u.leap) u.leap.mult=boost; if(u.dagger && (u.dagger.state==='fly'||u.dagger.state==='ret')) u.dagger.mult=boost;
 }
 // ───────── 크로노 · 스케일 (시공간 관리국의 두 신급 국장) ─────────
-const TS_KINDS={tFlow:1,tRewind:1,tGift:1,tStop:1,tJudge:1,sCut:1,sTele:1,sCompress:1,sExpand:1};
+const TS_KINDS={tFlow:1,tRewind:1,tGift:1,sPrison:1,tStop:1,tJudge:1,sCut:1,sTele:1,sCompress:1,sExpand:1};
 const TS_FX={tsDome:1,tsRing:1,tsBurst:1,sCutFx:1,sPortal:1};
 // 나 포함 아군 중 그 패시브를 가진 캐릭터가 있으면 그 패시브 (1:1에서는 나만)
 function teamPassive(u,kind){ if(!u || !u.c) return null; const al=G.team ? teamFighters(u) : [u];
@@ -2393,6 +2391,11 @@ function castTS(u,sk,K,ang,dist,foes){
     u.x=f.x; u.y=f.y; if(u.remote){ u.rx=f.x; u.ry=f.y; }
     G.fx.push({type:'sPortal',x:u.x,y:u.y,r:18,t:0.55,max:0.55,arrive:true}); spaceMotes(u.x,u.y,18);
     sPortalClose(u.id,true); (G.sPortals||(G.sPortals=[])).push({by:u.id, team:teamOf(u), a:{x:ox,y:oy}, b:{x:u.x,y:u.y}, t:sk.pdur, max:sk.pdur, r:sk.pr, need:sk.stand, st:{}, blk:{[u.id]:'b'}});   // 막 도착한 나는 한 번 나갔다 들어와야 다시
+  } else if(K==='sPrison'){ // 차원 감옥: 가두고 옥죄며 끌고 감
+    const D=Math.min(dist,sk.range), c0=freeSpotNear(u.x+cs*D,u.y+sn*D,4), ids=[];
+    const tmU=teamOf(u); for(const t of G.fighters) if(t && t!==u && !(tmU!=null && teamOf(t)===tmU) && !t.dead && !t.air && !t.building && !t.decoy && t.c && Math.hypot(t.x-c0.x,t.y-c0.y)-(t.r||0)<=sk.r) ids.push(t.id);   // 무적이어도 갇힘
+    (G.prisons||(G.prisons=[])).push({by:u.id, team:teamOf(u), x:c0.x, y:c0.y, t:0, n:0, r0:sk.r, r1:sk.r1, shrink:sk.shrink, dur:sk.dur, tick:sk.tick, dmg:sk.dmg, boom:sk.boom, spd:sk.spd, ids, mult:CAST_MULT});
+    G.shakeT=Math.max(G.shakeT,0.12); spaceMotes(c0.x,c0.y,22);
   } else if(K==='sCompress'||K==='sExpand'){ // 공간 압축·팽창
     const inward=K==='sCompress', D=Math.min(dist,sk.range), cx=u.x+cs*D, cy=u.y+sn*D;
     const g={x:cx,y:cy,r:sk.r,out:sk.out||0,t:0,T:sk.time,inward,owner:u.id,dmg:sk.dmg,mult:CAST_MULT,tg:[],done:false};
@@ -2442,8 +2445,40 @@ function drawPortals(sx,sy,now){
       for(const id in P.st){ const S0=P.st[id]; if(S0.side!==q) continue; const pr=Math.min(1,S0.t/P.need); ctx.strokeStyle='#f6f8ff'; ctx.lineWidth=2.4; ctx.beginPath(); ctx.ellipse(X,Y,R*1.15,R*1.15*0.55,0,-Math.PI/2,-Math.PI/2+pr*Math.PI*2); ctx.stroke(); }
       ctx.restore(); } }
 }
+function updatePrisons(dt){
+  if(!G.prisons || !G.prisons.length) return;
+  for(const P of G.prisons){ P.t+=dt; const C=byId(P.by), R=P.r0+(P.r1-P.r0)*Math.min(1,P.t/P.shrink); P.r=R;
+    const tr=P.ids.map(id=>byId(id)).filter(f=>f && !f.dead);
+    // 끌고 가기: 스케일 포인터 쪽 (AI는 자기 쪽으로)
+    if(C && !C.dead){ const gx=C.ai?C.x:C.aimX, gy=C.ai?C.y:C.aimY, dx=gx-P.x, dy=gy-P.y, dd=Math.hypot(dx,dy);
+      if(dd>1){ const st=Math.min(dd,P.spd*dt), nx=P.x+dx/dd*st, ny=P.y+dy/dd*st;
+        if(!circleHitsTerrain(nx,P.y,4)) P.x=nx; if(!circleHitsTerrain(P.x,ny,4)) P.y=ny; } }
+    // 가두기: 원 밖으로 못 나감
+    for(const f of tr){ if(!auth(f)) continue; const fr=Math.min(f.r||10,R*0.6), lim=Math.max(0,R-fr), dx=f.x-P.x, dy=f.y-P.y, d=Math.hypot(dx,dy);
+      if(d>lim){ const k=d>0.001?lim/d:0; let nx=P.x+dx*k, ny=P.y+dy*k; if(circleHitsTerrain(nx,ny,f.r||10)){ const q=freeSpotNear(nx,ny,f.r||10); nx=q.x; ny=q.y; }
+        f.x=nx; f.y=ny; f.dash=null; f.kb=null; if(f.remote){ f.rx=nx; f.ry=ny; } } }
+    while(P.n<Math.round(P.dur/P.tick) && P.t>=(P.n+1)*P.tick-1e-6){ P.n++; CAST_MULT=P.mult||1; try{ for(const f of tr) if(!f.dead) dealDamage(f,P.dmg); } finally{ CAST_MULT=1; } spaceMotes(P.x,P.y,4); }
+    if(P.t>=P.dur){ P.done=true; CAST_MULT=P.mult||1; try{ for(const f of tr) if(!f.dead) dealDamage(f,P.boom); } finally{ CAST_MULT=1; }
+      G.fx.push({type:'tsBurst',x:P.x,y:P.y,r:P.r0,t:0.5,max:0.5,col:'150,120,255'}); G.fx.push({type:'tsRing',x:P.x,y:P.y,r:P.r0,t:0.45,max:0.45,col:'143,220,255'});
+      spaceMotes(P.x,P.y,26); G.shakeT=Math.max(G.shakeT,0.22); G.impactT=Math.max(G.impactT,0.1); if(!QUIET) sfx('boom',P.x,P.y,1); } }
+  G.prisons=G.prisons.filter(P=>!P.done);
+}
+function drawPrisons(sx,sy,now,top){
+  for(const P of (G.prisons||[])){ const X=sx(P.x), Y=sy(P.y), R=(P.r||P.r0)*S, k=Math.min(1,P.t/0.15), end=Math.max(0,1-(P.dur-P.t)/0.3);
+    ctx.save(); ctx.globalAlpha=k;
+    if(!top){ const g=ctx.createRadialGradient(X,Y,0,X,Y,R); g.addColorStop(0,`rgba(40,20,110,${0.35+0.25*end})`); g.addColorStop(0.75,'rgba(123,92,240,0.28)'); g.addColorStop(1,'rgba(143,220,255,0.12)');
+      ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(X,Y,R,R*0.62,0,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle='rgba(63,214,160,0.55)'; ctx.lineWidth=1; for(let i=0;i<6;i++){ const a=now*0.8+i/6*Math.PI*2; ctx.beginPath(); ctx.moveTo(X,Y); ctx.lineTo(X+Math.cos(a)*R,Y+Math.sin(a)*R*0.62); ctx.stroke(); } }
+    else { // 감옥 벽: 회전하는 사각 격자 고리 + 위로 솟은 빛 벽
+      ctx.strokeStyle='rgba(185,166,255,0.9)'; ctx.lineWidth=2.2; ctx.beginPath(); ctx.ellipse(X,Y,R,R*0.62,0,0,Math.PI*2); ctx.stroke();
+      const H=22*S; ctx.strokeStyle='rgba(143,220,255,0.45)'; ctx.lineWidth=1.2; ctx.beginPath(); ctx.ellipse(X,Y-H,R,R*0.62,0,0,Math.PI*2); ctx.stroke();
+      for(let i=0;i<12;i++){ const a=-now*1.2+i/12*Math.PI*2, ex=Math.cos(a)*R, ey=Math.sin(a)*R*0.62; ctx.strokeStyle=`rgba(${i%2?'143,220,255':'150,120,255'},${0.35+0.3*(Math.sin(a)>0?1:0.4)})`; ctx.beginPath(); ctx.moveTo(X+ex,Y+ey); ctx.lineTo(X+ex,Y+ey-H); ctx.stroke();
+        drawCube(X+ex,Y+ey-H*0.5,2.4*S,i%3===0?'#3fd6a0':i%3===1?'#8fdcff':'#7b5cf0',a); }
+      if(end>0){ ctx.fillStyle=`rgba(246,248,255,${0.4*end})`; ctx.beginPath(); ctx.ellipse(X,Y,R,R*0.62,0,0,Math.PI*2); ctx.fill(); } }
+    ctx.restore(); }
+}
 function updateTS(dt){
-  updatePortals(dt);
+  updatePortals(dt); updatePrisons(dt);
   if(G.judges && G.judges.length){
     for(const J of G.judges){ const t=J.tg; J.flash=Math.max(0,J.flash-dt); J.t+=dt; if(!t || t.dead){ J.done=true; continue; } J.x=t.x; J.y=t.y;
       while(J.n<J.hits && J.t>=J.n*J.gap){ J.n++; J.flash=0.14; CAST_MULT=J.mult||1; try{ dealDamage(t,J.dmg); } finally{ CAST_MULT=1; }
@@ -2526,7 +2561,7 @@ function drawTSGround(sx,sy,hid){
     else { for(let i=0;i<6;i++){ const a=i/6*Math.PI*2-now*0.5, b=a+Math.PI/3; ctx.strokeStyle=['rgba(143,220,255,0.6)','rgba(123,92,240,0.6)','rgba(63,214,160,0.6)'][i%3]; ctx.lineWidth=1.6;
         ctx.beginPath(); ctx.moveTo(X+Math.cos(a)*R,Y+Math.sin(a)*R*0.55); ctx.lineTo(X+Math.cos(b)*R,Y+Math.sin(b)*R*0.55); ctx.stroke(); } }
     ctx.restore(); }
-  drawPortals(sx,sy,now);
+  drawPortals(sx,sy,now); drawPrisons(sx,sy,now,false);
   drawDirAura(sx,sy,hid,now);
   // 회귀 표식 (상대에게도 보임)
   for(const u of G.fighters){ const R=u.rw; if(!R || u.dead) continue; const X=sx(R.x), Y=sy(R.y), k=Math.max(0,R.t/R.max), rr=15*S;
@@ -2645,7 +2680,7 @@ function drawTSTop(sx,sy,hid){
     ctx.restore(); }
   // 시간 지연(시간 폭탄에 맞음): 머리 위 작은 느린 시계
   for(const u of G.fighters){ if(u.dead || hid(u) || !((u.tSlow && !(u.tSlow.wait>0) && !(u.tStopT>0))||u.tslV>0)) continue; const R=(u.r+4)*S; drawClockFace(sx(u.x)-R*0.85,sy(u.y)-(u.z||0)*S-R*1.55,3.6*S,0.85,-Math.PI/2,now*0.4,null); }
-  drawDirAuraTop(sx,sy,hid,now);
+  drawDirAuraTop(sx,sy,hid,now); drawPrisons(sx,sy,now,true);
   // 스케일 주위를 도는 세 개의 정육면체
   for(const u of G.fighters){ if(u.dead || hid(u) || u.key!=='scale') continue; const X=sx(u.x), Y=sy(u.y)-(u.z||0)*S-u.r*S*1.1, R=(u.r+5)*S, C=['#8fdcff','#7b5cf0','#3fd6a0'];
     ctx.save(); const CP=[0,1,2].map(i=>{ const a=now*1.3+i*Math.PI*2/3; return [X+Math.cos(a)*R,Y+Math.sin(a)*R*0.45-3*S*Math.sin(now*2+i)]; });
@@ -4193,6 +4228,7 @@ function aiPlan(u, sk, d){
     case 'sCut':   return {lo:0, hi:sk.h*0.7, fire:d<=sk.h+r-2};
     case 'sTele':  return sPortalOf(u.id) ? {lo:0,hi:9999,fire:false} : {lo:0, hi:140, fire:(u.hp<u.maxHp*0.35 && d<=90) || (d>=90 && d<=sk.range-5)};
     case 'sCompress': return {lo:30, hi:90, fire:d<=sk.range+sk.r-10};
+    case 'sPrison': return {lo:30, hi:110, fire:d<=sk.range+sk.r*0.5};
     case 'sExpand': return {lo:0, hi:60, fire:d<=28};
     case 'wJudge': return {lo:0, hi:120, fire:!!wjAny(u,sk)};
     case 'aBlink': return {lo:0, hi:100, fire:d<=sk.range-5 && d>=25};   // 상대 바로 뒤로 순간이동
@@ -5347,6 +5383,7 @@ function drawAimHint(p,PX,PY,sx,sy){
     if(t){ ctx.setLineDash([]); ctx.beginPath(); ctx.arc(sx(t.x),sy(t.y),(t.r+6)*S,0,Math.PI*2); ctx.fill(); ctx.stroke(); } }
   else if(K==='sCut'){ ctx.beginPath(); ctx.rect(0,-atk.w/2*S,atk.h*S,atk.w*S); ctx.fill(); ctx.stroke(); }
   else if(K==='sTele'){ const L=Math.min(dist,atk.range)*S; ctx.setLineDash([3,5]); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(L,0); ctx.stroke(); if(ready) ctx.setLineDash([]); ctx.beginPath(); ctx.arc(L,0,atk.pr*S,0,Math.PI*2); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.arc(0,0,atk.pr*S,0,Math.PI*2); ctx.stroke(); }
+  else if(K==='sPrison'){ const L=Math.min(dist,atk.range)*S, R=atk.r*S; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.max(0,L-R),0); ctx.stroke(); ctx.beginPath(); ctx.arc(L,0,R,0,Math.PI*2); ctx.fill(); ctx.stroke(); ctx.setLineDash([2,4]); ctx.beginPath(); ctx.arc(L,0,atk.r1*S,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]); }
   else if(K==='sCompress'||K==='sExpand'){ const L=Math.min(dist,atk.range)*S, R=atk.r*S; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(L-R,0); ctx.stroke(); ctx.beginPath(); ctx.arc(L,0,R,0,Math.PI*2); ctx.fill(); ctx.stroke();
     const inw=K==='sCompress'; for(let i=0;i<6;i++){ const a=i/6*Math.PI*2, r0=R*(inw?0.95:0.35), r1=R*(inw?0.55:0.8); ctx.beginPath(); ctx.moveTo(L+Math.cos(a)*r0,Math.sin(a)*r0); ctx.lineTo(L+Math.cos(a)*r1,Math.sin(a)*r1); ctx.stroke(); }
     if(K==='sExpand'){ ctx.setLineDash([2,5]); ctx.beginPath(); ctx.arc(L,0,atk.out*S,0,Math.PI*2); ctx.stroke(); } }
@@ -5821,7 +5858,7 @@ const STICK_STYLE={
     point:{tFlow:1, tJudge:1}, raise:{tStop:1, tRewind:1, tGift:1}, poses:{tFlow:1, tRewind:1, tGift:1, tStop:1, tJudge:1}, animMax:{tFlow:0.3, tRewind:0.45, tGift:0.45, tStop:0.5, tJudge:0.6}},
   scale:{hair:'#6b4fd6', hairDk:'#35227f', robe:'#2f6fd6', robeDk:'#1d2f8a', robeLong:true, robeTop:'#7b5cf0', robeTopDk:'#3a2690', collar:'#3fd6a0',
     sleeve:'#2f6fd6', sleeveDk:'#1d2f8a', sleeveFull:true, armW:2.0, bands:{L:[[1.75,'#3fd6a0']], R:[[1.75,'#3fd6a0']]}, cape:'#f6f8ff', capeDk:'#8f9cc8', capeLong:true, barH:2.4,
-    poses:{sCut:1, sTele:1, sCompress:1, sExpand:1}, animMax:{sCut:0.25, sTele:0.3, sCompress:0.45, sExpand:0.45}},
+    poses:{sCut:1, sTele:1, sCompress:1, sExpand:1, sPrison:1}, animMax:{sCut:0.25, sTele:0.3, sCompress:0.45, sExpand:0.45, sPrison:0.5}},
   wninja:{hair:'#17181c', hairDk:'#000000', robe:'#3f9d4a', robeDk:'#1f5e2a', sleeveFull:true, armW:2.0, hoodBack:true, weapon:'wSword', swordHilt:'#1f4d2b', swordCol:'215,230,240', barH:2.3,
     poses:{wSlash:1, wBolt:1, wJudge:1}, noFist:{wSlash:1, wBolt:1, wJudge:1}, animMax:{wSlash:0.28, wBolt:0.5, wJudge:0.45}},
   snow:{hair:'#4b4f57', hairDk:'#2e3137', robe:'#f4f6f8', robeDk:'#9aa3ad', emb:'#ffffff', embDk:'#1b1d22', cape:'#23262c', capeDk:'#0e0f12', poses:{rect:1,slam:1,fortify:1}, animMax:{rect:0.24, slam:0.55, fortify:0.45}},
@@ -5900,7 +5937,7 @@ function drawStick(u,x,y,r,face,hit){
     if(sp==='hCombo' && A.stage===2){ const e=k<0.3?k/0.3:1-(k-0.3)/0.7*0.5; fist={rel, ext:0.4+0.85*e, lift:0.08}; glow=1-k; lean=0.35*e; legL=0.6; legR=-0.45; legSp=0.16; armL=-0.7; }   // 3타: 강한 주먹 (스트라이크)
     else if(sp==='hCombo' && A.stage===1){ fist=null; glow=0; lean=-0.15; legL=-0.2; legR=1.45; legSp=0.1; armL=0.5; armR=0.5; armSp=1.0; }   // 2타: 한 바퀴 돌려차기
     else if(sp==='hCombo'){ fist=null; glow=0; lean=0.12; legL=0.35; legR=-0.3; legSp=0.15; }   // 1타: 잽
-    else if(sp==='sTele'||sp==='sCompress'||sp==='sExpand'){ up=true; lean=-0.06; glow=0.8*(1-k); }   // 스케일: 손을 들어 공간을 조작
+    else if(sp==='sTele'||sp==='sCompress'||sp==='sExpand'||sp==='sPrison'){ up=true; lean=-0.06; glow=0.8*(1-k); }   // 스케일: 손을 들어 공간을 조작
     else if(A.k==='ePunch'||sp==='rect'||sp==='beam'||sp==='sCut'){ const e=k<0.35?k/0.35:1-(k-0.35)/0.65*0.6; fist={rel, ext:0.4+0.8*e, lift:0.05}; glow=1-k; lean=0.25*e; legL=0.45; legR=-0.35; armL=-0.6; }
     else if(A.k==='copy'){ up=true; lean=-0.08; }
     else { fist={rel, ext:0.5+0.55*Math.sin(Math.min(1,k*1.6)*Math.PI/2), lift:0.1}; glow=0.6*(1-k); } }
