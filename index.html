@@ -477,7 +477,7 @@ body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.31-u</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.31-v</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -1346,6 +1346,18 @@ function fitEquip(key,l){ const c=CHARS[key], out=[]; if(!c || !Array.isArray(l)
 let EQS={}, eqOld=[]; try{ EQS=JSON.parse(localStorage.getItem('pat_eq2')||'{}')||{}; }catch(e){ EQS={}; } try{ eqOld=JSON.parse(localStorage.getItem('pat_equip')||'[]')||[]; }catch(e){ eqOld=[]; }
 const eqOf=key=>fitEquip(key, Array.isArray(EQS[key])?EQS[key]:eqOld);   // 캐릭터마다 따로 저장 (처음엔 예전에 고른 장비)
 const saveEq=(key,l)=>{ EQS[key]=fitEquip(key,l); try{ localStorage.setItem('pat_eq2',JSON.stringify(EQS)); }catch(e){} };
+// 컴퓨터 장비: 400 에테르 안에서 무작위로 (칸 규칙은 사람과 같음)
+function randEquip(key){ const l=Object.keys(EQUIP); for(let i=l.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [l[i],l[j]]=[l[j],l[i]]; }
+  return fitEquip(key,l.map(k=>{ if(EQUIP[k].type!=='skill') return k; const t=eqTargets(k,key); return t.length?k+':'+t[Math.floor(Math.random()*t.length)]:k; })); }
+// 컴퓨터가 액티브 장비를 쓰는 때: 회복약 = 체력 절반 아래, 정화 = 못 움직이게 됐거나 독·저주에 걸렸을 때, 점멸 = 다가가거나 위험할 때 도망
+function aiEquip(u,t,dt){ const i=u.c.skills.findIndex(q=>q.eq); if(i<0 || u.dead || G.ending) return; const q=u.c.skills[i], A=u.ai; if((u.cds[i]||0)>0 || !ammoOk(u,i)){ A.eqT=0; return; }
+  const d=t?Math.hypot(t.x-u.x,t.y-u.y):1e9; let go=false, away=false;
+  if(q.kind==='eqPotion') go=canAct(u) && u.hp<=u.maxHp*0.5 && u.hp<=u.maxHp-q.heal;
+  else if(q.kind==='eqCleanse') go=u.stun>0.4||u.silenceT>0.6||!!u.fear||u.rootT>0.5||!!u.curse||!!u.mind||u.poisons.length>0;
+  else if(q.kind==='eqBlink' && t){ away=u.hp<u.maxHp*0.25 && d<50; go=canAct(u) && !isHidden(t) && (away || (d>70 && d<130)); }
+  if(!go){ A.eqT=0; return; } A.eqT=(A.eqT||0)+dt; if(A.eqT<0.35) return; A.eqT=0;   // 0.35초 뒤에 반응
+  const pi=u.pi, held=u.held, ht=u.holdT, ax=u.aimX, ay=u.aimY; if(t){ const m=away?-1:1; u.aimX=u.x+(t.x-u.x)*m; u.aimY=u.y+(t.y-u.y)*m; }
+  u.pi=i; u.held=false; u.holdT=0; onRelease(u); u.pi=pi; u.aimX=ax; u.aimY=ay; if(held && !(u.stun>0)){ u.held=true; u.holdT=ht; } }
 // 전투 시작 때 캐릭터에 장비 효과 적용
 function applyEquip(f,l){ l=fitEquip(f.key,l); f.equip=l; const E=l.map(e=>EQUIP[eqKey(e)]), sum=k=>E.reduce((a,e)=>a+(e[k]||0),0);
   const hp=sum('hp'); f.hpBonus=hp; if(hp){ f.maxHp+=hp; f.hp+=hp; }
@@ -4120,7 +4132,7 @@ function startBattle(key,pat,oKey,oPat,opt={}){
   const p=makeFighter('p',key,a[0],a[1],pat), o=makeFighter('o',train?'dummy':oKey,b[0],b[1],train?[0]:oPat);
   applyEquip(p,eqOf(key)); if(pvp) applyEquip(o,opt.oppEq);
   p.face=Math.atan2(b[1]-a[1],b[0]-a[0]); o.face=p.face+Math.PI;
-  if(pvp){ Object.assign(o,{remote:true, rx:o.x, ry:o.y, lastN:0, goneT:0, nf:0, pull:0}); } else if(!train) o.ai=makeAI(o);
+  if(pvp){ Object.assign(o,{remote:true, rx:o.x, ry:o.y, lastN:0, goneT:0, nf:0, pull:0}); } else if(!train){ applyEquip(o,opt.noAiEq?[]:randEquip(oKey)); o.ai=makeAI(o); }
   let dummies=null;
   if(train){ dummies=TRAIN.spots.slice(0,TRAIN.n).map((s,i)=>{ const f=freeSpotNear(s[0],s[1],DUMMY.size/2), d=i===0?o:makeFighter('d'+i,'dummy',f.x,f.y,[0]);
     d.x=f.x; d.y=f.y; d.home={x:f.x,y:f.y}; d.dummy=true; d.face=Math.PI; d.respawnT=0; return d; }); }
@@ -4546,7 +4558,6 @@ function aiPlan(u, sk, d){
     case 'eBolt':  return {lo:50, hi:110, fire:d<=sk.range+sk.r-2, speed:Math.max(1,d)/sk.delay/1.25}; // 0.4초 뒤 위치를 예측
     case 'spiritWorld': return {lo:20, hi:90, fire:d<=70 || u.hp<u.maxHp*0.6};
     case 'mindAttack': return {lo:40, hi:95, fire:d<=sk.range-2};
-    case 'eqBlink': return {lo:45, hi:160, fire:d>=45};
     case 'copy':   return {lo:0, hi:sk.range, fire:!!copyTarget(u,sk,true)};
     case 'syringe':
     case 'hexShot':return {lo:40, hi:100, fire:d<=sk.range-4, los:true, speed:sk.speed};
@@ -4563,7 +4574,7 @@ function aiUsable(u,i){ const s=u.c.skills[i]; if(!s || s.kind==='none') return 
   if(s.kind==='throw' && !(u.dagger && (u.dagger.state==='hand' || (s.step && u.dagger.state==='ground')))) return false;
   if(s.kind==='awaken' && u.hp>u.maxHp*0.75) return false;
   if(s.ammo && !ammoOk(u,i)) return false;
-  if(s.kind==='eqPotion' && u.hp>u.maxHp-30) return false; if(s.kind==='eqCleanse' && !hasDebuff(u)) return false;
+  if(s.eq) return false;   // 장비 액티브는 aiEquip에서 따로
   if(s.kind==='sSpear' && !mySoldiers(u).length) return false;
   if(s.kind==='gnBless' && !aiBlessTarget(u,s)) return false;
   if(s.kind==='mSword' && !aiSeaTarget(u,s)) return false;
@@ -4598,6 +4609,7 @@ function aiUpdate(u,dt){
   if(G.team && !u.bw && !isControlling(u)){ t=teamAiTarget(u,dt); if(!t){ teamAiIdle(u,dt); return; } }   // 팀전: 목표가 없으면 가운데로 이동
   else t=other(u);
   if(!t || t.dead){ u.held=false; return; }
+  aiEquip(u,t,dt);
   if(A.t!==t){ A.t=t; A.px=null; A.vx=0; A.vy=0; A.lx=t.x; A.ly=t.y; A.delay=0; }
   if(u.bw) return;                                   // 세뇌됨: 상대가 조종
   if(u.poss){ u.held=false; return; }                // 빙의 중: 끝날 때까지 기다림
@@ -7301,15 +7313,15 @@ const isTeamMode=()=>!!(G&&G.team);
 const MODE_NAME={ko3:'3:3 녹아웃', cap3:'3:3 거점 점령', tow3:'3:3 타워 부수기'};
 
 // ---------- 공통: 캐릭터 만들기 ----------
-function teamFighter(id,team,key,pat,x,y,human){
+function teamFighter(id,team,key,pat,x,y,human,eq){
   const f=makeFighter(id,key,x,y,pat); f.team=team; f.patRaw=pat.slice(); f.human=!!human;
-  if(!human) f.ai=makeAI(f); else applyEquip(f,eqOf(key));
+  if(!human){ applyEquip(f,eq||randEquip(key)); f.ai=makeAI(f); } else applyEquip(f,eqOf(key));
   return f;
 }
 function rebuildIdx(){ G.idx={}; for(const f of G.fighters) G.idx[f.id]=f; G.p=G.fighters.find(f=>f.id==='p'); G.o=G.fighters.find(f=>f.id==='o'); }
 // 새 몸으로 바꾸기 (라운드 시작·부활): 같은 id·팀·패턴, 상태는 모두 처음으로
 function freshFighter(f,x,y,pat){
-  const n=teamFighter(f.id,f.team,f.key,pat||f.patRaw,x,y,f.human);
+  const n=teamFighter(f.id,f.team,f.key,pat||f.patRaw,x,y,f.human,f.equip);
   if(G.obj){ n.eqGuardUsed=f.eqGuardUsed; if(f.eqPotUsed){ n.eqPotUsed=true; n.c.skills.forEach((q,i)=>{ if(q.kind==='eqPotion' && n.ammo[i]) n.ammo[i].n=0; }); } }   // 한 판에 한 번인 장비: 부활해도 그대로
   n.face = f.team==='A'?-Math.PI/2:Math.PI/2;
   const i=G.fighters.indexOf(f); G.fighters[i]=n; rebuildIdx(); return n;
