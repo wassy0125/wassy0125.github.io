@@ -468,7 +468,7 @@ body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.31-o</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.31-p</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -1096,9 +1096,9 @@ const CHARS = {
       {kind:'eLeap', name:'에테르 돌진', icon:'eLeap', superFx:true, dmg:20, range:80, speed:150, pierce:true, heightK:0, cd:5, bar:'#b48cff',
        short:'최대 {range} 돌진(속도 {speed}), 돌진 중 무적, 벽에 막힘, 경로의 모든 적에게 {dmg} 피해',
        desc:'조준한 위치로 돌진해요(최대 거리 {range}, 속도 {speed}). 돌진하는 동안은 공격을 받지 않아요. 벽에 닿으면 그 자리에서 멈춰요. 적에게 닿아도 멈추지 않고 지나가며, 경로의 모든 적에게 {dmg}의 피해를 줘요.'},
-      {kind:'copy', name:'카피', icon:'copyIcon', cd:0, bar:'#e2d9ff',
-       short:'다른 캐릭터(적·아군)가 스킬을 쓰면 이 칸이 그 스킬로 바뀜 → 누르면 카피(쿨타임 없음, 주인 패시브도 함께) → 한 번 쓰면 다시 카피 대기',
-       desc:'거리와 상관없이 나 말고 다른 캐릭터(적·아군 모두)가 스킬을 쓰면, 이 칸이 마지막으로 쓰인 그 스킬 모양으로 바뀌어요. 이때 이 칸을 누르면 그 스킬을 카피해요(쿨타임 없음, 기절 중에도 가능). 카피한 스킬은 이 칸에서 바로 쓸 수 있고, 쓰기 전까지는 다른 스킬이 쓰여도 바뀌지 않아요. 한 번 쓰면 칸이 다시 카피를 기다리는 상태로 돌아가요. 그 스킬 주인에게 패시브가 있으면(칸 구석에 ✦ 표시) 패시브도 함께 카피되어, 카피한 스킬을 쓸 때까지 내 것이 돼요(무투가 천여주박은 카피 안 됨, 한 판에 한 번 부활하는 패시브는 카피 전사도 한 판에 한 번).'},
+      {kind:'copy', name:'카피', icon:'copyIcon', range:150, keep:2, cd:5, bar:'#e2d9ff',
+       short:'{range} 안 가장 가까운 캐릭터(적·아군)의 대표 스킬 + 패시브를 가져옴 · 끌면 그 방향 캐릭터 · 최대 {keep}명, 넘으면 오래된 것부터 사라짐',
+       desc:'{range} 안에 있는 다른 캐릭터(적·아군 모두)의 대표 스킬과 패시브를 가져와요. 톡 누르면 가장 가까운 캐릭터, 버튼을 끌면 그 방향의 캐릭터를 카피해요. 가져온 스킬은 오른쪽 두 칸에 들어가 바로 쓸 수 있고, 그 뒤로는 원래 쿨타임대로 계속 쓸 수 있어요. 최대 {keep}명까지 가지고, 더 카피하면 가장 오래된 것이 사라져요. 두 캐릭터의 패시브는 동시에 적용돼요(한 판에 한 번 부활하는 패시브는 카피 전사도 한 판에 한 번). 쓰러졌다 부활하면 카피한 것은 모두 사라져요. 이미 가지고 있는 캐릭터와 숨어 있는 적은 카피할 수 없어요.'},
     ]
   }
 };
@@ -1995,14 +1995,13 @@ function updatePatternBar(){
     if(base.ammo){ const a=p.ammo&&p.ammo[p.pat[i]]; const n=a?a.n:0;   // 탄환: 남은 수, 비면 충전 진행
       if(n<=0){ ratio=a?1-a.t/base.reload:1; ready=false; txt=''; } else { ratio=cdl>0?Math.min(1,cdl/cdm):0; ready=cdl<=0; txt=String(n); } }
     if(base.kind==='research'){ if(resMarkOf(p)){ if(cdl<=0) txt='연구'; ready=cdl<=0; } else { txt= cdl>0 ? cdl.toFixed(1) : '지정'; ratio=cdl>0?ratio:0; ready=true; } }
-    if(base.kind==='copy'){ ratio=0; txt = p.cpSeen ? '' : '—'; ready=!!p.cpSeen; }   // 카피 대기: 쓰인 스킬이 있으면 누르면 카피
     if(base.kind==='ghostForm'){ const g=gGauge(p,base); ratio=p.ghostOn?0:1-g/base.gauge; txt=p.ghostOn?'유령 '+Math.ceil(g):String(Math.floor(g)); ready=p.ghostOn||g>=base.minOn; }   // 고스트 게이지
     if(base.kind==='possess' && p.poss){ ratio=0; txt='나오기 '+p.poss.left.toFixed(1); ready=true; }
     const spOpen = base.kind==='sTele' && !!sPortalOf(p.id); if(spOpen){ ratio=0; txt=''; ready=true; }   // 스케일: 포탈이 열려 있으면 다시 눌러 닫기
     const prCtl = base.kind==='sPrison' && !!prisonOf(p.id); if(prCtl){ ratio=0; txt=''; ready=true; }   // 스케일: 감옥이 있는 동안 눌러 끌고 가기
     if(base.passiveCard){ ratio=0; txt='패시브'; ready=false; }
     if(!cur && p.extra && p.extra.k===p.pat[i] && p.extra.t==null){ ratio=0; txt='한 번 더'; ready=true; }   // 처치 보너스가 남은 스킬
-    if(cur && base.kind!=='copy' && base.kind!=='research' && !base.ammo && base.kind!=='ghostForm' && !(base.kind==='possess' && p.poss) && !spOpen && !prCtl){
+    if(cur && !base.passiveCard && base.kind!=='research' && !base.ammo && base.kind!=='ghostForm' && !(base.kind==='possess' && p.poss) && !spOpen && !prCtl){
       const sk=effSkill(p), h=p.held?p.holdT:0, left=cdLeft(p), need=chargeNeed(p);
       ratio = left>0 ? ratio : 0; ready = left<=0 && sk.kind!=='none';
       txt = left>0 ? left.toFixed(1) : '';
@@ -2021,9 +2020,8 @@ function updatePatternBar(){
     let ic = cur ? effSkill(p).icon : (base.wind2 && p.wake) ? base.wind2.icon : base.icon;   // 궁수 각성 중엔 화살 칸이 바람 화살
     if(spOpen) ic='sTeleClose'; if(prCtl) ic='sPrisonCtl';
     const wsE = base.kind==='wSlash' && wsEnhNext(p,base); if(wsE) ic='wSlashE'; s.el.classList.toggle('enh',wsE);   // 바람 닌자: 다음 바람 검술이 강화(토네이도)면 아이콘이 바뀜
-    if(base.kind==='copy'){ const sv=p.cpSeen && CHARS[p.cpSeen.key] && CHARS[p.cpSeen.key].skills[p.cpSeen.j]; ic = sv ? sv.icon : base.icon; s.el.classList.toggle('cpw',!!sv); const bc=sv?(sv.bar||'#e2d9ff'):base.bar; if(s.bar!==bc){ s.bar=bc; s.el.style.setProperty('--c',bc); } }
-    s.el.classList.toggle('cpd', !!(p.cpTake && p.cpTake.ci===p.pat[i]));
-    s.el.classList.toggle('cpP', base.kind==='copy' ? !!(p.cpSeen && cpPassives(p.cpSeen.key).length) : !!(p.cpTake && p.cpTake.ci===p.pat[i] && p.cpTake.pas));   // 패시브도 딸려옴
+    s.el.classList.toggle('cpw',!!base.cpEmpty); s.el.classList.toggle('cpd',!!base.copied);
+    s.el.classList.toggle('cpP',!!(base.copied && !base.passiveCard && cpPassives(base.from).length));   // 패시브도 딸려옴
     if(ic!==s.icon){ s.icon=ic; const old=s.el.querySelector('svg'); if(old) old.outerHTML=ICONS[ic]||''; else s.el.insertAdjacentHTML('afterbegin',ICONS[ic]||''); }
     if(base.bar!==s.bar){ s.bar=base.bar; s.el.style.setProperty('--c',base.bar); }
     const key=cur+'|'+p.held+'|'+ratio.toFixed(3)+'|'+txt+'|'+ready;
@@ -2072,13 +2070,55 @@ function copyChar(key, pat){
   }
   return {c:Object.assign({},base,{skills, counts},extra), pat:pat.filter(s=>s<COPY_BASE || map[s]!=null).map(s=>s>=COPY_BASE?map[s]:s)};
 }
-// ===== 카피 전사 카피: 1단계 대상 지정(쿨타임 무관) → 2단계 짧게 눌러 변신(쿨타임 필요) → 다시 누르면 해제(또는 dur초 뒤) =====
-function copyTarget(u,sk){   // 적·아군 모두 지정 가능 (나 자신 제외)
-  const pool=(G.fighters&&G.fighters.length)?G.fighters:[G.p,G.o]; let best=null, bd=1e9;
-  for(const t of pool){ if(!t || t===u || t.dead || t.decoy || t.building || !t.c || !CHARS[t.key]) continue;
-    if(Math.hypot(t.x-u.x,t.y-u.y)-t.r>sk.range) continue; const d=Math.hypot(t.x-u.aimX,t.y-u.aimY); if(d-t.r>sk.pick) continue;
-    if(d<bd){ bd=d; best=t; } }
+// ===== 카피 전사 카피 (대표 스킬 방식) =====
+// 카피 버튼: 가장 가까운(끌면 그 방향) 캐릭터의 대표 스킬 + 패시브를 가져옴. 최대 2명, 원래 쿨타임으로 계속 씀
+// 숫자 = 스킬 번호, 'P' = 패시브만(좀비), 'W' = 궁수 바람 화살 한 발(각성의 쿨타임)
+const CP_REP={assassin:1, assassinS:2, aqua:2, snow:2, healer:2, archer:'W', ninja:1, sand:2, void:2, soul:2, space:1, spaceS:1, robot:2, magician:2, scientist:2, berserker:2, zombie:'P', electro:1, raito:0,
+  ghost:2, sandream:2, hostess:2, genova:2, gasser:2, wninja:1, drongk:2, mel:2, boil4:2, boil6:1, chrono:2, scale:2};
+const cpClone=(o,key)=>Object.assign(JSON.parse(JSON.stringify(o)),{copied:true, from:key});
+function cpRepOf(key){ const ch=CHARS[key], r=CP_REP[key]; if(!ch || r==null) return null;   // 그 캐릭터의 대표 스킬 (새로 복사한 것)
+  if(r==='P'){ const q=ch.passive; return Object.assign(cpClone(q,key),{kind:'none', passiveCard:true, bar:'#e2d9ff', cd:0}); }
+  if(r==='W'){ const a=ch.skills.find(s=>s.wind2), w=ch.skills.find(s=>s.kind==='aWake'); return Object.assign(cpClone(a.wind2,key),{cd:w.cd}); }
+  return cpClone(ch.skills[r],key); }
+const cpPassives=key=>{ const ch=CHARS[key]; return ch ? [ch.passive,...(ch.passives||[])].filter(Boolean) : []; };
+const cpEmpty=()=>({kind:'none', cpEmpty:true, name:'빈 카피 칸', icon:'', bar:'#8f8aa8', cd:0, short:'카피한 대표 스킬이 들어올 칸', desc:'카피를 쓰면 가져온 대표 스킬이 이 칸에 들어와요.'});
+function cpBase(c){ const cs=c.skills.find(s=>s.kind==='copy'); if(!cs) return c;   // 카피가 있는 캐릭터: 빈 카피 칸을 끝에 붙임
+  const n=cs.keep||2; return Object.assign({},c,{skills:[...c.skills,...Array.from({length:n},cpEmpty)], counts:[...c.counts,...Array(n).fill(1)], cpAt:c.skills.length}); }
+function cpBuild(u){ const b=u.c0, H=u.cpH, skills=b.skills.slice(), pas=[]; let emp=0;
+  H.forEach((h,i)=>{ if(!h) return; skills[b.cpAt+i]=h.sk; for(const q of h.pas) if(!pas.some(z=>z.kind===q.kind)) pas.push(q); if(h.basic) skills[0]=h.basic; if(h.sk.kind==='stealth') emp=h.sk.mult; });
+  u.c=Object.assign({},b,{skills, passives:[...(b.passives||[]),...pas]}, emp?{empowerAny:emp}:{}); }
+const cpHas=(u,key)=>!!(u.cpH && u.cpH.some(h=>h && h.key===key));
+function copyTarget(u,sk,near){   // near: 가장 가까운 캐릭터 / 아니면 조준 방향(좌우 45도 안)에서 방향이 가장 맞는 캐릭터
+  let best=null, bd=1e9; const a=Math.atan2(u.aimY-u.y,u.aimX-u.x);
+  for(const t of G.fighters){ if(!t || t===u || t.dead || t.decoy || t.building || !t.c || !cpRepOf(t.key) || cpHas(u,t.key)) continue;
+    const d=Math.hypot(t.x-u.x,t.y-u.y); if(d-t.r>sk.range) continue; if(!sameTeam(t,u) && isHidden(t)) continue;
+    let v=d; if(!near){ const da=Math.abs(angDiff(Math.atan2(t.y-u.y,t.x-u.x),a)); if(da>Math.PI/4) continue; v=da*200+d*0.1; }
+    if(v<bd){ bd=v; best=t; } }
   return best; }
+const cpAimNear=u=>u.ai ? true : (u===G.p && MOBILE) ? (u.held ? (!AIM.on || Math.hypot(AIM.x-AIM.ox,AIM.y-AIM.oy)<AIM.dead) : !!u.tapRel) : false;   // 누르는 중: 아직 안 끌었는지 / 뗐을 때: 톡 눌렀는지
+function copyRelease(u,sk){ const t=copyTarget(u,sk,cpAimNear(u));
+  if(!t){ if(u===G.p) G.texts.push({x:u.x,y:u.y-u.r-8,label:'카피할 대상 없음',color:'#c9d1dd',t:0.6,max:0.6}); return; }
+  const k=selK(u); if(!cpTake(u,t.key,null,t)) return; advance(u,k); }
+function cpTake(u,key,slot,t){ const rep=cpRepOf(key), at=(u.c0||u.c).cpAt; if(!rep || at==null) return false;
+  if(!u.c0) u.c0=u.c; const n=u.c0.skills.length-at, H=u.cpH||(u.cpH=Array(n).fill(null));
+  let i=slot; if(i==null){ i=H.findIndex(h=>!h); if(i<0){ i=0; for(let q=1;q<n;q++) if(H[q].seq<H[i].seq) i=q; } }   // 빈 칸 먼저, 없으면 가장 오래된 칸
+  const old=H[i], ci=at+i, hadPh=ghostPh(u);
+  if(old && old.sk.kind==='throw' && u.dagger) u.cpThrow=old.sk;
+  u.cpSeq=(u.cpSeq||0)+1; H[i]={key, seq:u.cpSeq, sk:rep, pas:cpPassives(key).map(q=>cpClone(q,key)), basic:null};
+  cpBuild(u);
+  u.cds[ci]=0; (u.cdMax||(u.cdMax=[]))[ci]=0; (u.ammo||(u.ammo=[]))[ci]= rep.ammo ? {n:rep.ammo,t:0} : null;   // 가져온 스킬은 바로 쓸 수 있음
+  if(rep.kind==='throw'){ u.dagger={state:'hand',id:(u.dagger&&u.dagger.id)||0}; u.cpThrow=null; }
+  if(u.dw && u.dw.k===ci) u.dw=null; if(u.extra && u.extra.k===ci) u.extra=null;
+  if(hadPh && !ghostPh(u)){ u.gInvis=false; u.gStill=0; if(!u.remote && circleHitsTerrain(u.x,u.y,u.r)){ const q=freeSpotNear(u.x,u.y,u.r); u.x=q.x; u.y=q.y; } }   // 고스트 실체 없음을 잃을 때 벽 속이면 가장 가까운 빈자리로
+  if(G.mode==='pvp' && u===G.p) logCast({k:ci, cp:[key,i]});
+  if(t){ G.fx.push({type:'rbLink',from:t.id,owner:u.id,x:t.x,y:t.y,t:0.45,max:0.45}); rbSparks(t.x,t.y,14,60); }
+  u.anim={stage:0,k:'copy',t:0,max:0.5,face:u.face,h:null,dir:1};
+  const pn=u.cpH[i].pas.map(q=>q.name).filter(n=>n!==rep.name);
+  G.fx.push({type:'rbCopy',owner:u.id,x:u.x,y:u.y,r:26,t:0.55,max:0.55}); rbSparks(u.x,u.y,14,45); G.texts.push({x:u.x,y:u.y-u.r-32,label:[rep.name,...pn].join(' + ')+' 카피!',color:'#e2d9ff',t:1.2,max:1.2});
+  return true; }
+function cpAfterCast(u,sk){   // 영혼 영역을 쓰면 그 뒤로 기본 공격이 영혼 검격으로 (영역 안에서는 강화판까지)
+  if(!sk || !sk.copied || sk.kind!=='soulDomain' || !u.cpH) return; const h=u.cpH.find(q=>q && q.sk===sk); if(h) cpSoul(u,h); }
+function cpSoul(u,h){ if(h.basic) return; const e=CHARS[h.key].skills.find(s=>s.enh); if(!e) return; h.basic=JSON.parse(JSON.stringify(e)); h.basic.from=h.key; cpBuild(u); }
 // 매드 사이언티스트 연구: 1단계 아군 지정(쿨타임 무관) → 2단계 지정한 채 짧게 눌러 연구(쿨타임 필요)
 function researchTarget(u,sk){ let best=null, bd=1e9;
   for(const t of [u,...alliesOf(u)]){ if(!t || t.dead || t.decoy || t.building) continue;
@@ -2097,47 +2137,6 @@ function researchRelease(u,sk,h){
   u.resMark=t; G.texts.push({x:t.x,y:t.y-t.r-10,label:'연구 지정',color:'#7fd8ff',t:0.8,max:0.8});
 }
 function copyMarkOf(u){ const m=u.copyMark; return m && !m.dead ? m : null; }
-// 카피 전사 카피 (스킬 카드): 지정(쿨타임 없음) → 오른쪽 버튼이 대상의 스킬·패시브로 바뀜 → 하나 골라 카피
-//   최대 maxCards개, 넘으면 가장 먼저 카피한 것이 사라짐. 카피한 스킬은 처음엔 쿨타임 0, 그 뒤로는 원래 쿨타임
-// ===== 카피 전사 카피 (12.30-a 개편) =====
-// 나 말고 다른 캐릭터(적·아군, 거리 무관)가 스킬을 쓰면 카피 칸이 그 스킬 모양으로 바뀜 → 누르면 카피(쿨타임 없음)
-// 카피한 스킬은 그 칸에서 한 번 쓰면 사라지고 다시 카피 대기. 카피해 둔 동안엔 다른 스킬이 쓰여도 안 바뀜. 패시브는 안 됨
-const CP_VAR=['step','ret','bare','recast','enh','swap','wind2'];
-function cpSlot(u){ const b=u.c0||u.c; return b && b.skills ? b.skills.findIndex(s=>s.kind==='copy') : -1; }
-function cpSource(u,sk){ const key=sk.from || (u.c && u.c.morphOf) || u.key, ch=CHARS[key]; if(!ch) return null;
-  const j=ch.skills.findIndex(s=>s.kind===sk.kind || CP_VAR.some(v=>s[v] && s[v].kind===sk.kind));
-  if(j<0 || ch.skills[j].kind==='copy' || ch.skills[j].kind==='none') return null; return {key,j}; }
-function cpNotice(u,sk){ if(!G || !G.fighters || !sk || sk.kind==='copy' || sk.kind==='none' || !u || u.decoy || u.building) return; let src=null;
-  for(const w of G.fighters){ if(!w || w===u || w.dead || w.cpTake || cpSlot(w)<0) continue;
-    if(!src){ src=cpSource(u,sk); if(!src) return; } w.cpSeen=src; } }
-const CP_NOPASS={hollow:1};   // 카피 불가 패시브: 무투가 천여주박
-function cpPassives(key){ const ch=CHARS[key]; if(!ch) return []; return [ch.passive,...(ch.passives||[])].filter(q=>q && !CP_NOPASS[q.kind]); }
-function cpTake(u,key,j){ const ci=cpSlot(u); if(ci<0 || u.cpTake) return false;
-  const ch=CHARS[key], src=ch && ch.skills[j]; if(!src) return false;
-  const base=u.c0||u.c; u.c0=base;
-  const sk=Object.assign(JSON.parse(JSON.stringify(src)),{copied:true, from:key});
-  const skills=base.skills.slice(); skills[ci]=sk; const pas=cpPassives(key).map(q=>Object.assign(JSON.parse(JSON.stringify(q)),{copied:true, from:key}));
-  u.c=Object.assign({},base,{skills, passives:[...(base.passives||[]),...pas]});   // 스킬 주인의 패시브도 함께 (카피한 스킬을 쓸 때까지)
-  u.cpTake={key,j,sk,ci,pas:pas.length}; u.cpSeen=null;
-  u.cds[ci]=0; (u.cdMax||(u.cdMax=[]))[ci]=0;
-  if(!u.ammo) u.ammo=[]; u.ammo[ci]= sk.ammo ? {n:sk.ammo,t:0} : null;
-  if(sk.kind==='throw') u.dagger={state:'hand',id:(u.dagger&&u.dagger.id)||0};
-  if(u.dw && u.dw.k===ci) u.dw=null; if(u.extra && u.extra.k===ci) u.extra=null;
-  if(G.mode==='pvp' && u===G.p) logCast({k:ci, cp:[key,j]});
-  G.fx.push({type:'rbCopy',owner:u.id,x:u.x,y:u.y,r:26,t:0.55,max:0.55}); rbSparks(u.x,u.y,14,45); G.texts.push({x:u.x,y:u.y-u.r-10,label:ch.name+' '+src.name+(pas.length?' + '+pas.map(q=>q.name).join('·'):'')+' 카피!',color:'#e2d9ff',t:1.2,max:1.2});
-  return true; }
-function cpRevert(u){ const T=u.cpTake; if(!T) return; u.cpTake=null; const base=u.c0||u.c;
-  u.c=Object.assign({},base,{skills:base.skills.slice()});
-  u.cds[T.ci]=0; if(u.cdMax) u.cdMax[T.ci]=0; if(u.ammo) u.ammo[T.ci]=null;
-  if(T.sk.kind==='throw') u.cpThrow=T.sk;
-  if(u.dw && u.dw.k===T.ci) u.dw=null; if(u.extra && u.extra.k===T.ci) u.extra=null;
-  if(T.pas){ u.gInvis=false; u.gStill=0; if(!u.remote && circleHitsTerrain(u.x,u.y,u.r)){ const q=freeSpotNear(u.x,u.y,u.r); u.x=q.x; u.y=q.y; } }   // 고스트 실체 없음을 잃을 때 벽 속이면 가장 가까운 빈자리로
-}
-function cpUsed(u,sk){ const T=u&&u.cpTake; if(!T || !sk) return; const S=T.sk; if(sk===S || CP_VAR.some(v=>S[v]===sk)) cpRevert(u); }
-function copyRelease(u,sk,h){
-  if(u.cpTake) return;
-  const S=u.cpSeen; if(!S){ if(u===G.p) G.texts.push({x:u.x,y:u.y-u.r-8,label:'카피할 스킬 없음',color:'#c9d1dd',t:0.6,max:0.6}); return; }
-  cpTake(u,S.key,S.j); }
 function copyOptions(t){ const c=t && CHARS[t.key]; if(!c) return [];   // 고를 수 있는 것: 대상의 스킬(카피 제외) + 패시브
   const o=c.skills.map((s,j)=>({j, sk:s})).filter(x=>x.sk.kind!=='copy'); if(c.passive) o.push({j:'P', sk:c.passive, passive:true}); return o; }
 const hasCard=(u,key,j)=>(u.cards||[]).some(c=>c.key===key && c.j===j);
@@ -2207,7 +2206,7 @@ function ammoOk(u,k){ const s=u.c.skills[k]; if(!s||!s.ammo) return true; const 
 const START_CD=1/3;
 const startCd=s=> s.kind==='none' ? 0 : (s.pickCd!=null ? s.pickCd : (s.cd||0))*START_CD;
 function makeFighter(id,key,x,y,pat){
-  const cc=copyChar(key,[]), c=cc.c; pat=c.skills.map((_,i)=>i);   // 패턴 없음: pat = 스킬 번호 그대로, pi = 고른 스킬
+  const cc=copyChar(key,[]), c=cpBase(cc.c); pat=c.skills.map((_,i)=>i);   // 패턴 없음: pat = 스킬 번호 그대로, pi = 고른 스킬
   return {id,key,c,x,y,r:c.size/2,hp:c.hp,maxHp:c.hp,weight:c.weight,face:0,
     pat, pi:0, cds:c.skills.map(startCd), cdMax:c.skills.map(startCd), ammo:ammoInit(c.skills,true), prevSk:null, held:false, holdT:0, sinceAtk:0, aimX:x, aimY:y, goalX:x, goalY:y,
     dash:null, kb:null, leap:null, air:false, z:0, hit:0, dead:false, idleT:0, regenT:0,
@@ -2303,20 +2302,18 @@ let CTL=false;
 const canAct=u=>!G.wStop && !(u.tStopT>0) && !u.dead && !u.wjump && !u.poss && !u.parry && !u.fear && !u.carried && !u.dive && !u.pulled && !u.axeSpin && !(u.stun>0) && !(u.silenceT>0) && !u.dash && !u.leap && !u.blink && !u.linked && !(u.bw && !CTL) && !G.ending && !isControlling(u);
 function startHold(u){
   if(!CTL && u.bw) return;                                   // 세뇌된 쪽은 스스로 못 누름
-  if(!CTL && isControlling(u) && effSkill(u).kind!=='copy'){ u.held=true; u.holdT=0;      // 세뇌한 쪽: 누르면 대상이 누름 (카피 버튼은 내 것)
+  if(!CTL && isControlling(u)){ u.held=true; u.holdT=0;      // 세뇌한 쪽: 누르면 대상이 누름 (카피 버튼은 내 것)
     for(const t of ctlTargets(u)) if(!t.remote){ CTL=true; try{ startHold(t); } finally{ CTL=false; } } return; }
   if(u.dead || (u.stun>0 && effSkill(u).kind!=='sTele') || u.linked || G.ending) return;
   u.held=true; u.holdT=0; u.awakeUsed=false;
   if(effSkill(u).kind==='awaken' && canAct(u) && cdReady(u)) u.awakeUsed=true;   // 궁수 각성: 누르는 순간 칸 사용
 }
 function cancelHold(u){ u.held=false; u.holdT=0; u.awakeOn=false; if(u===G.p) held=false; }
-function advance(u,k){ if(k==null) k=selK(u); if(u.cpTake && u.c.skills[k]===u.cpTake.sk){ cpRevert(u); return; } u.sinceAtk=0; { const s=u.c.skills[k], a=u.ammo&&u.ammo[k]; if(s&&s.ammo&&a&&a.n>0) a.n--; } if(u.cds && u.c.skills[k]){ u.cds[k]=cdOf(u,u.c.skills[k],k); if(u._giftCut && u.c.skills[k].kind==='tGift') u.cds[k]=Math.max(0,u.cds[k]-u._giftCut); (u.cdMax||(u.cdMax=[]))[k]=u.cds[k]; } u._giftCut=0; u.prevSk=k; u.awakeUsed=false; u.awakeOn=false; }   // 쓴 스킬에 쿨타임 (고른 스킬은 그대로)
+function advance(u,k){ if(k==null) k=selK(u); u.sinceAtk=0; { const s=u.c.skills[k], a=u.ammo&&u.ammo[k]; if(s&&s.ammo&&a&&a.n>0) a.n--; } if(u.cds && u.c.skills[k]){ u.cds[k]=cdOf(u,u.c.skills[k],k); if(u._giftCut && u.c.skills[k].kind==='tGift') u.cds[k]=Math.max(0,u.cds[k]-u._giftCut); (u.cdMax||(u.cdMax=[]))[k]=u.cds[k]; } u._giftCut=0; u.prevSk=k; u.awakeUsed=false; u.awakeOn=false; }   // 쓴 스킬에 쿨타임 (고른 스킬은 그대로)
 
 // 클릭을 떼는 순간: 쿨타임이 지났으면 지금 칸의 스킬을 쓰고 다음 칸으로 (h = 누른 시간 = 장전)
 function onRelease(u){
   if(!CTL && u.bw) return;
-  if(!CTL && effSkill(u).kind==='copy'){ const h=u.holdT; u.holdT=0;   // 카피 버튼: 세뇌 중이어도 내 버튼 (해제는 언제든)
-    if(G.ending||u.dead) return; copyRelease(u,effSkill(u),h); return; }   // 지정은 언제든 (쿨타임·기절과 상관없음)
   if(!CTL && isControlling(u)){ u.holdT=0;                   // 세뇌한 쪽: 떼면 대상이 자기 스킬을 씀
     for(const t of ctlTargets(u)) if(!t.remote){ t.aimX=u.aimX; t.aimY=u.aimY; t.held=false; CTL=true; try{ onRelease(t); } finally{ CTL=false; } } return; }
   const h=u.holdT; u.holdT=0;
@@ -2324,7 +2321,6 @@ function onRelease(u){
   let sk=effSkill(u);
   if(sk.kind==='shadowStep' && curSkill(u).ret && (u.ai ? !!u.ai.wantRet : h>=RET_HOLD)) sk=curSkill(u).ret;   // 길게 눌렀다 떼면 돌아오는 단검
   if(sk.kind==='awaken'){ if(u.awakeUsed){ u.awakeOn=false; advance(u); } return; }
-  if(sk.kind==='copy'){ copyRelease(u,sk,h); return; }   // 카피 전사 카피: 지정은 쿨타임과 상관없음
   if(sk.kind==='research'){ if(canAct(u)) researchRelease(u,sk,h); return; }   // 연구: 지정은 쿨타임과 상관없음
   if(u.poss){ if(sk.kind==='possess') endPossess(u); return; }   // 빙의 중: 빙의 버튼을 다시 누르면 나옴 (다른 스킬은 못 씀)
   if(sk.kind==='sPrison' && prisonOf(u.id)) return;   // 감옥 조종 중: 떼면 멈춤 (다시 쓰는 것 아님)
@@ -2333,6 +2329,7 @@ function onRelease(u){
   if(sk.kind==='none') return;                // 빈 복사 칸
   if(!cdReady(u)) return;                     // 쿨타임 중이면 아무 일도 없음
   if(!xOn(u) && !ammoOk(u,selK(u))) return;  // 탄환이 없으면 아무 일도 없음
+  if(sk.kind==='copy'){ copyRelease(u,sk); return; }   // 카피 전사 카피: 대상이 없으면 쿨타임도 안 씀
   if(h < chargeNeed(u)-1e-6) return;          // 장전이 덜 됐으면 아무 일도 없음
   if((sk.kind==='shadowStep'||sk.kind==='daggerRet') && !(u.dagger && u.dagger.state==='ground')) return;
   if(sk.kind==='throw' && !(u.dagger && u.dagger.state==='hand')) return;
@@ -2711,6 +2708,9 @@ function drawRbFx(f,sx,sy){
   else if(f.type==='rbBurst'){ const R=f.r*S*(0.35+0.65*Math.sqrt(e));
     for(let i=0;i<7;i++){ const rr=R-i*1.7*S; if(rr<=0) break; ctx.strokeStyle=`rgba(${RB[i]},${0.9*k})`; ctx.lineWidth=1.7*S*(0.4+0.6*k); ctx.beginPath(); ctx.arc(X,Y,rr,0,Math.PI*2); ctx.stroke(); }
     for(let i=0;i<14;i++){ const a=i/14*Math.PI*2+0.2; ctx.strokeStyle=`rgba(${RB[i%7]},${k})`; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(X+Math.cos(a)*R*0.75,Y+Math.sin(a)*R*0.75); ctx.lineTo(X+Math.cos(a)*R*1.2,Y+Math.sin(a)*R*1.2); ctx.stroke(); } }
+  else if(f.type==='rbLink'){ const o=byId(f.owner); if(o){ const x2=sx(o.x), y2=sy(o.y), dx=x2-X, dy=y2-Y, L=Math.hypot(dx,dy)||1, nx=-dy/L, ny=dx/L, q0=Math.max(0,e*1.6-0.6), q1=Math.min(1,e*1.8);   // 카피: 대상에게서 일곱 빛깔 띠가 날아옴
+    for(let i=0;i<7;i++){ ctx.strokeStyle=`rgba(${RB[i]},0.95)`; ctx.lineWidth=2.4; ctx.beginPath(); for(let j=0;j<=12;j++){ const q=q0+(q1-q0)*j/12, w=Math.sin(q*Math.PI)*((i-3)*3.2*S)+Math.sin(q*9+i)*1.2*S, x=X+dx*q+nx*w, y=Y+dy*q+ny*w; j?ctx.lineTo(x,y):ctx.moveTo(x,y); } ctx.stroke(); }
+    rbStar(X+dx*q1,Y+dy*q1,5*S,'255,255,255',0.9); } }
   else { const o=byId(f.owner), CX=o?sx(o.x):X, CY=o?sy(o.y):Y, R=f.r*S;   // 카피: 일곱 빛깔이 소용돌이치며 몸으로 빨려 들어옴
     for(let i=0;i<7;i++){ const a0=i/7*Math.PI*2+e*5; ctx.strokeStyle=`rgba(${RB[i]},${Math.min(1,k*2)})`; ctx.lineWidth=2.6; ctx.beginPath(); for(let j=0;j<=10;j++){ const q=j/10, rr=R*Math.max(0,k*1.15-q*0.45), a=a0+q*1.5; j?ctx.lineTo(CX+Math.cos(a)*rr,CY+Math.sin(a)*rr):ctx.moveTo(CX+Math.cos(a)*rr,CY+Math.sin(a)*rr); } ctx.stroke(); }
     rbStar(CX,CY,R*0.5*Math.sin(Math.min(1,e*1.3)*Math.PI),'255,255,255',0.8); }
@@ -2821,7 +2821,6 @@ function drawTSScreen(){}
 
 function castInner(u, sk, h){
   if(!QUIET) sfxCast(u,sk);   // 효과음
-  cpNotice(u,sk);   // 카피 전사: 다른 캐릭터가 스킬을 쓰면 카피 칸이 그 스킬로
   if(sk.copied && u.key==='spaceS'){ G.fx.push({type:'rbBurst',x:u.x,y:u.y,r:30,t:0.5,max:0.5}); rbSparks(u.x,u.y,20,95); }   // Super 카피 전사: 카피한 스킬을 쓸 때 무지개 폭발
   if((u.key==='chrono'||u.key==='scale') && sk.kind!=='tFlow' && sk.kind!=='sCut') u.dirFlashAt=performance.now()/1000;   // 국장: 스킬 쓸 때 한 번 번쩍
   if(sk && !(STICK_STYLE[u.key]||{}).noAnim) u.anim={stage:sk.kind==='hCombo'?((u._hcForce!=null)?u._hcForce:hcStage(u)):0, k:sk.kind, t:0, max:((STICK_STYLE[u.key]||{}).animMax||{})[sk.kind]||(sk.kind==='ePunch'?0.22:sk.kind==='copy'?0.5:0.32), face:u.face, h:sk.angle?sk.angle/2*Math.PI/180:null, dir:1};   // 졸라맨 동작
@@ -3209,7 +3208,7 @@ function castInner(u, sk, h){
   }
   if(xtra){ u.extra=null; u.sinceAtk=0; u.prevSk=slotK; }   // 보너스 사용: 쿨타임 없음
   else if(adv) advance(u,slotK);
-  cpUsed(u,sk);   // 카피 전사: 카피한 스킬을 쓰면 다시 카피 대기
+  cpAfterCast(u,sk);
 }
 function nearestIn(list,u,pred){ let best=null,bd=Infinity; for(const t of list){ if(t.dead||!pred(t)) continue; const d=Math.hypot(t.x-u.x,t.y-u.y); if(d<bd){ bd=d; best=t; } } return best; }
 
@@ -4448,7 +4447,7 @@ function aiPlan(u, sk, d){
     case 'eBolt':  return {lo:50, hi:110, fire:d<=sk.range+sk.r-2, speed:Math.max(1,d)/sk.delay/1.25}; // 0.4초 뒤 위치를 예측
     case 'spiritWorld': return {lo:20, hi:90, fire:d<=70 || u.hp<u.maxHp*0.6};
     case 'mindAttack': return {lo:40, hi:95, fire:d<=sk.range-2};
-    case 'copy':   return {lo:0, hi:9999, fire:true};
+    case 'copy':   return {lo:0, hi:sk.range, fire:!!copyTarget(u,sk,true)};
     case 'syringe':
     case 'hexShot':return {lo:40, hi:100, fire:d<=sk.range-4, los:true, speed:sk.speed};
     case 'brainwash': return {lo:40, hi:100, fire:d<=sk.range-6, los:true, speed:sk.speed};
@@ -4471,7 +4470,7 @@ function aiUsable(u,i){ const s=u.c.skills[i]; if(!s || s.kind==='none') return 
   if(s.kind==='tJudge' && !nearestFoe(u,u.x,u.y,t=>!t.air && !t.building && Math.hypot(t.x-u.x,t.y-u.y)-t.r<=s.range)) return false;   // 크로노: 사거리 안에 적이 있을 때만
   if(s.kind==='ghostForm' && (u.ghostOn || gGauge(u,s)<60)) return false;   // 고스트: 게이지가 넉넉할 때만 유령 상태로 (끄는 건 게이지가 알아서)
   if(s.kind==='possess' && !aiPossTarget(u,s)) return false;
-  if(s.kind==='copy' && !u.cpSeen) return false;   // 카피: 쓰인 스킬이 있을 때만
+  if(s.kind==='copy'){ if(!copyTarget(u,s,true)) return false; const H=u.cpH; if(H && H.every(Boolean)){ let o=0; H.forEach((h,q)=>{ if(h.seq<H[o].seq) o=q; }); if(!H[o].sk.passiveCard && (u.cds[u.c0.cpAt+o]||0)<=3) return false; } }   // 카피: 대상이 있고, 칸이 다 찼으면 가장 오래된 스킬이 쿨타임일 때만
   return true; }
 // 고스트 빙의 대상: 다친 아군 먼저, 없으면 가장 가까운 적 (둘 다 사거리 안)
 function aiPossTarget(u,sk){ const ok=t=>t && !t.dead && !t.decoy && !t.building && !t.air && !untouch(t) && Math.hypot(t.x-u.x,t.y-u.y)-t.r<=sk.range;
@@ -4748,7 +4747,7 @@ function render(){
           for(let j=1;j<=3;j++){ px2=X+Math.cos(a+(rn(i,j+5)-0.5)*0.9)*L*j/3; py2=Y+Math.sin(a+(rn(i,j+5)-0.5)*0.9)*L*j/3; ctx.lineTo(px2,py2); } ctx.stroke(); } }
       ctx.lineCap='butt'; continue; }
     if(f.type==='sDash'){ drawSDash(f,sx,sy); continue; }
-    if(f.type==='rbPunch'||f.type==='rbDash'||f.type==='rbBurst'||f.type==='rbCopy'){ drawRbFx(f,sx,sy); continue; }
+    if(f.type==='rbPunch'||f.type==='rbDash'||f.type==='rbBurst'||f.type==='rbCopy'||f.type==='rbLink'){ drawRbFx(f,sx,sy); continue; }
     if(f.type==='sDrain'){ drawSDrain(f,sx,sy); continue; }
     if(f.type==='absorb'){ const k=f.t/f.max, o=byId(f.owner), X=o?sx(o.x):sx(f.x), Y=o?sy(o.y):sy(f.y), R2=f.r*S; ctx.lineCap='round';   // 흡혈: 주변의 보라 스파크가 빨려 들어옴
       for(let i=0;i<18;i++){ const a=i/18*Math.PI*2+i*0.41, rr=R2*(0.1+0.9*((k*1.3+i*0.17)%1)), ln=S*(5+4*((i*7)%3)/2), x0=X+Math.cos(a)*rr, y0=Y+Math.sin(a)*rr;
@@ -5397,10 +5396,10 @@ function drawEndingBanner(){ const E=G.ending; if(!E) return;
 // 범위 표시: 아직 쿨타임이 안 찼으면 흐리게, 다 찼으면 스킬 색으로 진하게
 // 지정형 스킬 목록 (새 지정형 스킬은 여기에 추가)
 function pickTargetOf(p,s){ switch(s.kind){
-  case 'research': return researchTarget(p,s); case 'mindAttack': return mindTarget(p,s);
+  case 'copy': return copyTarget(p,s,cpAimNear(p)); case 'research': return researchTarget(p,s); case 'mindAttack': return mindTarget(p,s);
   case 'possess': return possTarget(p,s); case 'gnBless': return blessTarget(p,s); case 'mSword': return seaTarget(p,s); case 'stealth': return s.range ? blessTarget(p,s) : null; }
   return null; }
-const isPickSkill=s=>['research','mindAttack','possess','gnBless','mSword'].includes(s.kind) || (s.kind==='stealth' && !!s.range);
+const isPickSkill=s=>['copy','research','mindAttack','possess','gnBless','mSword'].includes(s.kind) || (s.kind==='stealth' && !!s.range);
 function copySparkle(t,sx,sy,k){   // 카피 전사 카피 대상 반짝임 (몸 위 빛 + 깜빡이는 테두리 + 반짝이 별)
   const now=performance.now()/1000, a=0.5+0.5*Math.sin(now*10), X=sx(t.x), Y=sy(t.y), R=t.r*S;
   ctx.save(); ctx.globalAlpha=(0.15+0.55*a)*k; ctx.fillStyle='#ffffff'; ctx.beginPath(); ctx.arc(X,Y,R+2,0,Math.PI*2); ctx.fill();
@@ -5526,7 +5525,7 @@ function drawAimHint(p,PX,PY,sx,sy){
   else if(K==='sCompress'||K==='sExpand'){ const L=Math.min(dist,atk.range)*S, R=atk.r*S; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(L-R,0); ctx.stroke(); ctx.beginPath(); ctx.arc(L,0,R,0,Math.PI*2); ctx.fill(); ctx.stroke();
     const inw=K==='sCompress'; for(let i=0;i<6;i++){ const a=i/6*Math.PI*2, r0=R*(inw?0.95:0.35), r1=R*(inw?0.55:0.8); ctx.beginPath(); ctx.moveTo(L+Math.cos(a)*r0,Math.sin(a)*r0); ctx.lineTo(L+Math.cos(a)*r1,Math.sin(a)*r1); ctx.stroke(); }
     if(K==='sExpand'){ ctx.setLineDash([2,5]); ctx.beginPath(); ctx.arc(L,0,atk.out*S,0,Math.PI*2); ctx.stroke(); } }
-  else if(K==='copy'){ }   // 카피: 범위 표시 없음 (지정될 대상이 반짝임 — 체력바 그리기 전에)
+  else if(K==='copy'){ ctx.setLineDash([4,6]); ctx.beginPath(); ctx.arc(0,0,atk.range*S,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]); }   // 카피: 사거리만 (카피될 대상은 반짝임)
   else if(K==='hexShot'||K==='syringe'){ const w=atk.w*S; ctx.beginPath(); ctx.rect(0,-w/2,aimClip(p,ang,atk.range,atk.w/2,true)*S,w); ctx.fill(); ctx.stroke(); }
   else if(K==='brainwash'){ const w=atk.size*S; ctx.beginPath(); ctx.rect(0,-w/2,aimClip(p,ang,atk.range,atk.size/2,true)*S,w); ctx.fill(); ctx.stroke(); }
   else if(K==='calm'){ ctx.setLineDash([4,4]); ctx.beginPath(); ctx.arc(0,0,atk.r*S,0,Math.PI*2); ctx.fill(); ctx.stroke(); }
@@ -7104,14 +7103,14 @@ function sendMyState(){
     ah:!!p.held, ax:+p.aimX.toFixed(1), ay:+p.aimY.toFixed(1),
     sd:(G.soldiers||[]).filter(so=>so.owner==='p'&&!so.dead).map(so=>[so.sid,+so.hp.toFixed(1)]),
     x:+p.x.toFixed(2), y:+p.y.toFixed(2), f:+p.face.toFixed(3), hp:+p.hp.toFixed(2), mhp:p.maxHp, dead:p.dead||(p.hp<=0&&!p.linked), bs:+(p.barrier||0).toFixed(1),
-    atk:G.atkLog, fl:statusFlags(p),
+    atk:G.atkLog, fl:statusFlags(p), ck:p.cpH?p.cpH.map(h=>h?[h.key,h.basic?1:0]:0):null,
     pl:(sk.kind==='arrow' && p.held && p.holdT>0) ? +Math.min(1,p.holdT/sk.maxT).toFixed(2) : 0,
     dg:p.dagger?{s:p.dagger.state,i:p.dagger.id||0,x:+(p.dagger.x||0).toFixed(1),y:+(p.dagger.y||0).toFixed(1),la:+(p.dagger.landAng||0.6).toFixed(2)}:null,
     tm:tm?{i:tm.id,x:+tm.x.toFixed(1),y:+tm.y.toFixed(1),hp:+tm.hp.toFixed(1)}:null});
 }
 // 상대가 쓴 스킬을 내 화면에서 재현 (피해는 나와 내 신전에게만 들어감)
 function applyOppCast(ev){
-  if(ev.cp){ cpTake(G.o,ev.cp[0],ev.cp[1]); return; }   // 상대 카피 전사 카피 (스킬 카드)
+  if(ev.cp){ if(CHARS[ev.cp[0]] && (ev.cp[1]===0||ev.cp[1]===1)) cpTake(G.o,ev.cp[0],ev.cp[1],G.p.key===ev.cp[0]?G.p:null); return; }   // 상대 카피 전사 카피
   if(ev.pc){ return; }   // 상대 무투가 간파 성공 (반격 없음)
   if(ev.spc){ sPortalClose(G.o.id); return; }   // 상대 스케일 포탈 닫기
   const o=G.o, base=o.c.skills[ev.k]; if(!base) return;
@@ -7189,6 +7188,7 @@ function readOpponent(dt){
   if(Array.isArray(pr.sd) && G.soldiers){ const mp=new Map(pr.sd.map(q=>[q[0],q[1]]));   // 상대 모래 병사 체력은 상대 화면 기준
     for(const so of G.soldiers) if(so.owner==='o' && !so.dead){ if(mp.has(so.sid)){ const h=mp.get(so.sid); if(h<so.hp-0.05) so.hit=HIT_TIME; so.hp=h; } else if(G.time-so.born>0.6){ so.hp=0; } } }
   if(Array.isArray(pr.atk)) for(const ev of pr.atk){ if(ev && typeof ev.n==='number' && ev.n>o.lastN && typeof ev.k==='number'){ o.lastN=ev.n; applyOppCast(reflEv(ev)); } }
+  if(Array.isArray(pr.ck) && o.c.cpAt!=null) pr.ck.slice(0,2).forEach((q,i)=>{ if(!Array.isArray(q) || !CHARS[q[0]]) return; if(!(o.cpH && o.cpH[i] && o.cpH[i].key===q[0])) cpTake(o,q[0],i); if(q[1] && o.cpH && o.cpH[i]) cpSoul(o,o.cpH[i]); });   // 기록이 빠졌을 때 카피 칸 맞추기
   if(pr.dead===true && !G.ending){ o.hp=0; startEnding(true); }
 }
 // ================= 팀전 (3:3 녹아웃) =================
