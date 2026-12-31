@@ -71,6 +71,9 @@ button.modeCard:hover{border-color:var(--accent)}
 .dEnergy{font-size:14px;color:var(--muted)}
 .dUp{display:none;gap:8px;margin:10px 0 2px}.dUp.on{display:flex}.dUp button{flex:1;padding:9px 6px;border-radius:12px;font-weight:800;font-size:14px}.dUp button.cur{background:var(--accent);color:var(--accentInk);border-color:var(--accent)}
 .tSuper{position:absolute;top:4px;left:4px;font-size:10px;font-weight:900;padding:1px 5px;border-radius:6px;background:#ff4fd8;color:#fff}
+.tGrade{font-size:11px;font-weight:900;line-height:1;margin-top:-3px;color:var(--gr)}
+.tile[style*="--gr"]:not(.sel){border-color:var(--gr)}
+.dGrade{display:inline-block;font-size:12px;font-weight:900;padding:2px 8px;border-radius:8px;color:#fff;background:var(--gr);margin-right:6px}
 .dStats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:14px}
 .dStats div{background:var(--bg);border-radius:10px;padding:6px 4px;text-align:center}
 .dStats span{display:block;font-size:11px;color:var(--muted)}
@@ -468,7 +471,7 @@ body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.31-q</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.31-r</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -1334,6 +1337,14 @@ function charInfo(c){
   for(const p2 of (c.passives||[])) rows.push(['패시브 '+p2.name, skShort(p2)]);
   return rows;
 }
+// ===== 등급: Common < Rare < Epic < Star = God. Super는 한 단계 위와 같음 (카피 전사만 Star), Star·God는 그대로 =====
+const GRADES={Common:'#7f8897', Rare:'#2f7fe0', Epic:'#9b4ddb', Star:'#d29200', God:'#e0322f'};
+const CHAR_GRADE={chrono:'God', scale:'God', void:'Star', hostess:'Star',
+  assassin:'Epic', snow:'Epic', aqua:'Epic', raito:'Epic', berserker:'Epic', sandream:'Epic', healer:'Epic', zombie:'Epic', magician:'Epic', boil4:'Epic', scientist:'Epic', boil6:'Epic', soul:'Epic',
+  archer:'Rare', drongk:'Rare', mel:'Rare', ghost:'Rare', gasser:'Rare', sand:'Rare', wninja:'Rare',
+  space:'Common', ninja:'Common', genova:'Common', electro:'Common', robot:'Common', spaceS:'Star'};
+const gradeOf=k=>{ if(CHAR_GRADE[k]) return CHAR_GRADE[k]; const g=CHAR_GRADE[baseKeyOf(k)]; return baseKeyOf(k)===k ? g : ({Common:'Rare',Rare:'Epic',Epic:'Star'})[g]||g; };
+function gradeTile(t,key){ const g=gradeOf(key); if(!g) return; t.style.setProperty('--gr',GRADES[g]); const e=document.createElement('div'); e.className='tGrade'; e.textContent=g; t.appendChild(e); }
 // 캐릭터 선택 창 순서: 에테르 낮은 순 (같으면 CHAR_ENERGY에 적힌 순서의 반대)
 const cardOrder=()=>{ const E=Object.keys(CHAR_ENERGY), pos=k=>{ const j=E.indexOf(k); return j<0?-1:j; };
   return Object.keys(CHARS).filter(k=>!CHARS[k].hidden).sort((x,y)=>((CHARS[x].energy||0)-(CHARS[y].energy||0)) || (pos(y)-pos(x))); };
@@ -1363,7 +1374,7 @@ function buildCards(){
     for(const key of order.filter(k=>(CHARS[k].energy||0)===g)){ const c=CHARS[key];
       const t=document.createElement('button'); t.className='tile'+(key===baseKeyOf(selected)?' sel':''); t.setAttribute('aria-label',c.name);
       const d=document.createElement('div'); d.className='tDot'; d.style.background=avatarBg(key); if(STICK_KEYS[key]) d.style.boxShadow=`inset 0 0 0 3px ${c.color}, inset 0 -5px 0 rgba(0,0,0,.12)`; const n=document.createElement('div'); n.className='tName'; n.textContent=c.name;
-      t.append(d,n); if(key===baseKeyOf(selected)){ const now=document.createElement('div'); now.className='tNow'; now.textContent='사용 중'; t.appendChild(now); if(selected!==key){ const sp=document.createElement('div'); sp.className='tSuper'; sp.textContent='Super'; t.appendChild(sp); } }
+      t.append(d,n); gradeTile(t,key===baseKeyOf(selected)?selected:key); if(key===baseKeyOf(selected)){ const now=document.createElement('div'); now.className='tNow'; now.textContent='사용 중'; t.appendChild(now); if(selected!==key){ const sp=document.createElement('div'); sp.className='tSuper'; sp.textContent='Super'; t.appendChild(sp); } }
       t.onclick=()=>openCharDetail(key===baseKeyOf(selected)?selected:key); tiles.appendChild(t); }
     sec.appendChild(tiles); box.appendChild(sec); }
 }
@@ -1372,6 +1383,7 @@ function openCharDetail(key){ const c=CHARS[key]; detailKey=key;
   { const bk=baseKeyOf(key), up=CHARS[bk]&&CHARS[bk].upKey, box=$('dUp'); box.innerHTML=''; box.classList.toggle('on',!!up);   // 강화 전 / 강화 후 (Super) 고르기
     if(up) for(const [k2,lab] of [[bk,'강화 전 · '+(CHARS[bk].energy||0)],[up,'강화 후 Super · '+(CHARS[up].energy||0)]]){ const b=document.createElement('button'); b.textContent=lab+' 에테르'; if(k2===key) b.className='cur'; b.onclick=()=>openCharDetail(k2); box.appendChild(b); } }
   $('dDot').style.background=avatarBg(key); $('dDot').style.boxShadow=STICK_KEYS[key]?`inset 0 0 0 3px ${c.color}, inset 0 -6px 0 rgba(0,0,0,.12)`:''; $('dName').textContent=c.name; $('dEnergy').textContent='에테르 '+(c.energy||0)+(key===selected?' · 사용 중':'');
+  { const g=gradeOf(key); if(g){ const e=document.createElement('span'); e.className='dGrade'; e.style.setProperty('--gr',GRADES[g]); e.textContent=g; $('dEnergy').prepend(e); } }
   const st=$('dStats'); st.innerHTML='';
   for(const [k,v] of [['체력',c.hp],['무게',c.weight],['크기',c.size],['이동속도',c.speed],['정지 재생',c.regen]]){ const d=document.createElement('div'), sp=document.createElement('span'), b=document.createElement('b'); sp.textContent=k; b.textContent=v; d.append(sp,b); st.appendChild(d); }
   const sk=$('dSkills'); sk.innerHTML='';
@@ -1426,7 +1438,7 @@ function openOppPick(){
     for(const key of order.filter(k=>(CHARS[k].energy||0)===g)){ const c=CHARS[key];
       const t=document.createElement('button'); t.className='tile'; t.setAttribute('aria-label',c.name);
       const d=document.createElement('div'); d.className='tDot'; d.style.background=avatarBg(key); if(STICK_KEYS[key]) d.style.boxShadow=`inset 0 0 0 3px ${c.color}, inset 0 -5px 0 rgba(0,0,0,.12)`;
-      const n=document.createElement('div'); n.className='tName'; n.textContent=c.name; t.append(d,n);
+      const n=document.createElement('div'); n.className='tName'; n.textContent=c.name; t.append(d,n); gradeTile(t,key);
       t.onclick=()=>{ $('oppPick').classList.remove('on'); openMatching(key); }; tiles.appendChild(t); }
     sec.appendChild(tiles); box.appendChild(sec); }
   $('oppPick').classList.add('on'); $('oppPick').querySelector('.panel').scrollTop=0; }
