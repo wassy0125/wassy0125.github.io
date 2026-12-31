@@ -466,7 +466,7 @@ body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.30-f</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.31-a</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -1039,7 +1039,7 @@ const CHARS = {
   },
   chrono: {
     name:'크로노', color:'#e3b23c', bg:'linear-gradient(135deg,#fffaf0 0%,#f2cf6b 38%,#e3b23c 62%,#2f5fbf 100%)', outline:'#8a6a1a', dot:'#2f5fbf', hp:110, weight:100, size:10, speed:50, regen:11,
-    counts:[6,1,1,1],
+    counts:[6,1,1],
     passive:{kind:'chronoAura', name:'시간의 가호', icon:'chronoAura', cdr:0.1,
      short:'나를 포함한 모든 아군의 쿨타임 -{cdr*100}%',
      desc:'시간을 다스리는 신급 국장의 가호로, 나를 포함한 모든 아군의 스킬 쿨타임이 {cdr*100}% 줄어요.'},
@@ -1050,12 +1050,9 @@ const CHARS = {
       {kind:'tRewind', name:'회귀', icon:'tRewind', delay:4, heal:20, cd:15, bar:'#ffe08a',
        short:'지금 자리에 표식(상대에게도 보임) → {delay}초 뒤 표식 자리로 돌아오며 체력 {heal} 회복(기절 중에도 돌아옴)',
        desc:'지금 서 있는 자리에 시간의 표식을 남겨요(상대에게도 보여요). {delay}초가 지나면 무엇을 하고 있든 표식 자리로 돌아오고, 동시에 체력을 {heal} 회복해요. 기절 중이어도 돌아와요.'},
-      {kind:'tStop', name:'시간정지', icon:'tStop', r:80, dur:1.5, cd:16, bar:'#7fb8ff',
-       short:'주위 {r} 안의 모든 적과 적 투사체의 시간을 {dur}초 동안 멈춤 · 그동안 받은 피해는 시간이 풀릴 때 한꺼번에 들어감',
-       desc:'쓰는 즉시 주위 {r} 안의 모든 적과 적의 투사체의 시간을 {dur}초 동안 멈춰요. 멈춘 적은 움직임·스킬·쿨타임·체력 회복·걸려 있는 효과까지 모두 멈춰요. 멈춘 동안 받은 피해는 바로 들어가지 않고, 시간이 다시 흐를 때 한꺼번에 들어가요.'},
-      {kind:'tJudge', name:'시간의 심판', icon:'tJudge', range:150, pick:40, dmg:4, hits:8, gap:0.25, bomb:15, bombR:50, slowDur:10, cdSlow:0.4, mvSlow:0.2, cd:20, bar:'#ffd54f',
-       short:'포인터 {pick} 안 가장 가까운 적 지정(사거리 {range}) · 시계 초침이 {gap}초마다 {dmg}씩 {hits}번(총 {dmg*hits}), 그동안 대상 이동·쿨타임 정지 · 끝나면 시간 폭탄: 대상 포함 주변 {bombR} 모든 적 {bomb} 피해 + {slowDur}초간 쿨타임 회복 -{cdSlow*100}%·이동속도 -{mvSlow*100}%',
-       desc:'포인터 {pick} 안의 가장 가까운 적을 지정해(나에게서 {range} 안) 시간의 심판을 내려요. 거대한 시계가 나타나 초침이 {gap}초마다 대상을 꿰뚫어 {dmg}씩 {hits}번, 모두 {dmg*hits}의 피해를 줘요(첫 피해는 바로). 그동안 대상은 움직일 수 없고 쿨타임도 돌아오지 않아요(돌아와 있는 스킬은 쓸 수 있어요). 심판이 풀리면서 대상에게 시간 폭탄이 붙어, {hits}번째 피해 직후 바로 터져요. 폭탄은 대상을 포함해 주변 {bombR} 안의 모든 적에게 {bomb}의 피해를 주고, 맞은 적은 {slowDur}초 동안 쿨타임이 돌아오는 속도가 {cdSlow*100}% 느려지고 이동속도가 {mvSlow*100}% 줄어요(다시 맞으면 시간만 새로 시작).'},
+      {kind:'tJudge', name:'시간의 심판', icon:'tJudge', range:150, pick:40, dmg:4, hits:8, gap:0.25, bomb:15, bombR:50, stopDur:2.5, slowDur:7.5, cdSlow:0.4, mvSlow:0.2, cd:20, bar:'#ffd54f',
+       short:'포인터 {pick} 안 가장 가까운 적 지정(사거리 {range}) · 시계 초침이 {gap}초마다 {dmg}씩 {hits}번, 그동안 대상 이동·쿨타임 정지 · 끝에 시간 폭탄: 주변 {bombR} 모든 적 {bomb} 피해 + {stopDur}초 시간정지 → 이어서 {slowDur}초간 쿨타임 회복 -{cdSlow*100}%·이동속도 -{mvSlow*100}%',
+       desc:'포인터 {pick} 안의 가장 가까운 적을 지정해(나에게서 {range} 안) 시간의 심판을 내려요. 거대한 시계가 나타나 초침이 {gap}초마다 대상을 꿰뚫어 {dmg}씩 {hits}번, 모두 {dmg*hits}의 피해를 줘요(첫 피해는 바로). 그동안 대상은 움직일 수 없고 쿨타임도 돌아오지 않아요(돌아와 있는 스킬은 쓸 수 있어요). {hits}번째 피해 직후 시간 폭탄이 터져, 대상을 포함해 주변 {bombR} 안의 모든 적에게 {bomb}의 피해를 주고 그 범위의 시간을 {stopDur}초 동안 멈춰요(적과 적 투사체가 멈춤, 움직임·스킬·쿨타임·회복·걸린 효과 모두 멈춤, 피해는 바로 들어감). 시간이 풀리면 이어서 {slowDur}초 동안 쿨타임이 돌아오는 속도가 {cdSlow*100}% 느려지고 이동속도가 {mvSlow*100}% 줄어요.'},
     ]
   },
   scale: {
@@ -2366,12 +2363,12 @@ function castTS(u,sk,K,ang,dist,foes){
     G.fx.push({type:'tsRing',x:u.x,y:u.y,r:18,t:0.5,max:0.5,col:'255,216,107'}); timeMotes(u.x,u.y,14);
   } else if(K==='tStop'){ // 시간정지: 주위 적과 적 투사체
     for(const t of foes) if(!t.dead && !t.air && Math.hypot(t.x-u.x,t.y-u.y)-(t.r||0)<=sk.r) applyTStop(t,sk.dur);
-    for(const pr of G.projs) if(!sameTeam(pr.owner,u) && Math.hypot(pr.x-u.x,pr.y-u.y)<=sk.r) pr.tsT=Math.max(pr.tsT||0,sk.dur);
-    for(const m of G.missiles) if(!m.dead && !sameTeam(m.owner,u) && Math.hypot(m.x-u.x,m.y-u.y)<=sk.r) m.tsT=Math.max(m.tsT||0,sk.dur);
+    for(const pr of G.projs) if(!tsFriendly(pr.owner,u,{by:u.id,team:teamOf(u)}) && Math.hypot(pr.x-u.x,pr.y-u.y)<=sk.r) pr.tsT=Math.max(pr.tsT||0,sk.dur);
+    for(const m of G.missiles) if(!m.dead && !tsFriendly(m.owner,u,{by:u.id,team:teamOf(u)}) && Math.hypot(m.x-u.x,m.y-u.y)<=sk.r) m.tsT=Math.max(m.tsT||0,sk.dur);
     G.fx.push({type:'tsDome',x:u.x,y:u.y,r:sk.r,t:sk.dur,max:sk.dur}); G.shakeT=Math.max(G.shakeT,0.12); timeMotes(u.x,u.y,24);
   } else if(K==='tJudge'){ // 시간의 심판: 대상 이동·쿨타임 정지 + 8번 피해 → 시간 폭탄
     const t=mindTarget(u,sk); if(!t) return;
-    (G.judges||(G.judges=[])).push({by:u.id, team:teamOf(u), tg:t, t:0, dur:(sk.hits-1)*sk.gap, n:0, hits:sk.hits, gap:sk.gap, dmg:sk.dmg, bomb:sk.bomb, bombR:sk.bombR, slowDur:sk.slowDur, cdSlow:sk.cdSlow, mvSlow:sk.mvSlow, mult:CAST_MULT, x:t.x, y:t.y, flash:0});
+    (G.judges||(G.judges=[])).push({by:u.id, team:teamOf(u), tg:t, t:0, dur:(sk.hits-1)*sk.gap, n:0, hits:sk.hits, gap:sk.gap, dmg:sk.dmg, bomb:sk.bomb, bombR:sk.bombR, slowDur:sk.slowDur, stopDur:sk.stopDur, cdSlow:sk.cdSlow, mvSlow:sk.mvSlow, mult:CAST_MULT, x:t.x, y:t.y, flash:0});
     if(auth(t)) t.judgeT=(sk.hits-1)*sk.gap+0.02;
     G.shakeT=Math.max(G.shakeT,0.15); timeMotes(t.x,t.y,14);
   } else if(K==='sCut'){ // 공간 절단: 고정 피해, 벽 너머까지
@@ -2398,6 +2395,8 @@ function castTS(u,sk,K,ang,dist,foes){
     if(j>=0 && u.cds){ const c2=cdOf(u,u.c.skills[j],j); u.cds[j]=c2; (u.cdMax||(u.cdMax=[]))[j]=c2; }
   }
 }
+// 크로노 편(크로노 자신·소환물·아군)의 것인지: 1:1에서도 크로노 투사체는 멈추지 않게
+function tsFriendly(o,C,J){ for(let n=0;o && n<6;n++){ if(o===C || o===J.by || (o.id && o.id===J.by)) return true; if(J.team!=null && teamOf(o)===J.team) return true; o=(typeof o==='string')?null:o.owner; } return false; }
 function updateTS(dt){
   if(G.judges && G.judges.length){
     for(const J of G.judges){ const t=J.tg; J.flash=Math.max(0,J.flash-dt); J.t+=dt; if(!t || t.dead){ J.done=true; continue; } J.x=t.x; J.y=t.y;
@@ -2407,7 +2406,11 @@ function updateTS(dt){
           J.done=true; if(t.judgeT>0) t.judgeT=0;
           for(const f of G.fighters){ if(!f || f.dead || f.air || f.decoy || !f.c || (J.team!=null && teamOf(f)===J.team) || f.id===J.by) continue; if(Math.hypot(f.x-J.x,f.y-J.y)-(f.r||0)>J.bombR) continue;
             CAST_MULT=J.mult||1; try{ dealDamage(f,J.bomb); } finally{ CAST_MULT=1; }
-            if(auth(f) && !f.dead) f.tSlow={t:J.slowDur, cdSlow:J.cdSlow, mv:J.mvSlow||0}; }
+            if(auth(f) && !f.dead){ applyTStop(f,J.stopDur||0); f.tSlow={t:J.slowDur, wait:(f.tStopT>0?0:(J.stopDur||0)), cdSlow:J.cdSlow, mv:J.mvSlow||0}; } }   // 시간정지(이 동안 효과 시간도 멈춤) → 풀리면 디버프
+          const C=byId(J.by);
+          for(const pr of G.projs) if(!tsFriendly(pr.owner,C,J) && Math.hypot(pr.x-J.x,pr.y-J.y)<=J.bombR) pr.tsT=Math.max(pr.tsT||0,J.stopDur||0);
+          for(const m of G.missiles) if(!m.dead && !tsFriendly(m.owner,C,J) && Math.hypot(m.x-J.x,m.y-J.y)<=J.bombR) m.tsT=Math.max(m.tsT||0,J.stopDur||0);
+          if(J.stopDur) G.fx.push({type:'tsDome',x:J.x,y:J.y,r:J.bombR,t:J.stopDur,max:J.stopDur});
           G.fx.push({type:'tsBurst',x:J.x,y:J.y,r:J.bombR+6,t:0.5,max:0.5,col:'255,216,107'}); G.fx.push({type:'tsRing',x:J.x,y:J.y,r:J.bombR,t:0.45,max:0.45,col:'255,240,200'});
           timeMotes(J.x,J.y,20); G.shakeT=Math.max(G.shakeT,0.22); G.impactT=Math.max(G.impactT,0.1); if(!QUIET) sfx('boom',J.x,J.y,1); break; } } }
     G.judges=G.judges.filter(J=>!J.done); }
@@ -2588,7 +2591,7 @@ function drawTSTop(sx,sy,hid){
       if(st>0){ ctx.fillStyle=`rgba(255,240,200,${0.45*st})`; ctx.beginPath(); ctx.arc(X,Y,((t.r||10)+8)*S*(1.2-0.2*st),0,Math.PI*2); ctx.fill(); }
       ctx.restore(); } }
   // 시간 지연(시간 폭탄에 맞음): 머리 위 작은 느린 시계
-  for(const u of G.fighters){ if(u.dead || hid(u) || !(u.tSlow||u.tslV>0)) continue; const R=(u.r+4)*S; drawClockFace(sx(u.x)-R*0.85,sy(u.y)-(u.z||0)*S-R*1.55,3.6*S,0.85,-Math.PI/2,now*0.4,null); }
+  for(const u of G.fighters){ if(u.dead || hid(u) || !((u.tSlow && !(u.tSlow.wait>0) && !(u.tStopT>0))||u.tslV>0)) continue; const R=(u.r+4)*S; drawClockFace(sx(u.x)-R*0.85,sy(u.y)-(u.z||0)*S-R*1.55,3.6*S,0.85,-Math.PI/2,now*0.4,null); }
   drawDirAuraTop(sx,sy,hid,now);
   // 스케일 주위를 도는 세 개의 정육면체
   for(const u of G.fighters){ if(u.dead || hid(u) || u.key!=='scale') continue; const X=sx(u.x), Y=sy(u.y)-(u.z||0)*S-u.r*S*1.1, R=(u.r+5)*S, C=['#8fdcff','#7b5cf0','#3fd6a0'];
@@ -2998,7 +3001,6 @@ const auth=t=> G.mode!=='pvp' || t===G.p || ((t.building||t.minion||t.decoy) && 
 let QUIET=false;   // 미니언끼리 싸울 때는 피해 숫자 생략
 function dealDamage(t, v, noShare, pierce, fixed){   // fixed: 피해 감소·증가 무시 (스케일 공간 절단)   // pierce: 보호막 무시 (화상)
   if(G.ending || t.dead || t.air || !auth(t)) return;
-  if(t.tStopT>0 && !t._tsFlush){ (t.tsQ||(t.tsQ=[])).push([v,noShare,pierce,fixed,CAST_MULT]); return; }   // 크로노 시간정지: 풀릴 때 한꺼번에
   if(untouch(t)) return;                      // 고스트 무적(맞은 뒤 2초)·빙의 중: 무적
   if(t.parry && t.parry.t>0){ parrySuccess(t); return; }   // 무투가 간파: 흘림
   if(G.team && !noShare && !fixed && t.c && !t.dummy){ // 설산전사 수호: 반지름 안 아군 피해의 50%를 대신 받음
@@ -3859,7 +3861,7 @@ function moveSpeed(u){
   if(u.chill) s*=Math.max(0,1-u.chill.slow*u.chill.n);                          // 고스트 한기: 겹마다 -10%
   { const f=inEnemyForest(u); if(f) s*=1-f.slow; }                               // 나무 정령 숲의 장막 -30%
   { const sa=teamPassive(u,'scaleAura'); if(sa) s*=1+sa.spd; }               // 스케일 공간의 가호 +10%
-  if(u.tSlow && u.tSlow.mv) s*=1-u.tSlow.mv;                                    // 크로노 시간 폭탄: 이동속도 -20%
+  if(u.tSlow && u.tSlow.mv && !(u.tSlow.wait>0)) s*=1-u.tSlow.mv;                                    // 크로노 시간 폭탄: 이동속도 -20%
   s*=CFG.moveMul;                                                              // 모든 이동속도 배율
   return s;
 }
@@ -3905,7 +3907,7 @@ function tickFighter(u,dt){
   if(u.held) u.holdT+=dt;
   updateGhost(u,dt);
   let cdRate=u.mind?1-u.mind.cdSlow:1;   // 정신 공격 디버프: 쿨타임이 느리게 참
-  if(u.tSlow){ cdRate*=1-u.tSlow.cdSlow; u.tSlow.t-=dt; if(u.tSlow.t<=0) u.tSlow=null; }   // 크로노 시간 폭탄: 쿨타임 회복 -30%
+  if(u.tSlow){ if(u.tSlow.wait>0) u.tSlow.wait-=dt; else { cdRate*=1-u.tSlow.cdSlow; u.tSlow.t-=dt; if(u.tSlow.t<=0) u.tSlow=null; } }   // 크로노 시간 폭탄: 쿨타임 회복 -30%
   if(u.judgeT>0){ u.judgeT=Math.max(0,u.judgeT-dt); cdRate=0; }   // 크로노 시간의 심판: 쿨타임 정지
   { const ss=seaSwordOf(u); if(ss) cdRate/=1-ss.cdUp; }   // 바다 여왕 바다의 검: 쿨타임 -10%
   u.sinceAtk+=dt*cdRate;
@@ -5387,7 +5389,7 @@ function drawMarks(u,X,Y){
   if(u.airT>0) tags.push(['에어본','#c6f0ff']);
   if(u.tStopT>0||u.tsV>0) tags.push(['시간 정지','#ffd86b']);
   if(u.judgeT>0||u.jdV>0) tags.push(['시간의 심판','#ffd86b']);
-  if(u.tSlow||u.tslV>0) tags.push(['시간 지연','#e3b23c']);
+  if((u.tSlow && !(u.tSlow.wait>0) && !(u.tStopT>0))||u.tslV>0) tags.push(['시간 지연','#e3b23c']);
   if(u.stun>0 && !u.remote && !(u.airT>0)) tags.push(['기절','#ffd23f']);
   if(u.remote ? (u.nf&16777216) : u.fear) tags.push(['공포','#b9a3ff']);
   if(u.remote ? (u.nf&33554432) : u.rageInvT>0) tags.push(['무적','#ff5a4a']);
@@ -6851,7 +6853,7 @@ function pvpAbort(msg){
 // 내 상태 + 최근 스킬 사용 기록을 보내고, 상대 화면에서 그 스킬을 다시 재현해 상대가 맞았는지 판정
 function logCast(ev){ ev.n=++G.atkN; G.atkLog.push(ev); if(G.atkLog.length>6) G.atkLog.shift(); }
 function statusFlags(u){
-  return (u.stun>0?1:0)|(u.vuln?2:0)|(u.curse?4:0)|(u.shield?8:0)|(u.silenceT>0?16:0)|((stealthHid(u)||ghostHid(u)||u.poss)?32:0)|(u.poisons.length?64:0)|(u.vAwakeT>0?128:0)|(u.awakeOn?256:0)|(u.empower?512:0)|(u.flyT>0?1024:0)|(u.hex?2048:0)|(u.bw?4096:0)|(u.mind?8192:0)|(u.research?16384:0)|(u.spirit&&u.spirit.clone&&!u.spirit.clone.dead?32768:0)|(u.slowFx?65536:0)|(u.zZone?131072:0)|(u.calm?262144:0)|(fluidOn(u)?524288:0)|(u.wake?1048576:0)|(u.ghostOn?2097152:0)|(u.poss?4194304:0)|(u.gInvT>0?8388608:0)|(u.fear?16777216:0)|(u.rageInvT>0?33554432:0)|(u.airT>0?67108864:0)|(u.tStopT>0?134217728:0)|(u.judgeT>0?268435456:0)|(u.tSlow?536870912:0);
+  return (u.stun>0?1:0)|(u.vuln?2:0)|(u.curse?4:0)|(u.shield?8:0)|(u.silenceT>0?16:0)|((stealthHid(u)||ghostHid(u)||u.poss)?32:0)|(u.poisons.length?64:0)|(u.vAwakeT>0?128:0)|(u.awakeOn?256:0)|(u.empower?512:0)|(u.flyT>0?1024:0)|(u.hex?2048:0)|(u.bw?4096:0)|(u.mind?8192:0)|(u.research?16384:0)|(u.spirit&&u.spirit.clone&&!u.spirit.clone.dead?32768:0)|(u.slowFx?65536:0)|(u.zZone?131072:0)|(u.calm?262144:0)|(fluidOn(u)?524288:0)|(u.wake?1048576:0)|(u.ghostOn?2097152:0)|(u.poss?4194304:0)|(u.gInvT>0?8388608:0)|(u.fear?16777216:0)|(u.rageInvT>0?33554432:0)|(u.airT>0?67108864:0)|(u.tStopT>0?134217728:0)|(u.judgeT>0?268435456:0)|(u.tSlow && !(u.tSlow.wait>0) && !(u.tStopT>0)?536870912:0);
 }
 function sendMyState(){
   const p=G.p, sk=effSkill(p);
