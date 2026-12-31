@@ -466,7 +466,7 @@ body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.31-e</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.31-f</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -1237,6 +1237,8 @@ ICONS.pShot='<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round"><circle
 ICONS.pFly='<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round"><path d="M6 32 L30 10" stroke="#ffd54f" stroke-width="2.6" stroke-dasharray="4 3"/><circle cx="30" cy="10" r="5" fill="#1f3a93" stroke="#e74c3c" stroke-width="2"/><path d="M24 22 l6 4 M18 16 l-4 -6" stroke="#ffe9a8" stroke-width="2"/></svg>';
 ICONS.pNova='<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round"><circle cx="20" cy="20" r="7" fill="#ffd54f"/><path d="M20 4 v7 M20 29 v7 M4 20 h7 M29 20 h7 M9 9 l5 5 M26 26 l5 5 M31 9 l-5 5 M14 26 l-5 5" stroke="#ff9f1c" stroke-width="2.4"/></svg>';
 ICONS.tFlow='<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round"><path d="M4 27 Q9 13 15 21 T26 19 T34 11" stroke="#2f5fbf" stroke-width="5" opacity=".35"/><path d="M4 27 Q9 13 15 21 T26 19 T34 11" stroke="#ffd86b" stroke-width="3"/><path d="M4 27 Q9 13 15 21 T26 19 T34 11" stroke="#fffbe8" stroke-width="1.1"/><circle cx="34" cy="11" r="4.2" fill="#fffaf0" stroke="#e3b23c" stroke-width="1.6"/><path d="M34 8.6 V11 L35.8 12" stroke="#2f5fbf" stroke-width="1.2"/></svg>';
+ICONS.sTeleClose='<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="20" r="14" fill="rgba(60,30,150,0.55)" stroke="#7b5cf0" stroke-width="2.2"/><path d="M9 20a11 11 0 0 1 18-8.5M31 20a11 11 0 0 1-18 8.5" stroke="#8fdcff" stroke-width="2"/><path d="M14.5 14.5l11 11M25.5 14.5l-11 11" stroke="#f6f8ff" stroke-width="3.2"/></svg>';
+ICONS.sPrisonCtl='<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="20" r="10" fill="rgba(123,92,240,0.4)" stroke="#b9a6ff" stroke-width="2.2"/><path d="M20 3l3.5 4h-7zM20 37l3.5-4h-7zM3 20l4-3.5v7zM37 20l-4-3.5v7z" fill="#8fdcff" stroke="#4a6fe0" stroke-width="1"/><path d="M20 16l4 2-4 2-4-2zM16 18v4l4 2v-4zM24 18v4l-4 2v-4z" fill="#3fd6a0" stroke="#1f8f6a" stroke-width=".8"/></svg>';
 ICONS.sPrison='<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="20" cy="27" rx="15" ry="7" fill="rgba(123,92,240,0.35)" stroke="#7b5cf0" stroke-width="2"/><ellipse cx="20" cy="13" rx="15" ry="7" stroke="#8fdcff" stroke-width="1.6"/><path d="M5 13v14M35 13v14M12 18.5v14M28 18.5v14M20 20v14" stroke="#b9a6ff" stroke-width="1.8"/><path d="M20 21l4 2-4 2-4-2z" fill="#3fd6a0" stroke="#1f8f6a" stroke-width="1"/><path d="M15 27l5 3 5-3" stroke="#f6f8ff" stroke-width="1.6"/></svg>';
 ICONS.tGift='<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="20" r="16" fill="rgba(255,224,138,0.25)" stroke="#e3b23c" stroke-width="2" stroke-dasharray="3 3"/><path d="M13 9h14M13 31h14" stroke="#8a6a1a" stroke-width="2.6"/><path d="M14.5 9c0 6 11 6 11 11s-11 5-11 11M25.5 9c0 6-11 6-11 11s11 5 11 11" stroke="#2f5fbf" stroke-width="2"/><path d="M17 13h6l-3 4zM16.5 29.5c1-2.5 6-2.5 7 0z" fill="#ffd86b" stroke="#e3b23c" stroke-width="1"/><path d="M31 7l1 2.3 2.3 1-2.3 1-1 2.3-1-2.3-2.3-1 2.3-1zM8 27l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8z" fill="#fff6d6" stroke="#e3b23c" stroke-width=".8"/></svg>';
 ICONS.tRewind='<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="21" cy="21" r="11.5" fill="rgba(255,216,107,.16)" stroke="#ffd86b" stroke-width="2.4"/><path d="M21 13.5 V21 L26 24" stroke="#fffbe8" stroke-width="2.3"/><path d="M8.5 28 A14 14 0 1 0 9.5 12" stroke="#7fb8ff" stroke-width="2.6"/><path d="M5 9 L9.6 12.4 L12.8 7.6" stroke="#7fb8ff" stroke-width="2.6"/></svg>';
@@ -1965,9 +1967,11 @@ function updatePatternBar(){
     if(base.kind==='copy'){ ratio=0; txt = p.cpSeen ? '' : '—'; ready=!!p.cpSeen; }   // 카피 대기: 쓰인 스킬이 있으면 누르면 카피
     if(base.kind==='ghostForm'){ const g=gGauge(p,base); ratio=p.ghostOn?0:1-g/base.gauge; txt=p.ghostOn?'유령 '+Math.ceil(g):String(Math.floor(g)); ready=p.ghostOn||g>=base.minOn; }   // 고스트 게이지
     if(base.kind==='possess' && p.poss){ ratio=0; txt='나오기 '+p.poss.left.toFixed(1); ready=true; }
+    const spOpen = base.kind==='sTele' && !!sPortalOf(p.id); if(spOpen){ ratio=0; txt=''; ready=true; }   // 스케일: 포탈이 열려 있으면 다시 눌러 닫기
+    const prCtl = base.kind==='sPrison' && !!prisonOf(p.id); if(prCtl){ ratio=0; txt=''; ready=true; }   // 스케일: 감옥이 있는 동안 눌러 끌고 가기
     if(base.passiveCard){ ratio=0; txt='패시브'; ready=false; }
     if(!cur && p.extra && p.extra.k===p.pat[i] && p.extra.t==null){ ratio=0; txt='한 번 더'; ready=true; }   // 처치 보너스가 남은 스킬
-    if(cur && base.kind!=='copy' && base.kind!=='research' && !base.ammo && base.kind!=='ghostForm' && !(base.kind==='possess' && p.poss)){
+    if(cur && base.kind!=='copy' && base.kind!=='research' && !base.ammo && base.kind!=='ghostForm' && !(base.kind==='possess' && p.poss) && !spOpen && !prCtl){
       const sk=effSkill(p), h=p.held?p.holdT:0, left=cdLeft(p), need=chargeNeed(p);
       ratio = left>0 ? ratio : 0; ready = left<=0 && sk.kind!=='none';
       txt = left>0 ? left.toFixed(1) : '';
@@ -1984,6 +1988,7 @@ function updatePatternBar(){
     }
     if(base.kind==='wJudge' && ready && !wjAny(p,base)){ ready=false; if(!txt) txt='—'; if(cur) curInfo={ratio,txt,ready}; }   // 바람의 심판: 에어본된 적이 없으면 못 씀
     let ic = cur ? effSkill(p).icon : (base.wind2 && p.wake) ? base.wind2.icon : base.icon;   // 궁수 각성 중엔 화살 칸이 바람 화살
+    if(spOpen) ic='sTeleClose'; if(prCtl) ic='sPrisonCtl';
     const wsE = base.kind==='wSlash' && wsEnhNext(p,base); if(wsE) ic='wSlashE'; s.el.classList.toggle('enh',wsE);   // 바람 닌자: 다음 바람 검술이 강화(토네이도)면 아이콘이 바뀜
     if(base.kind==='copy'){ const sv=p.cpSeen && CHARS[p.cpSeen.key] && CHARS[p.cpSeen.key].skills[p.cpSeen.j]; ic = sv ? sv.icon : base.icon; s.el.classList.toggle('cpw',!!sv); const bc=sv?(sv.bar||'#e2d9ff'):base.bar; if(s.bar!==bc){ s.bar=bc; s.el.style.setProperty('--c',bc); } }
     s.el.classList.toggle('cpd', !!(p.cpTake && p.cpTake.ci===p.pat[i]));
@@ -2285,6 +2290,7 @@ function onRelease(u){
   if(sk.kind==='copy'){ copyRelease(u,sk,h); return; }   // 카피 전사 카피: 지정은 쿨타임과 상관없음
   if(sk.kind==='research'){ if(canAct(u)) researchRelease(u,sk,h); return; }   // 연구: 지정은 쿨타임과 상관없음
   if(u.poss){ if(sk.kind==='possess') endPossess(u); return; }   // 빙의 중: 빙의 버튼을 다시 누르면 나옴 (다른 스킬은 못 씀)
+  if(sk.kind==='sPrison' && prisonOf(u.id)) return;   // 감옥 조종 중: 떼면 멈춤 (다시 쓰는 것 아님)
   if(sk.kind==='sTele'){ if(sPortalOf(u.id)){ sPortalClose(u.id); if(G.mode==='pvp' && u===G.p) logCast({k:selK(u), spc:1}); return; } if(canTele(u) && cdReady(u)) cast(u,sk,h); return; }   // 포탈이 열려 있으면 다시 눌러 닫기   // 스케일 순간 이동: 기절·묶음·공포·에어본·시간정지 중에도 (봉인 제외)
   if(!canAct(u)) return;                      // 기절·봉인·돌진·도약 중엔 발사 안 됨
   if(sk.kind==='none') return;                // 빈 복사 칸
@@ -2439,19 +2445,25 @@ function drawPortals(sx,sy,now){
     for(const [X,Y,q] of [[ax,ay,'a'],[bx,by,'b']]){ const R=P.r*S*k;
       ctx.save(); ctx.globalAlpha=fade;
       const g=ctx.createRadialGradient(X,Y,0,X,Y,R*1.3); g.addColorStop(0,'rgba(20,10,60,0.85)'); g.addColorStop(0.6,'rgba(90,60,220,0.55)'); g.addColorStop(1,'rgba(63,214,160,0)');
-      ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(X,Y,R*1.3,R*1.3*0.55,0,0,Math.PI*2); ctx.fill();
-      for(let i=0;i<3;i++){ const rot=(q==='a'?1:-1)*now*(2+i*0.7)+i*2.1; ctx.strokeStyle=['#7b5cf0','#8fdcff','#3fd6a0'][i]; ctx.lineWidth=1.6; ctx.beginPath(); ctx.ellipse(X,Y,R*(1-i*0.22),R*(1-i*0.22)*0.55,0,rot,rot+Math.PI*1.3); ctx.stroke(); }
+      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(X,Y,R*1.15,0,Math.PI*2); ctx.fill();
+      for(let i=0;i<3;i++){ const rot=(q==='a'?1:-1)*now*(2+i*0.7)+i*2.1; ctx.strokeStyle=['#7b5cf0','#8fdcff','#3fd6a0'][i]; ctx.lineWidth=1.6; ctx.beginPath(); ctx.arc(X,Y,R*(1-i*0.22),rot,rot+Math.PI*1.3); ctx.stroke(); }
       // 서 있는 아군 진행 표시
-      for(const id in P.st){ const S0=P.st[id]; if(S0.side!==q) continue; const pr=Math.min(1,S0.t/P.need); ctx.strokeStyle='#f6f8ff'; ctx.lineWidth=2.4; ctx.beginPath(); ctx.ellipse(X,Y,R*1.15,R*1.15*0.55,0,-Math.PI/2,-Math.PI/2+pr*Math.PI*2); ctx.stroke(); }
+      for(const id in P.st){ const S0=P.st[id]; if(S0.side!==q) continue; const pr=Math.min(1,S0.t/P.need); ctx.strokeStyle='#f6f8ff'; ctx.lineWidth=2.4; ctx.beginPath(); ctx.arc(X,Y,R*1.2,-Math.PI/2,-Math.PI/2+pr*Math.PI*2); ctx.stroke(); }
       ctx.restore(); } }
 }
+function prisonOf(id){ return (G.prisons||[]).find(P=>P.by===id); }
 function updatePrisons(dt){
   if(!G.prisons || !G.prisons.length) return;
   for(const P of G.prisons){ P.t+=dt; const C=byId(P.by), R=P.r0+(P.r1-P.r0)*Math.min(1,P.t/P.shrink); P.r=R;
     const tr=P.ids.map(id=>byId(id)).filter(f=>f && !f.dead);
     // 끌고 가기: 스케일 포인터 쪽 (AI는 자기 쪽으로)
-    if(C && !C.dead){ const gx=C.ai?C.x:C.aimX, gy=C.ai?C.y:C.aimY, dx=gx-P.x, dy=gy-P.y, dd=Math.hypot(dx,dy);
-      if(dd>1){ const st=Math.min(dd,P.spd*dt), nx=P.x+dx/dd*st, ny=P.y+dy/dd*st;
+    // 끌고 가기: 감옥 버튼을 누르고 있는 동안 조이스틱(또는 마우스) 방향으로 · AI는 자기 쪽으로
+    P.steer=false;
+    if(C && !C.dead){ let vx=0, vy=0, lim=Infinity;
+      if(C.ai){ vx=C.x-P.x; vy=C.y-P.y; lim=Math.hypot(vx,vy); }
+      else if(C.remote ? C.prSteerV>0 : (C.held && effSkill(C).kind==='sPrison')){ vx=C.aimX-C.x; vy=C.aimY-C.y; }
+      const L=Math.hypot(vx,vy);
+      if(L>1){ P.steer=true; P.sa=Math.atan2(vy,vx); const st=Math.min(lim,P.spd*dt), nx=P.x+vx/L*st, ny=P.y+vy/L*st;
         if(!circleHitsTerrain(nx,P.y,4)) P.x=nx; if(!circleHitsTerrain(P.x,ny,4)) P.y=ny; } }
     // 가두기: 원 밖으로 못 나감
     for(const f of tr){ if(!auth(f)) continue; const fr=Math.min(f.r||10,R*0.6), lim=Math.max(0,R-fr), dx=f.x-P.x, dy=f.y-P.y, d=Math.hypot(dx,dy);
@@ -2466,15 +2478,18 @@ function updatePrisons(dt){
 function drawPrisons(sx,sy,now,top){
   for(const P of (G.prisons||[])){ const X=sx(P.x), Y=sy(P.y), R=(P.r||P.r0)*S, k=Math.min(1,P.t/0.15), end=Math.max(0,1-(P.dur-P.t)/0.3);
     ctx.save(); ctx.globalAlpha=k;
-    if(!top){ const g=ctx.createRadialGradient(X,Y,0,X,Y,R); g.addColorStop(0,`rgba(40,20,110,${0.35+0.25*end})`); g.addColorStop(0.75,'rgba(123,92,240,0.28)'); g.addColorStop(1,'rgba(143,220,255,0.12)');
-      ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(X,Y,R,R*0.62,0,0,Math.PI*2); ctx.fill();
-      ctx.strokeStyle='rgba(63,214,160,0.55)'; ctx.lineWidth=1; for(let i=0;i<6;i++){ const a=now*0.8+i/6*Math.PI*2; ctx.beginPath(); ctx.moveTo(X,Y); ctx.lineTo(X+Math.cos(a)*R,Y+Math.sin(a)*R*0.62); ctx.stroke(); } }
-    else { // 감옥 벽: 회전하는 사각 격자 고리 + 위로 솟은 빛 벽
-      ctx.strokeStyle='rgba(185,166,255,0.9)'; ctx.lineWidth=2.2; ctx.beginPath(); ctx.ellipse(X,Y,R,R*0.62,0,0,Math.PI*2); ctx.stroke();
-      const H=22*S; ctx.strokeStyle='rgba(143,220,255,0.45)'; ctx.lineWidth=1.2; ctx.beginPath(); ctx.ellipse(X,Y-H,R,R*0.62,0,0,Math.PI*2); ctx.stroke();
-      for(let i=0;i<12;i++){ const a=-now*1.2+i/12*Math.PI*2, ex=Math.cos(a)*R, ey=Math.sin(a)*R*0.62; ctx.strokeStyle=`rgba(${i%2?'143,220,255':'150,120,255'},${0.35+0.3*(Math.sin(a)>0?1:0.4)})`; ctx.beginPath(); ctx.moveTo(X+ex,Y+ey); ctx.lineTo(X+ex,Y+ey-H); ctx.stroke();
-        drawCube(X+ex,Y+ey-H*0.5,2.4*S,i%3===0?'#3fd6a0':i%3===1?'#8fdcff':'#7b5cf0',a); }
-      if(end>0){ ctx.fillStyle=`rgba(246,248,255,${0.4*end})`; ctx.beginPath(); ctx.ellipse(X,Y,R,R*0.62,0,0,Math.PI*2); ctx.fill(); } }
+    if(!top){ // 바닥: 실제 감옥 범위와 같은 원
+      const g=ctx.createRadialGradient(X,Y,0,X,Y,R); g.addColorStop(0,`rgba(40,20,110,${0.3+0.25*end})`); g.addColorStop(0.8,'rgba(123,92,240,0.25)'); g.addColorStop(1,'rgba(143,220,255,0.15)');
+      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(X,Y,R,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle='rgba(63,214,160,0.45)'; ctx.lineWidth=1; ctx.setLineDash([2,4]); ctx.beginPath(); ctx.arc(X,Y,Math.max(2,R*0.55),now*0.8,now*0.8+Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
+      if(P.steer){ ctx.strokeStyle='rgba(246,248,255,0.8)'; ctx.lineWidth=2; const a=P.sa, L=R+10*S; ctx.beginPath(); ctx.moveTo(X+Math.cos(a)*R*0.3,Y+Math.sin(a)*R*0.3); ctx.lineTo(X+Math.cos(a)*L,Y+Math.sin(a)*L); ctx.stroke();
+        ctx.fillStyle='rgba(246,248,255,0.85)'; ctx.beginPath(); ctx.moveTo(X+Math.cos(a)*(L+5*S),Y+Math.sin(a)*(L+5*S)); ctx.lineTo(X+Math.cos(a+2.6)*5*S+Math.cos(a)*L,Y+Math.sin(a+2.6)*5*S+Math.sin(a)*L); ctx.lineTo(X+Math.cos(a-2.6)*5*S+Math.cos(a)*L,Y+Math.sin(a-2.6)*5*S+Math.sin(a)*L); ctx.closePath(); ctx.fill(); } }
+    else { // 감옥 벽: 빛나는 원 + 원 위를 도는 큐브
+      ctx.strokeStyle='rgba(185,166,255,0.95)'; ctx.lineWidth=2.6; ctx.beginPath(); ctx.arc(X,Y,R,0,Math.PI*2); ctx.stroke();
+      ctx.strokeStyle='rgba(143,220,255,0.5)'; ctx.lineWidth=5; ctx.globalAlpha=k*0.35; ctx.beginPath(); ctx.arc(X,Y,R,0,Math.PI*2); ctx.stroke(); ctx.globalAlpha=k;
+      const n=Math.max(6,Math.round(R/(6*S)));
+      for(let i=0;i<n;i++){ const a=-now*1.2+i/n*Math.PI*2; drawCube(X+Math.cos(a)*R,Y+Math.sin(a)*R,2.4*S,i%3===0?'#3fd6a0':i%3===1?'#8fdcff':'#7b5cf0',a); }
+      if(end>0){ ctx.fillStyle=`rgba(246,248,255,${0.4*end})`; ctx.beginPath(); ctx.arc(X,Y,R,0,Math.PI*2); ctx.fill(); } }
     ctx.restore(); }
 }
 function updateTS(dt){
@@ -5383,6 +5398,7 @@ function drawAimHint(p,PX,PY,sx,sy){
     if(t){ ctx.setLineDash([]); ctx.beginPath(); ctx.arc(sx(t.x),sy(t.y),(t.r+6)*S,0,Math.PI*2); ctx.fill(); ctx.stroke(); } }
   else if(K==='sCut'){ ctx.beginPath(); ctx.rect(0,-atk.w/2*S,atk.h*S,atk.w*S); ctx.fill(); ctx.stroke(); }
   else if(K==='sTele'){ const L=Math.min(dist,atk.range)*S; ctx.setLineDash([3,5]); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(L,0); ctx.stroke(); if(ready) ctx.setLineDash([]); ctx.beginPath(); ctx.arc(L,0,atk.pr*S,0,Math.PI*2); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.arc(0,0,atk.pr*S,0,Math.PI*2); ctx.stroke(); }
+  else if(K==='sPrison' && prisonOf(p.id)){ ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(14*S,0); ctx.lineTo(40*S,0); ctx.stroke(); ctx.beginPath(); ctx.moveTo(46*S,0); ctx.lineTo(38*S,-5*S); ctx.lineTo(38*S,5*S); ctx.closePath(); ctx.fill(); ctx.stroke(); }   // 감옥 조종: 끌고 갈 방향
   else if(K==='sPrison'){ const L=Math.min(dist,atk.range)*S, R=atk.r*S; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.max(0,L-R),0); ctx.stroke(); ctx.beginPath(); ctx.arc(L,0,R,0,Math.PI*2); ctx.fill(); ctx.stroke(); ctx.setLineDash([2,4]); ctx.beginPath(); ctx.arc(L,0,atk.r1*S,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]); }
   else if(K==='sCompress'||K==='sExpand'){ const L=Math.min(dist,atk.range)*S, R=atk.r*S; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(L-R,0); ctx.stroke(); ctx.beginPath(); ctx.arc(L,0,R,0,Math.PI*2); ctx.fill(); ctx.stroke();
     const inw=K==='sCompress'; for(let i=0;i<6;i++){ const a=i/6*Math.PI*2, r0=R*(inw?0.95:0.35), r1=R*(inw?0.55:0.8); ctx.beginPath(); ctx.moveTo(L+Math.cos(a)*r0,Math.sin(a)*r0); ctx.lineTo(L+Math.cos(a)*r1,Math.sin(a)*r1); ctx.stroke(); }
@@ -6951,7 +6967,7 @@ function pvpAbort(msg){
 // 내 상태 + 최근 스킬 사용 기록을 보내고, 상대 화면에서 그 스킬을 다시 재현해 상대가 맞았는지 판정
 function logCast(ev){ ev.n=++G.atkN; G.atkLog.push(ev); if(G.atkLog.length>6) G.atkLog.shift(); }
 function statusFlags(u){
-  return (u.stun>0?1:0)|(u.vuln?2:0)|(u.curse?4:0)|(u.shield?8:0)|(u.silenceT>0?16:0)|((stealthHid(u)||ghostHid(u)||u.poss)?32:0)|(u.poisons.length?64:0)|(u.vAwakeT>0?128:0)|(u.awakeOn?256:0)|(u.empower?512:0)|(u.flyT>0?1024:0)|(u.hex?2048:0)|(u.bw?4096:0)|(u.mind?8192:0)|(u.research?16384:0)|(u.spirit&&u.spirit.clone&&!u.spirit.clone.dead?32768:0)|(u.slowFx?65536:0)|(u.zZone?131072:0)|(u.calm?262144:0)|(fluidOn(u)?524288:0)|(u.wake?1048576:0)|(u.ghostOn?2097152:0)|(u.poss?4194304:0)|(u.gInvT>0?8388608:0)|(u.fear?16777216:0)|(u.rageInvT>0?33554432:0)|(u.airT>0?67108864:0)|(u.tStopT>0?134217728:0)|(u.judgeT>0?268435456:0)|(u.tSlow && !(u.tSlow.wait>0) && !(u.tStopT>0)?536870912:0);
+  return (u.stun>0?1:0)|(u.vuln?2:0)|(u.curse?4:0)|(u.shield?8:0)|(u.silenceT>0?16:0)|((stealthHid(u)||ghostHid(u)||u.poss)?32:0)|(u.poisons.length?64:0)|(u.vAwakeT>0?128:0)|(u.awakeOn?256:0)|(u.empower?512:0)|(u.flyT>0?1024:0)|(u.hex?2048:0)|(u.bw?4096:0)|(u.mind?8192:0)|(u.research?16384:0)|(u.spirit&&u.spirit.clone&&!u.spirit.clone.dead?32768:0)|(u.slowFx?65536:0)|(u.zZone?131072:0)|(u.calm?262144:0)|(fluidOn(u)?524288:0)|(u.wake?1048576:0)|(u.ghostOn?2097152:0)|(u.poss?4194304:0)|(u.gInvT>0?8388608:0)|(u.fear?16777216:0)|(u.rageInvT>0?33554432:0)|(u.airT>0?67108864:0)|(u.tStopT>0?134217728:0)|(u.judgeT>0?268435456:0)|(u.tSlow && !(u.tSlow.wait>0) && !(u.tStopT>0)?536870912:0)|(u.held && effSkill(u).kind==='sPrison' && prisonOf(u.id)?1073741824:0);
 }
 function sendMyState(){
   const p=G.p, sk=effSkill(p);
@@ -7012,7 +7028,7 @@ function readOpponent(dt){
     o.hp=pr.hp;
   }
   o.barrier = typeof pr.bs==='number' ? pr.bs : 0;
-  o.nf = typeof pr.fl==='number' ? pr.fl : 0; o.flyT = (o.nf&1024) ? 0.3 : 0; o.airT = (o.nf&67108864) ? 0.3 : 0; o.tsV = (o.nf&134217728) ? 0.3 : 0; o.jdV = (o.nf&268435456) ? 0.3 : 0; o.tslV = (o.nf&536870912) ? 0.3 : 0;   // 에어본 (바람의 심판 지정용)
+  o.nf = typeof pr.fl==='number' ? pr.fl : 0; o.flyT = (o.nf&1024) ? 0.3 : 0; o.airT = (o.nf&67108864) ? 0.3 : 0; o.tsV = (o.nf&134217728) ? 0.3 : 0; o.jdV = (o.nf&268435456) ? 0.3 : 0; o.tslV = (o.nf&536870912) ? 0.3 : 0; o.prSteerV = (o.nf&1073741824) ? 0.3 : 0;   // 에어본 (바람의 심판 지정용)
   if(o.poss && o.poss.age>0.6 && !(o.nf&4194304)) endPossess(o);   // 상대 고스트가 빙의에서 나옴
   o.bw = (o.nf&4096) ? (o.bw||{t:9, by:'p'}) : null;
   if(o.nf&131072){ if(!o.zZone){ const Z=o.c.skills.find(s=>s.kind==='zZone'); if(Z) o.zZone={t:9, sk:Z, acc:0, x:o.x, y:o.y}; } } else o.zZone=null; // 좀비 영역 (상대 화면 표시용)                 // 내가 세뇌한 상대: 내 공격에 안 맞는 아군
