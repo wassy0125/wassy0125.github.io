@@ -69,6 +69,8 @@ button.modeCard:hover{border-color:var(--accent)}
 .dDot{width:58px;height:58px;border-radius:50%;flex:none;box-shadow:inset 0 -6px 0 rgba(0,0,0,.15)}
 .dName{font-size:24px;font-weight:900}
 .dEnergy{font-size:14px;color:var(--muted)}
+.dUp{display:none;gap:8px;margin:10px 0 2px}.dUp.on{display:flex}.dUp button{flex:1;padding:9px 6px;border-radius:12px;font-weight:800;font-size:14px}.dUp button.cur{background:var(--accent);color:var(--accentInk);border-color:var(--accent)}
+.tSuper{position:absolute;top:4px;left:4px;font-size:10px;font-weight:900;padding:1px 5px;border-radius:6px;background:#ff4fd8;color:#fff}
 .dStats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:14px}
 .dStats div{background:var(--bg);border-radius:10px;padding:6px 4px;text-align:center}
 .dStats span{display:block;font-size:11px;color:var(--muted)}
@@ -466,7 +468,7 @@ body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.31-i</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.31-j</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -504,6 +506,7 @@ body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3
 </section>
 <div id="charDetail" class="modal"><div class="panel detailPanel">
   <div class="dHead"><div class="dDot" id="dDot"></div><div><div class="dName" id="dName"></div><div class="dEnergy" id="dEnergy"></div></div></div>
+  <div class="dUp" id="dUp"></div>
   <div class="dStats" id="dStats"></div>
   <div class="dSkills" id="dSkills"></div>
   <div class="dBtns"><button id="dBack">뒤로</button><button id="dPick">선택</button></div>
@@ -601,18 +604,15 @@ const SK1='#4aa8ff';
 // short·desc 안의 {식}은 그 스킬의 수치로 채워짐 
 const CHARS = {
   assassin: {
-    color:'#3d1f5c', hp:120, name:'암살자', regen:12, size:10, speed:60, weight:100,
-    counts:[4,1,1],
+    color:'#3d1f5c', hp:110, name:'암살자', regen:10, size:10, speed:60, weight:100, upKey:'assassinS',
+    counts:[4,1],
     skills:[
-      {kind:'dash', name:'고속 이동', icon:'flashDash', dmg:18, dist:50, speed:360, width:20, cd:0.8, fx:'flash', bar:'#a664a3',
+      {kind:'dash', name:'고속 이동', icon:'flashDash', dmg:12, dist:35, speed:360, width:20, cd:0.6, fx:'flash', bar:'#a664a3',
        short:'{dist} 고정 돌진(속도 {speed}, 너비 {width}), {dmg} 피해',
        desc:'조준 방향으로 {dist}만큼 돌진해요(속도 {speed}, 너비 {width}). 경로의 적에게 {dmg}의 피해를 줘요.'},
-      {kind:'drain', name:'흡혈', icon:'drain', dmg:6, heal:20, r:60, buff:0.15, buffDur:3, cd:8, bar:'#c9a6ff',
+      {kind:'drain', name:'흡혈', icon:'drain', dmg:6, heal:15, r:35, buff:0.1, buffDur:3, cd:8, bar:'#c9a6ff',
        short:'반지름 {r}, 적당 {dmg} 피해 + {heal} 회복 + 이동속도 {buff*100}% ({buffDur}초)',
-       desc:'주변 반지름 {r} 안의 적 하나당 {dmg}의 피해를 주고 체력을 {heal} 회복해요. 맞은 적 하나당 이동속도가 {buff*100}% 빨라지며 {buffDur}초간 유지돼요.'},
-      {kind:'aBlink', name:'강화 이동', icon:'aBlink', range:120, delay:0.3, r:20, w:20, dmg:54, cd:14, bar:'#ff4fd8',
-       short:'최대 {range} 거리 조준 지점으로 {delay}초 뒤 순간이동, 도착지 주변 {r}·지나온 길(너비 {w})의 모든 적 {dmg} 피해 · 처치 시 쿨타임 없이 한 번 더(연쇄)',
-       desc:'최대 {range} 거리의 조준 지점을 찍으면 {delay}초 동안 자세를 잡은 뒤(그동안 움직이거나 공격할 수 없어요) 그 자리로 순간이동해요. 도착 지점 주변 반지름 {r} 안의 적과, 스킬을 쓴 자리에서 도착 지점까지 너비 {w}의 길 위에 있던 모든 적에게 {dmg}의 피해를 줘요. 이 피해로 적을 처치하면 쿨타임 없이 한 번 더 쓸 수 있고, 그걸로 또 처치하면 또 한 번(연쇄) 쓸 수 있어요.'}
+       desc:'주변 반지름 {r} 안의 적 하나당 {dmg}의 피해를 주고 체력을 {heal} 회복해요. 맞은 적 하나당 이동속도가 {buff*100}% 빨라지며 {buffDur}초간 유지돼요.'}
     ]
   },
   aqua: {
@@ -1072,6 +1072,22 @@ const CHARS = {
        short:'최대 {range} 지점에 반경 {r} 원형 감옥 · 안의 적 모두 가둠(무적도) · {shrink}초 동안 반경 {r1}까지 옥죄며 몰아넣음 · {dur}초 동안 {tick}초마다 {dmg} 피해 + 포인터 쪽으로 초당 {spd} 끌고 감 · 끝에 폭파 {boom}',
        desc:'최대 {range} 거리의 지점에 반경 {r}의 원형 차원 감옥을 만들어요. 그 순간 원 안에 있던 적은 무게와 상관없이, 무적이어도 모두 갇혀요. 감옥은 {shrink}초 동안 반경 {r1}까지 줄어들며 갇힌 적을 안쪽으로 몰아넣고, {dur}초 동안 {tick}초마다 {dmg}의 피해를 줘요. 그동안 감옥은 내 포인터 쪽으로 초당 {spd}의 속도로 움직이며 갇힌 적을 끌고 가요(벽은 못 지나가요). 갇힌 적은 원 밖으로 나갈 수 없어요(순간이동·돌진도 막혀요). 스킬은 쓸 수 있고 밖에서 들어오는 공격도 맞아요. {dur}초가 지나면 감옥이 폭파하며 {boom}의 피해를 줘요.'},
     ]
+  },
+  // ===== 강화(Super) 캐릭터: 캐릭터 선택에서 따로 보이지 않고, 원래 캐릭터 상세에서 '강화 후'로 고름 =====
+  assassinS: {
+    color:'#3d1f5c', hp:130, name:'Super 암살자', regen:13, size:10, speed:60, weight:100, base:'assassin', hidden:true,
+    counts:[4,1,1],
+    skills:[
+      {kind:'dash', name:'고속 이동', icon:'flashDash', dmg:15, healPer:5, dist:35, speed:360, width:20, cd:0.6, fx:'flash', bar:'#a664a3',
+       short:'{dist} 고정 돌진(속도 {speed}, 너비 {width}), {dmg} 피해 · 맞은 적 하나당 {healPer} 회복',
+       desc:'조준 방향으로 {dist}만큼 돌진해요(속도 {speed}, 너비 {width}). 경로의 적에게 {dmg}의 피해를 주고, 맞은 적 하나당 체력을 {healPer} 회복해요.'},
+      {kind:'drain', name:'흡혈', icon:'drain', dmg:6, heal:20, r:60, buff:0.1, buffDur:3, cd:8, bar:'#c9a6ff',
+       short:'반지름 {r}, 적당 {dmg} 피해 + {heal} 회복 + 이동속도 {buff*100}% ({buffDur}초)',
+       desc:'주변 반지름 {r} 안의 적 하나당 {dmg}의 피해를 주고 체력을 {heal} 회복해요. 맞은 적 하나당 이동속도가 {buff*100}% 빨라지며 {buffDur}초간 유지돼요.'},
+      {kind:'aBlink', name:'초고속 이동', icon:'aBlink', range:150, delay:0.3, r:20, w:20, noPath:true, killReset:true, dmg:54, cd:14, bar:'#ff4fd8',
+       short:'최대 {range} 지점으로 {delay}초 뒤 순간이동, 도착지 주변 {r}의 적 {dmg} 피해 · 처치하면 쿨타임 초기화',
+       desc:'최대 {range} 거리의 지점을 찍으면 {delay}초 동안 자세를 잡은 뒤(그동안 움직이거나 공격할 수 없어요) 그 자리로 순간이동해요. 도착 지점 주변 반지름 {r} 안의 적에게 {dmg}의 피해를 줘요. 이 피해로 적을 처치하면 쿨타임이 바로 초기화돼요.'}
+    ]
   }
 };
 // 게임 전체 공통 수치 (스탯 수정 창의 '공통' 탭)
@@ -1086,11 +1102,12 @@ function fillTpl(tpl, sk){
 }
 // 에테르: 판 시작 때 한 사람에게 400, 캐릭터마다 비용 (남는 에테르는 나중에 장비·강화에 씀)
 const ENERGY_START=400;
-const CHAR_ENERGY={chrono:250, scale:250, wninja:200, gasser:200, boil4:200, boil6:200, mel:150, drongk:150, genova:150, hostess:250, sandream:200, ghost:150, raito:200, electro:150, void:250, zombie:200, snow:200, assassin:200, soul:200, magician:200, berserker:200, archer:200, aqua:200, scientist:200, healer:200, robot:150, ninja:150, sand:150, space:150};
+const CHAR_ENERGY={assassinS:300, chrono:250, scale:250, wninja:200, gasser:200, boil4:200, boil6:200, mel:150, drongk:150, genova:150, hostess:250, sandream:200, ghost:150, raito:200, electro:150, void:250, zombie:200, snow:200, assassin:200, soul:200, magician:200, berserker:200, archer:200, aqua:200, scientist:200, healer:200, robot:150, ninja:150, sand:150, space:150};
 for(const k in CHAR_ENERGY) if(CHARS[k]) CHARS[k].energy=CHAR_ENERGY[k];
 // 장전 = 누르고 있는 시간. 궁수 화살처럼 오래 누를수록 강해지는 스킬에만 쓰임(화살 maxT 등). 그 외 스킬은 누르자마자 떼도 바로 나감
 const skShort=sk=>fillTpl(sk.short,sk), skDesc=sk=>fillTpl(sk.desc,sk);
-const CHAR_KEYS=Object.keys(CHARS);
+const CHAR_KEYS=Object.keys(CHARS).filter(k=>!CHARS[k].hidden);   // 강화(Super) 캐릭터는 따로 안 뽑힘
+const baseKeyOf=k=>(CHARS[k]&&CHARS[k].base)||k;
 const charBg=c=>c.bg||c.color;
 // 훈련장 더미 로봇 (스킬 없음, 움직이지 않음, 3초 뒤 부활)
 const DUMMY={name:'더미 로봇', color:'#c3c8cf', outline:'#6b7280', dot:'#ff6b6b', hp:100, weight:100, size:10, speed:0, regen:0, counts:[1],
@@ -1307,7 +1324,7 @@ function charInfo(c){
 }
 // 캐릭터 선택 창 순서: 에테르 낮은 순 (같으면 CHAR_ENERGY에 적힌 순서의 반대)
 const cardOrder=()=>{ const E=Object.keys(CHAR_ENERGY), pos=k=>{ const j=E.indexOf(k); return j<0?-1:j; };
-  return Object.keys(CHARS).sort((x,y)=>((CHARS[x].energy||0)-(CHARS[y].energy||0)) || (pos(y)-pos(x))); };
+  return Object.keys(CHARS).filter(k=>!CHARS[k].hidden).sort((x,y)=>((CHARS[x].energy||0)-(CHARS[y].energy||0)) || (pos(y)-pos(x))); };
 // 졸라맨(3D) 캐릭터의 대표 이미지: 기본 자세(살짝 오른쪽 아래를 봄)를 작은 캔버스에 그려 둠
 const PORTRAITS={};
 function stickPortrait(key){
@@ -1332,14 +1349,16 @@ function buildCards(){
     const h=document.createElement('h3'); const b=document.createElement('b'); b.textContent=g+' 에테르'; h.appendChild(b); sec.appendChild(h);
     const tiles=document.createElement('div'); tiles.className='tiles';
     for(const key of order.filter(k=>(CHARS[k].energy||0)===g)){ const c=CHARS[key];
-      const t=document.createElement('button'); t.className='tile'+(key===selected?' sel':''); t.setAttribute('aria-label',c.name);
+      const t=document.createElement('button'); t.className='tile'+(key===baseKeyOf(selected)?' sel':''); t.setAttribute('aria-label',c.name);
       const d=document.createElement('div'); d.className='tDot'; d.style.background=avatarBg(key); if(STICK_KEYS[key]) d.style.boxShadow=`inset 0 0 0 3px ${c.color}, inset 0 -5px 0 rgba(0,0,0,.12)`; const n=document.createElement('div'); n.className='tName'; n.textContent=c.name;
-      t.append(d,n); if(key===selected){ const now=document.createElement('div'); now.className='tNow'; now.textContent='사용 중'; t.appendChild(now); }
-      t.onclick=()=>openCharDetail(key); tiles.appendChild(t); }
+      t.append(d,n); if(key===baseKeyOf(selected)){ const now=document.createElement('div'); now.className='tNow'; now.textContent='사용 중'; t.appendChild(now); if(selected!==key){ const sp=document.createElement('div'); sp.className='tSuper'; sp.textContent='Super'; t.appendChild(sp); } }
+      t.onclick=()=>openCharDetail(key===baseKeyOf(selected)?selected:key); tiles.appendChild(t); }
     sec.appendChild(tiles); box.appendChild(sec); }
 }
 let detailKey=null;
 function openCharDetail(key){ const c=CHARS[key]; detailKey=key;
+  { const bk=baseKeyOf(key), up=CHARS[bk]&&CHARS[bk].upKey, box=$('dUp'); box.innerHTML=''; box.classList.toggle('on',!!up);   // 강화 전 / 강화 후 (Super) 고르기
+    if(up) for(const [k2,lab] of [[bk,'강화 전 · '+(CHARS[bk].energy||0)],[up,'강화 후 Super · '+(CHARS[up].energy||0)]]){ const b=document.createElement('button'); b.textContent=lab+' 에테르'; if(k2===key) b.className='cur'; b.onclick=()=>openCharDetail(k2); box.appendChild(b); } }
   $('dDot').style.background=avatarBg(key); $('dDot').style.boxShadow=STICK_KEYS[key]?`inset 0 0 0 3px ${c.color}, inset 0 -6px 0 rgba(0,0,0,.12)`:''; $('dName').textContent=c.name; $('dEnergy').textContent='에테르 '+(c.energy||0)+(key===selected?' · 사용 중':'');
   const st=$('dStats'); st.innerHTML='';
   for(const [k,v] of [['체력',c.hp],['무게',c.weight],['크기',c.size],['이동속도',c.speed],['정지 재생',c.regen]]){ const d=document.createElement('div'), sp=document.createElement('span'), b=document.createElement('b'); sp.textContent=k; b.textContent=v; d.append(sp,b); st.appendChild(d); }
@@ -2775,13 +2794,13 @@ function castInner(u, sk, h){
     clawFx(u.x,u.y,ang,sk);
   } else if(K==='dash'){ // 암살자 고속 이동 (3초 이상 누르면 강화)
     const emp=!!sk.emp && (h>=sk.emp.hold || !!(xtra&&xtra.emp)), D=emp?Math.min(dist,sk.emp.dist):sk.dist;
-    u.dash={dx:cs,dy:sn,remain:D,speed:emp?sk.emp.speed:sk.speed,dmg:emp?sk.emp.dmg:sk.dmg,hitR:sk.width/2,hitSet:new Set(),emp,k:slotK,fromExtra:!!xtra,through:true};   // through: 적에 닿거나 밀쳐져도 멈추지 않음
+    u.dash={dx:cs,dy:sn,remain:D,speed:emp?sk.emp.speed:sk.speed,dmg:emp?sk.emp.dmg:sk.dmg,hitR:sk.width/2,hitSet:new Set(),emp,k:slotK,fromExtra:!!xtra,through:true,healPer:sk.healPer||0};   // through: 적에 닿거나 밀쳐져도 멈추지 않음
     const st={type:'streak',x1:u.x,y1:u.y,x2:u.x,y2:u.y,w:sk.width*(emp?0.7:0.55),t:0.3,max:0.3,emp}; G.fx.push(st); u.dash.streak=st;
     sparks(u.x,u.y,emp?18:10,ang+Math.PI,1.4,40,emp?160:120);
   } else if(K==='drain'){
     let n=0; for(const t of foes) if(!t.air && Math.hypot(t.x-u.x,t.y-u.y)-t.r<=sk.r){ dealDamage(t,sk.dmg); n++; drainFx(t.x,t.y,u); }
     if(n){ heal(u,sk.heal*n); const ga=gasAmp(u,true); u.spdBuff={mult:1+sk.buff*n, t:sk.buffDur*ga}; }
-    G.fx.push(u.key==='assassin'?{type:'absorb',owner:u.id,x:u.x,y:u.y,r:sk.r,t:0.55,max:0.55}:{type:'ring',x:u.x,y:u.y,r:sk.r,t:0.3,max:0.3});
+    G.fx.push(baseKeyOf(u.key)==='assassin'?{type:'absorb',owner:u.id,x:u.x,y:u.y,r:sk.r,t:0.55,max:0.55}:{type:'ring',x:u.x,y:u.y,r:sk.r,t:0.3,max:0.3});
   } else if(K==='fan'){
     for(const t of foes) if(!t.air && fanHits(u.x,u.y,ang,sk.r,sk.angle,t)) dealDamage(t,sk.dmg);
     if(sk.fx==='soul'){ // 영혼 검격: 붉은 베기 + 흰 잔상
@@ -3789,13 +3808,13 @@ function applyResearch(t,sk,k){ t.research={t:sk.dur, spd:sk.spd*k, dmg:sk.dmgUp
 function doBlink(u){ const b=u.blink; u.blink=null; if(u.dead || G.ending) return;
   const A=b.sk, x0=b.x0, y0=b.y0, vx=b.tx-x0, vy=b.ty-y0, L2=vx*vx+vy*vy||1;
   u.x=b.tx; u.y=b.ty; u.kb=null; u.face=Math.atan2(vy,vx);
-  if(u.key==='assassin') G.fx.push({type:'blinkPath',x1:x0,y1:y0,x2:u.x,y2:u.y,w:A.w,r:A.r,t:0.5,max:0.5});
+  if(baseKeyOf(u.key)==='assassin') G.fx.push({type:'blinkPath',x1:x0,y1:y0,x2:u.x,y2:u.y,w:A.noPath?A.w*0.4:A.w,r:A.r,t:0.5,max:0.5});
   else { G.fx.push({type:'streak',x1:x0,y1:y0,x2:u.x,y2:u.y,w:A.w*0.6,t:0.35,max:0.35,emp:true}); G.fx.push({type:'ring',x:u.x,y:u.y,r:A.r,t:0.3,max:0.3}); }
   let kill=false;
   for(const t of foesOf(u)){ if(t.dead || t.air) continue;
     const tt=clamp(((t.x-x0)*vx+(t.y-y0)*vy)/L2,0,1), dl=Math.hypot(t.x-(x0+vx*tt),t.y-(y0+vy*tt));
-    if(Math.hypot(t.x-u.x,t.y-u.y)-t.r<=A.r || dl-t.r<=A.w/2){ dealDamage(t,A.dmg*(b.mult||1)); sparks(t.x,t.y,18,u.face,1.3,60,200); if(isKill(t)) kill=true; } }
-  if(kill) grantExtra(u,b.k,false);   // 처치: 쿨타임 없이 한 번 더 (연쇄)
+    if(Math.hypot(t.x-u.x,t.y-u.y)-t.r<=A.r || (!A.noPath && dl-t.r<=A.w/2)){ dealDamage(t,A.dmg*(b.mult||1)); sparks(t.x,t.y,18,u.face,1.3,60,200); if(isKill(t)) kill=true; } }
+  if(kill){ if(A.killReset){ if(u.cds) u.cds[b.k]=0; G.texts.push({x:u.x,y:u.y-u.r-10,label:'쿨타임 초기화!',color:'#ff4fd8',t:0.9,max:0.9}); } else grantExtra(u,b.k,false); }   // 처치: 쿨타임 초기화 또는 한 번 더
 }
 // 뛰어든 직후 스킬: 조준 방향(cs,sn)으로 dist만큼 speed로 이동한 뒤 fn (막히면 멈춘 자리에서). 밀치기·기절로 끊기면 취소
 function lungeThen(u,cs,sn,dist,speed,fn){ const m=CAST_MULT, run=()=>{ const o=CAST_MULT; CAST_MULT=m; try{ fn(); } finally{ CAST_MULT=o; } };
@@ -4089,7 +4108,7 @@ function moveFighter(u,dt){
       if(!((d.roll && u.flyT>0) || ghostPh(u) || d.fly) && circleHitsTerrain(u.x,u.y,u.r,'dash')){ pushOut(u); pushOut(u); blocked=true; }   // 강은 돌진으로 건넘 (끝나면 뭍으로)
       if(!d.noHit) for(const t of foesOf(u)){
         if(d.hitSet.has(t) || t.dead || t.air || Math.hypot(t.x-u.x,t.y-u.y)>=t.r+d.hitR) continue;
-        dealDamage(t,d.dmg); d.hitSet.add(t); if(!d.hitT) d.hitT=t; if(d.side){ const cr=d.dx*(t.y-u.y)-d.dy*(t.x-u.x), sa=Math.atan2(d.dy,d.dx); knock(t, sa+(cr>=0?Math.PI/2:-Math.PI/2)); } sparks(t.x,t.y,22,Math.atan2(d.dy,d.dx),1.3,70,220);
+        dealDamage(t,d.dmg); d.hitSet.add(t); if(!d.hitT) d.hitT=t; if(d.healPer) heal(u,d.healPer);   // Super 암살자: 맞은 적 하나당 회복 if(d.side){ const cr=d.dx*(t.y-u.y)-d.dy*(t.x-u.x), sa=Math.atan2(d.dy,d.dx); knock(t, sa+(cr>=0?Math.PI/2:-Math.PI/2)); } sparks(t.x,t.y,22,Math.atan2(d.dy,d.dx),1.3,70,220);
         if(d.emp && d.k!=null && isKill(t)) grantExtra(u,d.k,true);   // 강화 돌진으로 처치 (연쇄 가능)
         if(d.stopOnHit){ blocked=true; break; }                         // 광전사 돌진: 처음 맞은 적에서 멈춤
       }
@@ -5871,7 +5890,7 @@ function drawTerrain(sx,sy){
   for(const [x,y,k] of [[P.x0-R/2,P.y0-R/2,0],[P.x1+R/2,P.y0-R/2,1],[P.x0-R/2,P.y1+R/2,2],[P.x1+R/2,P.y1+R/2,3]]) if(vis(x,y)) drawBrazier(sx(x),sy(y),s,tNow,k*1.9);
 }
 // ===== 졸라맨 (시험: 카피 전사만) · 머리:몸통:다리 = 1:1:1 · 머리는 흰색 =====
-const STICK_KEYS={chrono:true, scale:true, space:true, aqua:true, snow:true, healer:true, archer:true, ninja:true, sand:true, void:true, soul:true, robot:true, magician:true, scientist:true, berserker:true, zombie:true, assassin:true, electro:true, raito:true, ghost:true, sandream:true, hostess:true, genova:true, drongk:true, mel:true, boil4:true, boil6:true, gasser:true, wninja:true, sandSoldier:true};
+const STICK_KEYS={assassinS:true, chrono:true, scale:true, space:true, aqua:true, snow:true, healer:true, archer:true, ninja:true, sand:true, void:true, soul:true, robot:true, magician:true, scientist:true, berserker:true, zombie:true, assassin:true, electro:true, raito:true, ghost:true, sandream:true, hostess:true, genova:true, drongk:true, mel:true, boil4:true, boil6:true, gasser:true, wninja:true, sandSoldier:true};
 // 캐릭터별 졸라맨 꾸밈 (표준 = 카피 전사: 흰 머리 · 검은 선) · 규칙: 옷(소매)이 덮는 곳은 팔·몸 선을 그리지 않음
 const STICK_STYLE={
   chrono:{hair:'#f6edd2', hairDk:'#b9a67a', hairLong:true, hairLen:0.35, hat:{brim:'#16171c', crown:'#1d1f26', band:'#e3b23c'}, robe:'#f7f3e6', robeDk:'#b9a36a', robeLong:true, robeTop:'#e3b23c', robeTopDk:'#8a6a1a', collar:'#2f5fbf',
@@ -5933,6 +5952,7 @@ const STICK_STYLE={
   healer:{hair:'#fbf3c9', hairDk:'#cdb873', robe:'#fbf1cf', robeDk:'#c9b26a', robeLong:true, sleeveFull:true, goreum:'#f2cf3a', halo:'#f5c842', weapon:'staff', swing:'curse', barH:2.6, poses:{zone:1,curse:1,calm:1}, animMax:{zone:0.42, curse:0.32, calm:0.5}},
   aqua:{hair:'#1d3f8a', hairDk:'#12295c', hairLong:true, robe:'#2f5fb8', robeDk:'#1b3a7a', emb:'#f2c230', embDk:'#a8770c', weapon:'glaive', swing:'fan', barH:2.6, poses:{fan:1,aChain:1,aPull:1}},
 };
+STICK_STYLE.assassinS=STICK_STYLE.assassin;   // Super 암살자: 모습은 그대로 (강화 외형은 따로 정해지면 바꿈)
 const isStick=u=>!!(u && STICK_KEYS[u.key]);
 const stickH=u=>isStick(u)?u.r*S*((STICK_STYLE[u.key]||{}).barH||2.0)*(1+(((STICK_STYLE[u.key]||{}).giantScale||1)-1)*1.7*(u._gE||0)):0;   // 변신으로 커지면 체력바도 그만큼 위로   // 머리(·무기) 위로 체력바를 올림   // 키가 커진 만큼 체력바를 위로
 // 3D 뼈대 졸라맨: 관절을 (앞, 옆, 위) 좌표로 계산 → 바라보는 각도만큼 돌림 → 위에서 비스듬히 내려다본 화면에 투영
