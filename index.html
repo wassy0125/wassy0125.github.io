@@ -468,7 +468,7 @@ body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.31-p</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.31-q</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -1096,9 +1096,9 @@ const CHARS = {
       {kind:'eLeap', name:'에테르 돌진', icon:'eLeap', superFx:true, dmg:20, range:80, speed:150, pierce:true, heightK:0, cd:5, bar:'#b48cff',
        short:'최대 {range} 돌진(속도 {speed}), 돌진 중 무적, 벽에 막힘, 경로의 모든 적에게 {dmg} 피해',
        desc:'조준한 위치로 돌진해요(최대 거리 {range}, 속도 {speed}). 돌진하는 동안은 공격을 받지 않아요. 벽에 닿으면 그 자리에서 멈춰요. 적에게 닿아도 멈추지 않고 지나가며, 경로의 모든 적에게 {dmg}의 피해를 줘요.'},
-      {kind:'copy', name:'카피', icon:'copyIcon', range:150, keep:2, cd:5, bar:'#e2d9ff',
-       short:'{range} 안 가장 가까운 캐릭터(적·아군)의 대표 스킬 + 패시브를 가져옴 · 끌면 그 방향 캐릭터 · 최대 {keep}명, 넘으면 오래된 것부터 사라짐',
-       desc:'{range} 안에 있는 다른 캐릭터(적·아군 모두)의 대표 스킬과 패시브를 가져와요. 톡 누르면 가장 가까운 캐릭터, 버튼을 끌면 그 방향의 캐릭터를 카피해요. 가져온 스킬은 오른쪽 두 칸에 들어가 바로 쓸 수 있고, 그 뒤로는 원래 쿨타임대로 계속 쓸 수 있어요. 최대 {keep}명까지 가지고, 더 카피하면 가장 오래된 것이 사라져요. 두 캐릭터의 패시브는 동시에 적용돼요(한 판에 한 번 부활하는 패시브는 카피 전사도 한 판에 한 번). 쓰러졌다 부활하면 카피한 것은 모두 사라져요. 이미 가지고 있는 캐릭터와 숨어 있는 적은 카피할 수 없어요.'},
+      {kind:'copy', name:'카피', icon:'copyIcon', range:150, keep:2, cd:0, bar:'#e2d9ff',
+       short:'{range} 안 가장 가까운 캐릭터(적·아군)의 대표 스킬 + 패시브를 가져옴 · 끌면 그 방향 캐릭터 · 최대 {keep}명, 넘으면 오래된 것부터 사라짐 · 쿨타임 없음',
+       desc:'{range} 안에 있는 다른 캐릭터(적·아군 모두)의 대표 스킬과 패시브를 가져와요. 톡 누르면 가장 가까운 캐릭터, 버튼을 끌면 그 방향의 캐릭터를 카피해요. 가져온 스킬은 오른쪽 두 칸에 들어가 바로 쓸 수 있고, 그 뒤로는 원래 쿨타임대로 계속 쓸 수 있어요. 최대 {keep}명까지 가지고, 더 카피하면 가장 오래된 것이 사라져요. 사라진 스킬을 다시 카피하면 남아 있던 쿨타임이 이어져요. 카피 자체에는 쿨타임이 없어요. 두 캐릭터의 패시브는 동시에 적용돼요(한 판에 한 번 부활하는 패시브는 카피 전사도 한 판에 한 번). 쓰러졌다 부활하면 카피한 것은 모두 사라져요. 이미 가지고 있는 캐릭터와 숨어 있는 적은 카피할 수 없어요.'},
     ]
   }
 };
@@ -1132,7 +1132,7 @@ const copyCode=(key,j)=>COPY_BASE+Object.keys(CHARS).indexOf(key)*10+j;
 const copySrc=s=>({key:Object.keys(CHARS)[Math.floor((s-COPY_BASE)/10)], j:(s-COPY_BASE)%10});
 const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(',');
 const fmt=v=>String(Math.round(v*10)/10);
-const cdText=sk=> sk.cd==null ? "패시브" : cdText0(sk);
+const cdText=sk=> sk.kind==='copy' ? '쿨타임 없음' : sk.cd==null ? "패시브" : cdText0(sk);
 const cdText0=sk=> sk.kind==='sSoldier' ? `사용 간격 ${sk.cd}초 · ${sk.ammo}번 충전(하나당 ${sk.reload}초)` : sk.gauge ? `게이지 ${sk.gauge} · 초당 ${sk.charge} 충전 · 유령 상태에서 초당 ${sk.drain} 소모` : sk.ammoAll ? `사용 간격 ${sk.cd}초 · ${sk.ammo}번 충전(다 쓰면 ${sk.reload}초 뒤 한꺼번에)` : sk.step ? `던진 뒤 ${sk.cd}초 · 단검을 쥔 뒤 ${sk.pickCd}초` : sk.ammo ? `발사 간격 ${sk.cd}초 · 탄환 ${sk.ammo}개(하나당 ${sk.reload}초)` : sk.enh ? `쿨타임 ${sk.cd}초 (강화 ${sk.enh.cd}초)` : sk.kind==='awaken' ? '쿨타임 0초 (누르는 동안 유지)' : sk.kind==='drainWave' ? `쿨타임 ${sk.cd}초 · 2회 ${sk.cd2}초` : sk.halfIfPrev ? `쿨타임 ${sk.cd}초 (연속 시 ${sk.cd/2}초)` : `쿨타임 ${sk.cd}초`;
 const KB_TIME=0.6, KB_BASE=25;
 
@@ -2072,13 +2072,12 @@ function copyChar(key, pat){
 }
 // ===== 카피 전사 카피 (대표 스킬 방식) =====
 // 카피 버튼: 가장 가까운(끌면 그 방향) 캐릭터의 대표 스킬 + 패시브를 가져옴. 최대 2명, 원래 쿨타임으로 계속 씀
-// 숫자 = 스킬 번호, 'P' = 패시브만(좀비), 'W' = 궁수 바람 화살 한 발(각성의 쿨타임)
-const CP_REP={assassin:1, assassinS:2, aqua:2, snow:2, healer:2, archer:'W', ninja:1, sand:2, void:2, soul:2, space:1, spaceS:1, robot:2, magician:2, scientist:2, berserker:2, zombie:'P', electro:1, raito:0,
+// 숫자 = 스킬 번호, 'P' = 패시브만(좀비)
+const CP_REP={assassin:1, assassinS:2, aqua:2, snow:2, healer:2, archer:0, ninja:1, sand:2, void:2, soul:2, space:1, spaceS:1, robot:2, magician:2, scientist:2, berserker:2, zombie:'P', electro:1, raito:0,
   ghost:2, sandream:2, hostess:2, genova:2, gasser:2, wninja:1, drongk:2, mel:2, boil4:2, boil6:1, chrono:2, scale:2};
 const cpClone=(o,key)=>Object.assign(JSON.parse(JSON.stringify(o)),{copied:true, from:key});
 function cpRepOf(key){ const ch=CHARS[key], r=CP_REP[key]; if(!ch || r==null) return null;   // 그 캐릭터의 대표 스킬 (새로 복사한 것)
   if(r==='P'){ const q=ch.passive; return Object.assign(cpClone(q,key),{kind:'none', passiveCard:true, bar:'#e2d9ff', cd:0}); }
-  if(r==='W'){ const a=ch.skills.find(s=>s.wind2), w=ch.skills.find(s=>s.kind==='aWake'); return Object.assign(cpClone(a.wind2,key),{cd:w.cd}); }
   return cpClone(ch.skills[r],key); }
 const cpPassives=key=>{ const ch=CHARS[key]; return ch ? [ch.passive,...(ch.passives||[])].filter(Boolean) : []; };
 const cpEmpty=()=>({kind:'none', cpEmpty:true, name:'빈 카피 칸', icon:'', bar:'#8f8aa8', cd:0, short:'카피한 대표 스킬이 들어올 칸', desc:'카피를 쓰면 가져온 대표 스킬이 이 칸에 들어와요.'});
@@ -2087,11 +2086,13 @@ function cpBase(c){ const cs=c.skills.find(s=>s.kind==='copy'); if(!cs) return c
 function cpBuild(u){ const b=u.c0, H=u.cpH, skills=b.skills.slice(), pas=[]; let emp=0;
   H.forEach((h,i)=>{ if(!h) return; skills[b.cpAt+i]=h.sk; for(const q of h.pas) if(!pas.some(z=>z.kind===q.kind)) pas.push(q); if(h.basic) skills[0]=h.basic; if(h.sk.kind==='stealth') emp=h.sk.mult; });
   u.c=Object.assign({},b,{skills, passives:[...(b.passives||[]),...pas]}, emp?{empowerAny:emp}:{}); }
+const cpLeft=(u,key)=>Math.max(0,((u.cpWait&&u.cpWait[key])||0)-G.time);   // 사라진 카피 스킬의 남은 쿨타임
 const cpHas=(u,key)=>!!(u.cpH && u.cpH.some(h=>h && h.key===key));
 function copyTarget(u,sk,near){   // near: 가장 가까운 캐릭터 / 아니면 조준 방향(좌우 45도 안)에서 방향이 가장 맞는 캐릭터
   let best=null, bd=1e9; const a=Math.atan2(u.aimY-u.y,u.aimX-u.x);
   for(const t of G.fighters){ if(!t || t===u || t.dead || t.decoy || t.building || !t.c || !cpRepOf(t.key) || cpHas(u,t.key)) continue;
     const d=Math.hypot(t.x-u.x,t.y-u.y); if(d-t.r>sk.range) continue; if(!sameTeam(t,u) && isHidden(t)) continue;
+    if(u.ai && cpLeft(u,t.key)>3) continue;   // 컴퓨터: 아직 못 쓰는 스킬은 안 가져옴
     let v=d; if(!near){ const da=Math.abs(angDiff(Math.atan2(t.y-u.y,t.x-u.x),a)); if(da>Math.PI/4) continue; v=da*200+d*0.1; }
     if(v<bd){ bd=v; best=t; } }
   return best; }
@@ -2103,10 +2104,12 @@ function cpTake(u,key,slot,t){ const rep=cpRepOf(key), at=(u.c0||u.c).cpAt; if(!
   if(!u.c0) u.c0=u.c; const n=u.c0.skills.length-at, H=u.cpH||(u.cpH=Array(n).fill(null));
   let i=slot; if(i==null){ i=H.findIndex(h=>!h); if(i<0){ i=0; for(let q=1;q<n;q++) if(H[q].seq<H[i].seq) i=q; } }   // 빈 칸 먼저, 없으면 가장 오래된 칸
   const old=H[i], ci=at+i, hadPh=ghostPh(u);
+  if(old){ let L=u.cds[ci]||0; if(old.sk.kind==='throw' && !(u.dagger && u.dagger.state==='hand')) L=Math.max(L,old.sk.pickCd||0);   // 단검이 손에 없었으면 단검을 다시 쥔 것과 같은 대기
+    (u.cpWait||(u.cpWait={}))[old.key]=G.time+L; }
   if(old && old.sk.kind==='throw' && u.dagger) u.cpThrow=old.sk;
   u.cpSeq=(u.cpSeq||0)+1; H[i]={key, seq:u.cpSeq, sk:rep, pas:cpPassives(key).map(q=>cpClone(q,key)), basic:null};
   cpBuild(u);
-  u.cds[ci]=0; (u.cdMax||(u.cdMax=[]))[ci]=0; (u.ammo||(u.ammo=[]))[ci]= rep.ammo ? {n:rep.ammo,t:0} : null;   // 가져온 스킬은 바로 쓸 수 있음
+  { const w=cpLeft(u,key); u.cds[ci]=w; (u.cdMax||(u.cdMax=[]))[ci]=w>0?Math.max(w,rep.cd||0):0; } (u.ammo||(u.ammo=[]))[ci]= rep.ammo ? {n:rep.ammo,t:0} : null;   // 처음 가져온 스킬은 바로, 전에 썼던 스킬은 남은 쿨타임 뒤에
   if(rep.kind==='throw'){ u.dagger={state:'hand',id:(u.dagger&&u.dagger.id)||0}; u.cpThrow=null; }
   if(u.dw && u.dw.k===ci) u.dw=null; if(u.extra && u.extra.k===ci) u.extra=null;
   if(hadPh && !ghostPh(u)){ u.gInvis=false; u.gStill=0; if(!u.remote && circleHitsTerrain(u.x,u.y,u.r)){ const q=freeSpotNear(u.x,u.y,u.r); u.x=q.x; u.y=q.y; } }   // 고스트 실체 없음을 잃을 때 벽 속이면 가장 가까운 빈자리로
@@ -4484,7 +4487,7 @@ function aiPick(u,d,vis){
     if(left>0.3) continue;
     if((s.kind==='lDash'||s.kind==='gnVault') && d<30) continue;   // 반월 검사 돌진: 이미 붙어 있으면 안 고름
     const pl=aiPlan(u,s,d), inBand=d>=pl.lo && d<=pl.hi;
-    const sc=(pl.fire&&vis?3:inBand?1.5:0) + (s.cd||0)/maxCd*2 + Math.random()*0.8 - left;
+    const sc=(pl.fire&&vis?3:inBand?1.5:0) + (s.cd||0)/maxCd*2 + (s.kind==='copy'?3:0) + Math.random()*0.8 - left;   // 카피는 공짜라 가져올 게 있으면 먼저
     if(sc>bs){ bs=sc; best=i; } }
   const k = best>=0 ? best : soon>=0 ? soon : 0;
   if(k!==u.pi){ selectSkill(u,k); const s=u.c.skills[k]; if(s && s.kind==='arrow') A.charge=Math.random()*s.maxT; }
@@ -4518,7 +4521,7 @@ function aiUpdate(u,dt){
   if(!(u.stun>0) && !u.dash && !u.leap) u.face=Math.atan2(dy,dx);
   // 쓸 스킬 고르기: 누르기 전, 그리고 누르는 동안 0.5초마다 (장전 시간은 바꿔도 유지)
   A.pickT=(A.pickT||0)-dt;
-  if(!u.held || (A.pickT<=0 && !fireReady(u))){ A.pickT=0.5; aiPick(u,d,vis); }
+  if(!u.held || (A.pickT<=0 && (!fireReady(u) || (u.c.cpAt!=null && u.c.skills[u.pat[u.pi]].kind!=='copy' && aiUsable(u,u.c.skills.findIndex(q=>q.kind==='copy')))))){ A.pickT=0.5; aiPick(u,d,vis); }
   const sk=effSkill(u);
   // 누르기 시작 (떼고 나서 잠깐 쉰 뒤)
   if(!u.held){
