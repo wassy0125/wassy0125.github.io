@@ -466,7 +466,7 @@ body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.31-b</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.31-c</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -1047,9 +1047,9 @@ const CHARS = {
       {kind:'tFlow', name:'시간의 흐름', icon:'tFlow', dmg:12, range:100, speed:200, size:8, cd:1.2, bar:SK1,
        short:'곧게 나아가는 시간의 빛 · 거리 {range}, 속도 {speed}, 벽에 막힘, 처음 맞은 적 {dmg} 피해',
        desc:'봉 끝의 시계에서 시간의 빛을 날려요. 빛은 속도 {speed}로 {range}만큼 곧게 나아가요. 벽에 막히고, 처음 맞은 적에게 {dmg}의 피해를 주고 사라져요.'},
-      {kind:'tGift', name:'시간의 선물', icon:'tGift', range:60, r:60, cut:4, spd:0.2, spdDur:3, back:4, cd:15, bar:'#ffe08a',
+      {kind:'tGift', name:'시간의 선물', icon:'tGift', range:60, r:60, cut:4, spd:0.2, spdDur:3, back:4, cd:16, bar:'#ffe08a',
        short:'최대 {range} 지점 · 그 지점 {r} 안 모든 아군(나 포함) 모든 스킬 쿨타임 -{cut}초 · {spdDur}초간 이동속도 +{spd*100}% · 최근 {back}초 동안 입은 피해 모두 회복',
-       desc:'최대 {range} 거리의 지점을 골라 시간을 선물해요. 그 지점에서 {r} 안의 모든 아군(나 포함)은 모든 스킬의 쿨타임이 {cut}초 줄고(충전형 스킬은 다음 충전까지 남은 시간이 {cut}초 줄어요, 시간의 선물 자기 쿨타임은 안 줄어요), {spdDur}초 동안 이동속도가 {spd*100}% 빨라지며, 최근 {back}초 동안 입었던 피해를 모두 회복해요.'},
+       desc:'최대 {range} 거리의 지점을 골라 시간을 선물해요. 그 지점에서 {r} 안의 모든 아군(나 포함)은 모든 스킬의 쿨타임이 {cut}초 줄고(충전형 스킬은 다음 충전까지 남은 시간이 {cut}초 줄어요, 나도 받으면 시간의 선물 자기 쿨타임도 {cut}초 줄어요), {spdDur}초 동안 이동속도가 {spd*100}% 빨라지며, 최근 {back}초 동안 입었던 피해를 모두 회복해요.'},
       {kind:'tJudge', name:'시간의 심판', icon:'tJudge', range:150, pick:40, dmg:4, hits:8, gap:0.25, bomb:15, bombR:50, stopDur:2.5, slowDur:7.5, cdSlow:0.4, mvSlow:0.2, cd:20, bar:'#ffd54f',
        short:'포인터 {pick} 안 가장 가까운 적 지정(사거리 {range}) · 시계 초침이 {gap}초마다 {dmg}씩 {hits}번, 그동안 대상 이동·쿨타임 정지 · 끝에 시간 폭탄: 주변 {bombR} 모든 적 {bomb} 피해 + {stopDur}초 시간정지 → 이어서 {slowDur}초간 쿨타임 회복 -{cdSlow*100}%·이동속도 -{mvSlow*100}%',
        desc:'포인터 {pick} 안의 가장 가까운 적을 지정해(나에게서 {range} 안) 시간의 심판을 내려요. 거대한 시계가 나타나 초침이 {gap}초마다 대상을 꿰뚫어 {dmg}씩 {hits}번, 모두 {dmg*hits}의 피해를 줘요(첫 피해는 바로). 그동안 대상은 움직일 수 없고 쿨타임도 돌아오지 않아요(돌아와 있는 스킬은 쓸 수 있어요). {hits}번째 피해 직후 시간 폭탄이 터져, 대상을 포함해 주변 {bombR} 안의 모든 적에게 {bomb}의 피해를 주고 그 범위의 시간을 {stopDur}초 동안 멈춰요(적과 적 투사체가 멈춤, 움직임·스킬·쿨타임·회복·걸린 효과 모두 멈춤, 피해는 바로 들어감). 시간이 풀리면 이어서 {slowDur}초 동안 쿨타임이 돌아오는 속도가 {cdSlow*100}% 느려지고 이동속도가 {mvSlow*100}% 줄어요.'},
@@ -2270,7 +2270,7 @@ function startHold(u){
   if(effSkill(u).kind==='awaken' && canAct(u) && cdReady(u)) u.awakeUsed=true;   // 궁수 각성: 누르는 순간 칸 사용
 }
 function cancelHold(u){ u.held=false; u.holdT=0; u.awakeOn=false; if(u===G.p) held=false; }
-function advance(u,k){ if(k==null) k=selK(u); if(u.cpTake && u.c.skills[k]===u.cpTake.sk){ cpRevert(u); return; } u.sinceAtk=0; { const s=u.c.skills[k], a=u.ammo&&u.ammo[k]; if(s&&s.ammo&&a&&a.n>0) a.n--; } if(u.cds && u.c.skills[k]){ u.cds[k]=cdOf(u,u.c.skills[k],k); (u.cdMax||(u.cdMax=[]))[k]=u.cds[k]; } u.prevSk=k; u.awakeUsed=false; u.awakeOn=false; }   // 쓴 스킬에 쿨타임 (고른 스킬은 그대로)
+function advance(u,k){ if(k==null) k=selK(u); if(u.cpTake && u.c.skills[k]===u.cpTake.sk){ cpRevert(u); return; } u.sinceAtk=0; { const s=u.c.skills[k], a=u.ammo&&u.ammo[k]; if(s&&s.ammo&&a&&a.n>0) a.n--; } if(u.cds && u.c.skills[k]){ u.cds[k]=cdOf(u,u.c.skills[k],k); if(u._giftCut && u.c.skills[k].kind==='tGift') u.cds[k]=Math.max(0,u.cds[k]-u._giftCut); (u.cdMax||(u.cdMax=[]))[k]=u.cds[k]; } u._giftCut=0; u.prevSk=k; u.awakeUsed=false; u.awakeOn=false; }   // 쓴 스킬에 쿨타임 (고른 스킬은 그대로)
 
 // 클릭을 떼는 순간: 쿨타임이 지났으면 지금 칸의 스킬을 쓰고 다음 칸으로 (h = 누른 시간 = 장전)
 function onRelease(u){
@@ -2365,7 +2365,7 @@ function castTS(u,sk,K,ang,dist,foes){
       if(auth(a)){
         a.c.skills.forEach((s2,i)=>{ if(!s2 || s2.kind==='tGift') return; if(a.cds && a.cds[i]>0) a.cds[i]=Math.max(0,a.cds[i]-sk.cut);
           const am=a.ammo&&a.ammo[i]; if(s2.ammo && am && am.n<s2.ammo){ am.t+=sk.cut; while(am.t>=s2.reload && am.n<s2.ammo){ am.t-=s2.reload; am.n++; } if(am.n>=s2.ammo) am.t=0; } });
-        a.giftSpd={t:sk.spdDur, spd:sk.spd};
+        a.giftSpd={t:sk.spdDur, spd:sk.spd}; if(a===u) u._giftCut=sk.cut;   // 나도 받으면 시간의 선물 자기 쿨타임도 -4초 (쿨타임이 붙은 직후에 깎음)
         const lost=(a.dmgLog||[]).filter(e=>e[0]>=G.time-sk.back).reduce((q,e)=>q+e[1],0); if(lost>0) heal(a,lost); }
       a.giftFx=0.9; G.fx.push({type:'tsRing',x:a.x,y:a.y,r:(a.r||10)+8,t:0.45,max:0.45,col:'255,224,138'}); }
     G.fx.push({type:'tsBurst',x:cx,y:cy,r:sk.r,t:0.5,max:0.5,col:'255,224,138'}); G.fx.push({type:'tsRing',x:cx,y:cy,r:sk.r,t:0.6,max:0.6,col:'255,240,200'}); timeMotes(cx,cy,22);
