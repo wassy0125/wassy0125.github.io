@@ -466,7 +466,7 @@ body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 12.31-a</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 12.31-b</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -1047,9 +1047,9 @@ const CHARS = {
       {kind:'tFlow', name:'시간의 흐름', icon:'tFlow', dmg:12, range:100, speed:200, size:8, cd:1.2, bar:SK1,
        short:'곧게 나아가는 시간의 빛 · 거리 {range}, 속도 {speed}, 벽에 막힘, 처음 맞은 적 {dmg} 피해',
        desc:'봉 끝의 시계에서 시간의 빛을 날려요. 빛은 속도 {speed}로 {range}만큼 곧게 나아가요. 벽에 막히고, 처음 맞은 적에게 {dmg}의 피해를 주고 사라져요.'},
-      {kind:'tRewind', name:'회귀', icon:'tRewind', delay:4, heal:20, cd:15, bar:'#ffe08a',
-       short:'지금 자리에 표식(상대에게도 보임) → {delay}초 뒤 표식 자리로 돌아오며 체력 {heal} 회복(기절 중에도 돌아옴)',
-       desc:'지금 서 있는 자리에 시간의 표식을 남겨요(상대에게도 보여요). {delay}초가 지나면 무엇을 하고 있든 표식 자리로 돌아오고, 동시에 체력을 {heal} 회복해요. 기절 중이어도 돌아와요.'},
+      {kind:'tGift', name:'시간의 선물', icon:'tGift', range:60, r:60, cut:4, spd:0.2, spdDur:3, back:4, cd:15, bar:'#ffe08a',
+       short:'최대 {range} 지점 · 그 지점 {r} 안 모든 아군(나 포함) 모든 스킬 쿨타임 -{cut}초 · {spdDur}초간 이동속도 +{spd*100}% · 최근 {back}초 동안 입은 피해 모두 회복',
+       desc:'최대 {range} 거리의 지점을 골라 시간을 선물해요. 그 지점에서 {r} 안의 모든 아군(나 포함)은 모든 스킬의 쿨타임이 {cut}초 줄고(충전형 스킬은 다음 충전까지 남은 시간이 {cut}초 줄어요, 시간의 선물 자기 쿨타임은 안 줄어요), {spdDur}초 동안 이동속도가 {spd*100}% 빨라지며, 최근 {back}초 동안 입었던 피해를 모두 회복해요.'},
       {kind:'tJudge', name:'시간의 심판', icon:'tJudge', range:150, pick:40, dmg:4, hits:8, gap:0.25, bomb:15, bombR:50, stopDur:2.5, slowDur:7.5, cdSlow:0.4, mvSlow:0.2, cd:20, bar:'#ffd54f',
        short:'포인터 {pick} 안 가장 가까운 적 지정(사거리 {range}) · 시계 초침이 {gap}초마다 {dmg}씩 {hits}번, 그동안 대상 이동·쿨타임 정지 · 끝에 시간 폭탄: 주변 {bombR} 모든 적 {bomb} 피해 + {stopDur}초 시간정지 → 이어서 {slowDur}초간 쿨타임 회복 -{cdSlow*100}%·이동속도 -{mvSlow*100}%',
        desc:'포인터 {pick} 안의 가장 가까운 적을 지정해(나에게서 {range} 안) 시간의 심판을 내려요. 거대한 시계가 나타나 초침이 {gap}초마다 대상을 꿰뚫어 {dmg}씩 {hits}번, 모두 {dmg*hits}의 피해를 줘요(첫 피해는 바로). 그동안 대상은 움직일 수 없고 쿨타임도 돌아오지 않아요(돌아와 있는 스킬은 쓸 수 있어요). {hits}번째 피해 직후 시간 폭탄이 터져, 대상을 포함해 주변 {bombR} 안의 모든 적에게 {bomb}의 피해를 주고 그 범위의 시간을 {stopDur}초 동안 멈춰요(적과 적 투사체가 멈춤, 움직임·스킬·쿨타임·회복·걸린 효과 모두 멈춤, 피해는 바로 들어감). 시간이 풀리면 이어서 {slowDur}초 동안 쿨타임이 돌아오는 속도가 {cdSlow*100}% 느려지고 이동속도가 {mvSlow*100}% 줄어요.'},
@@ -1240,6 +1240,7 @@ ICONS.pShot='<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round"><circle
 ICONS.pFly='<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round"><path d="M6 32 L30 10" stroke="#ffd54f" stroke-width="2.6" stroke-dasharray="4 3"/><circle cx="30" cy="10" r="5" fill="#1f3a93" stroke="#e74c3c" stroke-width="2"/><path d="M24 22 l6 4 M18 16 l-4 -6" stroke="#ffe9a8" stroke-width="2"/></svg>';
 ICONS.pNova='<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round"><circle cx="20" cy="20" r="7" fill="#ffd54f"/><path d="M20 4 v7 M20 29 v7 M4 20 h7 M29 20 h7 M9 9 l5 5 M26 26 l5 5 M31 9 l-5 5 M14 26 l-5 5" stroke="#ff9f1c" stroke-width="2.4"/></svg>';
 ICONS.tFlow='<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round"><path d="M4 27 Q9 13 15 21 T26 19 T34 11" stroke="#2f5fbf" stroke-width="5" opacity=".35"/><path d="M4 27 Q9 13 15 21 T26 19 T34 11" stroke="#ffd86b" stroke-width="3"/><path d="M4 27 Q9 13 15 21 T26 19 T34 11" stroke="#fffbe8" stroke-width="1.1"/><circle cx="34" cy="11" r="4.2" fill="#fffaf0" stroke="#e3b23c" stroke-width="1.6"/><path d="M34 8.6 V11 L35.8 12" stroke="#2f5fbf" stroke-width="1.2"/></svg>';
+ICONS.tGift='<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="20" r="16" fill="rgba(255,224,138,0.25)" stroke="#e3b23c" stroke-width="2" stroke-dasharray="3 3"/><path d="M13 9h14M13 31h14" stroke="#8a6a1a" stroke-width="2.6"/><path d="M14.5 9c0 6 11 6 11 11s-11 5-11 11M25.5 9c0 6-11 6-11 11s11 5 11 11" stroke="#2f5fbf" stroke-width="2"/><path d="M17 13h6l-3 4zM16.5 29.5c1-2.5 6-2.5 7 0z" fill="#ffd86b" stroke="#e3b23c" stroke-width="1"/><path d="M31 7l1 2.3 2.3 1-2.3 1-1 2.3-1-2.3-2.3-1 2.3-1zM8 27l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8z" fill="#fff6d6" stroke="#e3b23c" stroke-width=".8"/></svg>';
 ICONS.tRewind='<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="21" cy="21" r="11.5" fill="rgba(255,216,107,.16)" stroke="#ffd86b" stroke-width="2.4"/><path d="M21 13.5 V21 L26 24" stroke="#fffbe8" stroke-width="2.3"/><path d="M8.5 28 A14 14 0 1 0 9.5 12" stroke="#7fb8ff" stroke-width="2.6"/><path d="M5 9 L9.6 12.4 L12.8 7.6" stroke="#7fb8ff" stroke-width="2.6"/></svg>';
 ICONS.tStop='<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round"><circle cx="20" cy="20" r="14" fill="rgba(127,184,255,.18)" stroke="#7fb8ff" stroke-width="2.4"/><circle cx="20" cy="20" r="9.5" stroke="#ffd86b" stroke-width="1.6" stroke-dasharray="1.5 3.2"/><path d="M16 14.5 V25.5 M24 14.5 V25.5" stroke="#fffbe8" stroke-width="3.4"/></svg>';
 ICONS.tJudge='<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round"><circle cx="20" cy="14" r="11" fill="rgba(255,216,107,.2)" stroke="#ffd86b" stroke-width="2.2"/><path d="M20 5 V7 M29 14 H27 M11 14 H13" stroke="#e3b23c" stroke-width="1.8"/><path d="M20 14 L20 37" stroke="#fffbe8" stroke-width="2.6"/><path d="M20 30 L17 25 M20 30 L23 25" stroke="#fffbe8" stroke-width="2"/><circle cx="20" cy="14" r="2.4" fill="#2f5fbf"/><path d="M12 36 H28" stroke="#ff6b6b" stroke-width="2"/></svg>';
@@ -1548,7 +1549,7 @@ function sfx(name,x,y,vol=1){ if(!SFX.ac || SFX.vol<=0 || !SFX_DEF[name]) return
   try{ SFX.bus=a.createGain(); SFX.bus.gain.value=g; SFX.bus.connect(SFX.out); SFX_DEF[name](now+0.005); }catch(e){} }
 const SFX_KIND={swing:'sCut fan rect round bSword lSword hCombo dSlam wSlash jab gSmash sSpear zPunch ePunch gnStaff aChain',
   shot:'tFlow knife bKnives arrow pShot throw gRock eBolt syringe mBubble daggerRet beam poisonFan',
-  zap:'eShock thunder thunderStep wBolt tStop', dash:'sTele tRewind dash lDash bRush eLeap zLeap gnVault aBlink shadowStep soulBlink windRoll rFly pFly hSlam',
+  zap:'eShock thunder thunderStep wBolt tStop', dash:'sTele tRewind tGift dash lDash bRush eLeap zLeap gnVault aBlink shadowStep soulBlink windRoll rFly pFly hSlam',
   boom:'tJudge sCompress sExpand slam pNova rBurst soulBurst lMeteor zSonic gRage'};
 const SFX_OF={}; for(const k in SFX_KIND) for(const n of SFX_KIND[k].split(' ')) SFX_OF[n]=k;
 function sfxCast(u,sk){ if(!sk || sk.kind==='none') return; sfx(SFX_OF[sk.kind]||'magic',u.x,u.y,u===G.p?1:0.75); }
@@ -2320,7 +2321,7 @@ function cast(u, sk, h){
   if(u.dash) u.dash.dmg*=boost; if(u.blink) u.blink.mult=boost; if(u.leap) u.leap.mult=boost; if(u.dagger && (u.dagger.state==='fly'||u.dagger.state==='ret')) u.dagger.mult=boost;
 }
 // ───────── 크로노 · 스케일 (시공간 관리국의 두 신급 국장) ─────────
-const TS_KINDS={tFlow:1,tRewind:1,tStop:1,tJudge:1,sCut:1,sTele:1,sCompress:1,sExpand:1};
+const TS_KINDS={tFlow:1,tRewind:1,tGift:1,tStop:1,tJudge:1,sCut:1,sTele:1,sCompress:1,sExpand:1};
 const TS_FX={tsDome:1,tsRing:1,tsBurst:1,sCutFx:1,sPortal:1};
 // 나 포함 아군 중 그 패시브를 가진 캐릭터가 있으면 그 패시브 (1:1에서는 나만)
 function teamPassive(u,kind){ if(!u || !u.c) return null; const al=G.team ? teamFighters(u) : [u];
@@ -2358,6 +2359,16 @@ function castTS(u,sk,K,ang,dist,foes){
     G.projs.push({owner:u.id,x:u.x,y:u.y,vx:cs*sk.speed,vy:sn*sk.speed,r:sk.size/2,range:sk.range,trav:0,dmg:sk.dmg,pierce:false,laser:0,
       tflow:true,wv:{x0:u.x,y0:u.y,ux:cs,uy:sn,amp:sk.amp||0,len:sk.wave||40},trail:[],seed:Math.random()*6});
     timeMotes(u.x+cs*9,u.y+sn*9,6);
+  } else if(K==='tGift'){ // 시간의 선물: 영역 아군 쿨타임 -4초, 이속 +20% 3초, 최근 4초 피해 회복
+    const D=Math.min(dist,sk.range), cx=u.x+cs*D, cy=u.y+sn*D;
+    for(const a of G.fighters){ if(!a || a.dead || a.decoy || a.building || !a.c || (a!==u && !sameTeam(a,u))) continue; if(Math.hypot(a.x-cx,a.y-cy)-(a.r||0)>sk.r) continue;
+      if(auth(a)){
+        a.c.skills.forEach((s2,i)=>{ if(!s2 || s2.kind==='tGift') return; if(a.cds && a.cds[i]>0) a.cds[i]=Math.max(0,a.cds[i]-sk.cut);
+          const am=a.ammo&&a.ammo[i]; if(s2.ammo && am && am.n<s2.ammo){ am.t+=sk.cut; while(am.t>=s2.reload && am.n<s2.ammo){ am.t-=s2.reload; am.n++; } if(am.n>=s2.ammo) am.t=0; } });
+        a.giftSpd={t:sk.spdDur, spd:sk.spd};
+        const lost=(a.dmgLog||[]).filter(e=>e[0]>=G.time-sk.back).reduce((q,e)=>q+e[1],0); if(lost>0) heal(a,lost); }
+      a.giftFx=0.9; G.fx.push({type:'tsRing',x:a.x,y:a.y,r:(a.r||10)+8,t:0.45,max:0.45,col:'255,224,138'}); }
+    G.fx.push({type:'tsBurst',x:cx,y:cy,r:sk.r,t:0.5,max:0.5,col:'255,224,138'}); G.fx.push({type:'tsRing',x:cx,y:cy,r:sk.r,t:0.6,max:0.6,col:'255,240,200'}); timeMotes(cx,cy,22);
   } else if(K==='tRewind'){ // 회귀: 표식
     u.rw={x:u.x,y:u.y,t:sk.delay,max:sk.delay,heal:sk.heal};
     G.fx.push({type:'tsRing',x:u.x,y:u.y,r:18,t:0.5,max:0.5,col:'255,216,107'}); timeMotes(u.x,u.y,14);
@@ -2590,6 +2601,12 @@ function drawTSTop(sx,sy,hid){
       ctx.fillStyle='#d8323a'; ctx.beginPath(); ctx.moveTo(X-5,tipY-4+8*st); ctx.lineTo(X+5,tipY-4+8*st); ctx.lineTo(X,tipY+8+8*st); ctx.closePath(); ctx.fill();
       if(st>0){ ctx.fillStyle=`rgba(255,240,200,${0.45*st})`; ctx.beginPath(); ctx.arc(X,Y,((t.r||10)+8)*S*(1.2-0.2*st),0,Math.PI*2); ctx.fill(); }
       ctx.restore(); } }
+  // 시간의 선물을 받은 아군: 머리 위 작은 모래시계가 반짝
+  for(const u of G.fighters){ if(u.dead || hid(u) || !(u.giftFx>0)) continue; const k=Math.min(1,u.giftFx/0.9), X=sx(u.x), Y=sy(u.y)-(u.z||0)*S-(u.r+38)*S-(1-k)*6*S, h=6*S;
+    ctx.save(); ctx.globalAlpha=Math.min(1,k*1.6); ctx.fillStyle='rgba(255,240,200,0.5)'; ctx.beginPath(); ctx.arc(X,Y,h*1.4,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle='#8a6a1a'; ctx.lineWidth=1.6; ctx.beginPath(); ctx.moveTo(X-h*0.7,Y-h); ctx.lineTo(X+h*0.7,Y-h); ctx.moveTo(X-h*0.7,Y+h); ctx.lineTo(X+h*0.7,Y+h); ctx.stroke();
+    ctx.fillStyle='#ffd86b'; ctx.strokeStyle='#2f5fbf'; ctx.lineWidth=1.2; ctx.beginPath(); ctx.moveTo(X-h*0.55,Y-h); ctx.lineTo(X+h*0.55,Y-h); ctx.lineTo(X,Y); ctx.lineTo(X+h*0.55,Y+h); ctx.lineTo(X-h*0.55,Y+h); ctx.lineTo(X,Y); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore(); }
   // 시간 지연(시간 폭탄에 맞음): 머리 위 작은 느린 시계
   for(const u of G.fighters){ if(u.dead || hid(u) || !((u.tSlow && !(u.tSlow.wait>0) && !(u.tStopT>0))||u.tslV>0)) continue; const R=(u.r+4)*S; drawClockFace(sx(u.x)-R*0.85,sy(u.y)-(u.z||0)*S-R*1.55,3.6*S,0.85,-Math.PI/2,now*0.4,null); }
   drawDirAuraTop(sx,sy,hid,now);
@@ -3035,6 +3052,7 @@ function dealDamage(t, v, noShare, pierce, fixed){   // fixed: 피해 감소·�
     t.hp=0; t.reviveUsed=true; t.linked={t:P.dur, hp:P.hp, max:P.hp}; cancelHold(t); t.dash=null; t.kb=null;
     G.fx.push({type:'linkOn',x:t.x,y:t.y,t:0.6,max:0.6}); return; }
   const before=t.hp; t.hp=Math.max(0,t.hp-d);
+  if(before>t.hp){ const L=t.dmgLog||(t.dmgLog=[]); L.push([G.time,before-t.hp]); while(L.length && L[0][0]<G.time-6) L.shift(); }   // 크로노 시간의 선물: 최근 피해 기록
   if(PU && t.hp>0 && before>t.hp) G.regen.push({u:t, at:G.time+PU.delay, amt:(before-t.hp)*PU.ratio}); // 좀비 불사: 2초 뒤 75% 회복
 }
 function lastRageCheck(t,d){ const LR=passiveOf(t,'lastRage'); if(!LR || t.lastRageUsed || t.linked || t.hp-d>1) return false;   // 한 판에 한 번: 체력 1로 버티고 무적
@@ -3861,7 +3879,8 @@ function moveSpeed(u){
   if(u.chill) s*=Math.max(0,1-u.chill.slow*u.chill.n);                          // 고스트 한기: 겹마다 -10%
   { const f=inEnemyForest(u); if(f) s*=1-f.slow; }                               // 나무 정령 숲의 장막 -30%
   { const sa=teamPassive(u,'scaleAura'); if(sa) s*=1+sa.spd; }               // 스케일 공간의 가호 +10%
-  if(u.tSlow && u.tSlow.mv && !(u.tSlow.wait>0)) s*=1-u.tSlow.mv;                                    // 크로노 시간 폭탄: 이동속도 -20%
+  if(u.tSlow && u.tSlow.mv && !(u.tSlow.wait>0)) s*=1-u.tSlow.mv;
+  if(u.giftSpd) s*=1+u.giftSpd.spd;                                              // 크로노 시간의 선물: 이동속도 +20%                                    // 크로노 시간 폭탄: 이동속도 -20%
   s*=CFG.moveMul;                                                              // 모든 이동속도 배율
   return s;
 }
@@ -3907,6 +3926,8 @@ function tickFighter(u,dt){
   if(u.held) u.holdT+=dt;
   updateGhost(u,dt);
   let cdRate=u.mind?1-u.mind.cdSlow:1;   // 정신 공격 디버프: 쿨타임이 느리게 참
+  if(u.giftSpd){ u.giftSpd.t-=dt; if(u.giftSpd.t<=0) u.giftSpd=null; }
+  if(u.giftFx>0) u.giftFx-=dt;
   if(u.tSlow){ if(u.tSlow.wait>0) u.tSlow.wait-=dt; else { cdRate*=1-u.tSlow.cdSlow; u.tSlow.t-=dt; if(u.tSlow.t<=0) u.tSlow=null; } }   // 크로노 시간 폭탄: 쿨타임 회복 -30%
   if(u.judgeT>0){ u.judgeT=Math.max(0,u.judgeT-dt); cdRate=0; }   // 크로노 시간의 심판: 쿨타임 정지
   { const ss=seaSwordOf(u); if(ss) cdRate/=1-ss.cdUp; }   // 바다 여왕 바다의 검: 쿨타임 -10%
@@ -4130,6 +4151,7 @@ function aiPlan(u, sk, d){
     case 'wBolt': return {lo:30, hi:100, fire:d<=sk.range+sk.lr-4 && d>=20};
     case 'tFlow':  return {lo:50, hi:92, fire:d<=sk.range-4, los:true, speed:sk.speed};
     case 'tRewind': return {lo:0, hi:70, fire:d<=70 && u.hp<u.maxHp*0.9};
+    case 'tGift': { const lost=(u.dmgLog||[]).filter(e=>e[0]>=G.time-sk.back).reduce((q,e)=>q+e[1],0), cdSum=(u.cds||[]).reduce((q,c,i)=>q+(u.c.skills[i]&&u.c.skills[i].kind!=='tGift'?Math.min(c,sk.cut):0),0); return {lo:0, hi:9999, fire:lost>=10 || cdSum>=8}; }
     case 'tStop':  return {lo:0, hi:55, fire:d<=sk.r-6};
     case 'tJudge': return {lo:0, hi:140, fire:d<=sk.range-4};
     case 'sCut':   return {lo:0, hi:sk.h*0.7, fire:d<=sk.h+r-2};
@@ -4321,7 +4343,7 @@ function aiUpdate(u,dt){
   if(!canAct(u) || !fireReady(u)) { A.delay=0; return; }
   if(sk.kind==='shadowStep' && !(u.dagger && u.dagger.state==='ground')) return;
   let ok=plan.fire && vis;
-  if(sk.kind==='aWake'||sk.kind==='windRoll'||sk.kind==='calm'||sk.kind==='fortify'||sk.kind==='stealth'||sk.kind==='voidAwake'||sk.kind==='shadowStep'||sk.kind==='rFly'||sk.kind==='spiritWorld'||sk.kind==='research'||sk.kind==='mindAttack'||sk.kind==='possess'||sk.kind==='ghostForm'||sk.kind==='gFear'||sk.kind==='sSpear'||sk.kind==='gnBless'||sk.kind==='gnVault'||sk.kind==='aPull'||sk.kind==='aRage'||sk.kind==='mSword'||sk.kind==='pNova'||sk.kind==='gRage'||sk.kind==='wJudge'||sk.kind==='tRewind'||sk.kind==='tStop') ok=plan.fire;
+  if(sk.kind==='aWake'||sk.kind==='windRoll'||sk.kind==='calm'||sk.kind==='fortify'||sk.kind==='stealth'||sk.kind==='voidAwake'||sk.kind==='shadowStep'||sk.kind==='rFly'||sk.kind==='spiritWorld'||sk.kind==='research'||sk.kind==='mindAttack'||sk.kind==='possess'||sk.kind==='ghostForm'||sk.kind==='gFear'||sk.kind==='sSpear'||sk.kind==='gnBless'||sk.kind==='gnVault'||sk.kind==='aPull'||sk.kind==='aRage'||sk.kind==='mSword'||sk.kind==='pNova'||sk.kind==='gRage'||sk.kind==='wJudge'||sk.kind==='tRewind'||sk.kind==='tGift'||sk.kind==='tStop') ok=plan.fire;
   if(sk.kind==='mindAttack') ok = ok && !!(t && !t.dead);
   if(ok && plan.los && !losClearP(u.x,u.y,tx,ty)) ok=false;
   if(!ok){ A.delay=0; return; }
@@ -4337,6 +4359,7 @@ function aiUpdate(u,dt){
   if(sk.kind==='wJudge'){ const t2=wjAny(u,sk); if(t2){ ax=t2.x; ay=t2.y; } }
   if(sk.kind==='tJudge'||sk.kind==='sTele'){ ax=tx; ay=ty; }   // 크로노 시간의 벌: 대상 지정 · 스케일 순간 이동: 상대 위로
   if(sk.kind==='sExpand'){ ax=u.x+dx*0.25; ay=u.y+dy*0.25; }   // 공간 팽창: 내 앞에서 밀어냄
+  if(sk.kind==='tGift'){ ax=u.x; ay=u.y; }   // 시간의 선물: 내 자리 (팀 모드면 아군이 모인 쪽이 좋지만 우선 나)
   if(sk.kind==='possess'){ const t2=aiPossTarget(u,sk); if(t2){ ax=t2.x; ay=t2.y; } }
   if(sk.kind==='aBlink'){ const k=Math.min(sk.range,d0+15)/d0; ax=u.x+dx*k; ay=u.y+dy*k; }   // 강화 이동: 상대를 지나 조금 뒤로   // 바람 구르기: 상대 반대쪽으로
   if(sk.kind==='totem'||sk.kind==='rTurret'){ const k=Math.min(0.5, 55/d0); ax=u.x+dx*k; ay=u.y+dy*k; }   // 신전: 나와 상대 사이
@@ -5279,6 +5302,7 @@ function drawAimHint(p,PX,PY,sx,sy){
     ctx.restore(); ctx.save(); const t=wjTarget(p,atk);
     if(t){ ctx.setLineDash([]); ctx.beginPath(); ctx.arc(sx(t.x),sy(t.y)-(t.z||0)*S,atk.r*S,0,Math.PI*2); ctx.fill(); ctx.stroke(); } }
   else if(K==='tFlow'){ const L=aimClip(p,ang,atk.range,atk.size/2,true); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(L*S,0); ctx.stroke(); ctx.beginPath(); ctx.arc(L*S,0,atk.size/2*S,0,Math.PI*2); ctx.stroke(); }   // 시간의 흐름: 곧은 줄
+  else if(K==='tGift'){ const L=Math.min(dist,atk.range)*S, R=atk.r*S; ctx.setLineDash([3,4]); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.max(0,L-R),0); ctx.stroke(); if(ready) ctx.setLineDash([]); ctx.beginPath(); ctx.arc(L,0,R,0,Math.PI*2); ctx.fill(); ctx.stroke(); }
   else if(K==='tRewind'){ ctx.setLineDash([3,4]); ctx.beginPath(); ctx.arc(0,0,12*S,0,Math.PI*2); ctx.fill(); ctx.stroke(); }
   else if(K==='tStop'){ ctx.beginPath(); ctx.arc(0,0,atk.r*S,0,Math.PI*2); ctx.fill(); ctx.stroke(); }
   else if(K==='tJudge'){ ctx.setLineDash([4,6]); ctx.beginPath(); ctx.arc(0,0,atk.range*S,0,Math.PI*2); ctx.stroke(); if(!ready) ctx.setLineDash([5,5]); else ctx.setLineDash([]);
@@ -5757,7 +5781,7 @@ const STICK_STYLE={
   chrono:{hair:'#f6edd2', hairDk:'#b9a67a', hairLong:true, hairLen:0.35, hat:{brim:'#16171c', crown:'#1d1f26', band:'#e3b23c'}, robe:'#f7f3e6', robeDk:'#b9a36a', robeLong:true, robeTop:'#e3b23c', robeTopDk:'#8a6a1a', collar:'#2f5fbf',
     sleeve:'#f7f3e6', sleeveDk:'#b9a36a', sleeveFull:true, armW:2.0, bands:{L:[[1.75,'#e3b23c']], R:[[1.75,'#e3b23c']]}, cape:'#2f5fbf', capeDk:'#142a5c', capeLong:true,
     weapon:'staff', staffLen:2.45, staffShaft:'#e3b23c', staffShaftDk:'#7a5a12', staffStripe:'#2f5fbf', staffGlow:'255,214,110', clockOrb:true, orb:'#fffaf0', orbHi:'#ffffff', orbGlow:'255,214,110', barH:2.9,
-    point:{tFlow:1, tJudge:1}, raise:{tStop:1, tRewind:1}, poses:{tFlow:1, tRewind:1, tStop:1, tJudge:1}, animMax:{tFlow:0.3, tRewind:0.45, tStop:0.5, tJudge:0.6}},
+    point:{tFlow:1, tJudge:1}, raise:{tStop:1, tRewind:1, tGift:1}, poses:{tFlow:1, tRewind:1, tGift:1, tStop:1, tJudge:1}, animMax:{tFlow:0.3, tRewind:0.45, tGift:0.45, tStop:0.5, tJudge:0.6}},
   scale:{hair:'#6b4fd6', hairDk:'#35227f', robe:'#2f6fd6', robeDk:'#1d2f8a', robeLong:true, robeTop:'#7b5cf0', robeTopDk:'#3a2690', collar:'#3fd6a0',
     sleeve:'#2f6fd6', sleeveDk:'#1d2f8a', sleeveFull:true, armW:2.0, bands:{L:[[1.75,'#3fd6a0']], R:[[1.75,'#3fd6a0']]}, cape:'#f6f8ff', capeDk:'#8f9cc8', capeLong:true, barH:2.4,
     poses:{sCut:1, sTele:1, sCompress:1, sExpand:1}, animMax:{sCut:0.25, sTele:0.3, sCompress:0.45, sExpand:0.45}},
