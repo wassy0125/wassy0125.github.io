@@ -477,7 +477,7 @@ body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 1.1-a</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 1.1-b</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -690,15 +690,15 @@ const CHARS = {
     ]
   },
   ninja: {
-    name:'닌자', color:'#e03a3a', outline:'#8f1d1d', hp:100, weight:90, size:10, speed:55, regen:10, weapon:'dagger',
+    name:'닌자', color:'#e03a3a', outline:'#8f1d1d', hp:90, weight:90, size:10, speed:55, regen:10, weapon:'dagger',
     counts:[3,3], rule:'ninja',
-    ruleText:'떨어진 단검은 직접 걸어가 닿아도 주워요. 단검을 쥔 뒤 2.5초가 지나야 던질 수 있어요. 던지고 0.2초 뒤부터 같은 버튼을 짧게 누르면 그림자 이동, 길게 눌렀다 떼면 돌아오는 단검.',
+    ruleText:'떨어진 단검은 직접 걸어가 닿아도 주워요. 단검을 쥔 뒤 2.5초가 지나야 던질 수 있어요. 던지고 1초 뒤부터 같은 버튼을 짧게 누르면 그림자 이동, 길게 눌렀다 떼면 돌아오는 단검.',
     skills:[
-      {kind:'fan', name:'단검 휘두르기', icon:'daggerSlash', dmg:12, r:20, angle:120, cd:0.8, fx:'ninja', bar:SK1, bare:{kind:'jab', name:'맨손 치기', icon:'fist', dmg:8, w:10, h:20},
+      {kind:'fan', name:'단검 휘두르기', icon:'daggerSlash', dmg:10, r:20, angle:120, cd:0.8, fx:'ninja', bar:SK1, bare:{kind:'jab', name:'맨손 치기', icon:'fist', dmg:8, w:10, h:20},
        short:'반지름 {r}, {angle}° 부채꼴, {dmg} 피해 (단검 없으면 맨손 치기: 세로 {bare.h} × 가로 {bare.w}, 가장 가까운 적 {bare.dmg})',
        desc:'단검을 휘둘러 앞쪽 반지름 {r}, 중심각 {angle}°의 부채꼴 안 모든 적에게 {dmg}의 피해를 줘요. 단검을 던져 손에 없을 때는 맨손 치기가 돼서, 세로 {bare.h} × 가로 {bare.w} 범위에서 가장 가까운 적 하나에게 {bare.dmg}의 피해를 줘요.'},
-      {kind:'throw', name:'단검 던지기', icon:'throwDagger', dmg:20, range:100, speed:120, size:10, cd:0.2, pickCd:2.5, bar:'#ffd23f',
-       step:{kind:'shadowStep', name:'그림자 이동', icon:'shadowStep', dmg:18, r:30, bar:'#b07cff'},
+      {kind:'throw', name:'단검 던지기', icon:'throwDagger', dmg:14, range:100, speed:180, size:10, cd:1, pickCd:2.5, bar:'#ffd23f',
+       step:{kind:'shadowStep', name:'그림자 이동', icon:'shadowStep', dmg:15, r:30, bar:'#b07cff'},
        ret:{kind:'daggerRet', name:'돌아오는 단검', icon:'daggerRet', dmg:12, speed:150, size:10, bar:'#ffd23f'},
        short:'최대 {range}, 속도 {speed}, {dmg} 피해 · 단검을 쥐고 {pickCd}초 뒤 던지기 가능 · 던지고 {cd}초 뒤: 짧게 = 그림자 이동(반지름 {step.r}, {step.dmg} 피해), 길게 = 돌아오는 단검(속도 {ret.speed}, 경로상 모든 적 {ret.dmg} 피해)',
        desc:'최대 {range} 거리의 조준 지점으로 단검을 던져요(속도 {speed}, 판정 지름 {size}). 적에게 맞으면 {dmg}의 피해를 주고 그 자리에 떨어지고, 안 맞으면 조준 지점에, 벽에 부딪히면 그 자리에 떨어져요. 단검을 손에 쥔 뒤(줍거나 불러와서) {pickCd}초가 지나야 다시 던질 수 있어요. 떨어진 단검은 직접 걸어가 닿으면 주워요. 던지고 {cd}초가 지나면 같은 버튼으로 단검을 불러올 수 있어요. 짧게 누르면 그림자 이동: 단검 위치로 순간이동해 단검을 줍고, 도착 지점 반지름 {step.r} 안의 모든 적에게 {step.dmg}의 피해를 줘요. 길게 눌렀다 떼면 돌아오는 단검: 단검이 속도 {ret.speed}로 닌자에게 날아오며 경로상의 모든 적에게 {ret.dmg}의 피해를 주고, 닌자에게 닿으면 손에 돌아와요.'}
@@ -756,7 +756,7 @@ const CHARS = {
     name:'카피 전사', color:'#f7f5ff', rainbow:true, bg:'conic-gradient(from 20deg,#ffffff,#ffd3df,#ffe6c8,#fff7c4,#d6f7d6,#cfeeff,#e2d9ff,#ffffff)', outline:'#9d98c9', dot:'#5b5490', hp:100, weight:100, size:10, speed:50, regen:10, upKey:'spaceS',
     counts:[3,1],
     skills:[
-      {kind:'ePunch', name:'에테르 펀치', icon:'ePunch', dmg:10, w:20, h:30, cd:0.5, bar:SK1,
+      {kind:'ePunch', name:'에테르 펀치', icon:'ePunch', dmg:10, w:20, h:30, cd:1, bar:SK1,
        short:'세로 {h} × 가로 {w}, {dmg} 피해',
        desc:'바라보는 방향 세로 {h} × 가로 {w} 범위 안의 모든 적에게 {dmg}의 피해를 줘요.'},
       {kind:'eLeap', name:'에테르 돌진', icon:'eLeap', dmg:15, range:80, speed:120, heightK:0, cd:5, bar:'#b48cff',
@@ -765,7 +765,7 @@ const CHARS = {
     ]
   },
   robot: {
-    name:'로봇', color:'#8d97a5', outline:'#4a525e', dot:'#46d9ff', hp:80, weight:85, size:10, speed:50, regen:6,
+    name:'로봇', color:'#8d97a5', outline:'#4a525e', dot:'#46d9ff', hp:85, weight:85, size:10, speed:50, regen:6,
     counts:[6,1,1],
     skills:[
       {kind:'rBurst', name:'에테르 탄환 발사', icon:'rBurst', dmg:7, w:5, len:8, speed:200, range:100, gap:0.2, cd:1.2, bar:SK1,
@@ -852,7 +852,7 @@ const CHARS = {
     ]
   },
   electro: {
-    name:'일렉트로', color:'#ffe14a', outline:'#2f6fd6', dot:'#1b2a4a', hp:90, weight:90, size:10, speed:50, regen:9,
+    name:'일렉트로', color:'#ffe14a', outline:'#2f6fd6', dot:'#1b2a4a', hp:85, weight:90, size:10, speed:50, regen:9,
     counts:[3,1,1],
     skills:[
       {kind:'eShock', name:'전기 공격', icon:'eShock', range:80, w:10, dmg:10, jump:60, gap:0.3, chains:3, shock:0.4, cd:1.1, bar:SK1,
@@ -934,7 +934,7 @@ const CHARS = {
     ]
   },
   genova: {
-    name:'봉술사', color:'#6fbf8e', outline:'#2f5d45', dot:'#ffffff', hp:95, weight:85, size:10, speed:55, regen:10,
+    name:'봉술사', color:'#6fbf8e', outline:'#2f5d45', dot:'#ffffff', hp:105, weight:85, size:10, speed:55, regen:10,
     counts:[6,1,1],
     skills:[
       {kind:'gnStaff', name:'봉 휘두르기', icon:'gnStaff', r:32, angle:160, dmg:11, ls:2, lsMax:6, cd:0.75, bar:SK1,
@@ -949,7 +949,7 @@ const CHARS = {
     ]
   },
   gasser: {
-    name:'독가스 분사자', color:'#3f6b3a', outline:'#6b4a2a', dot:'#b6ff7a', hp:125, weight:110, size:10, speed:50, regen:12,
+    name:'독가스 분사자', color:'#3f6b3a', outline:'#6b4a2a', dot:'#b6ff7a', hp:115, weight:110, size:10, speed:50, regen:12,
     counts:[6,1,1],
     skills:[
       {kind:'psSpray', name:'독가스 분사', icon:'psSpray', n:3, spread:45, speed:75, range:60, r0:6, r1:20, linger:0.4, dmg:11, heal:6, tick:0.5, cd:1.2, bar:SK1,
@@ -964,7 +964,7 @@ const CHARS = {
     ]
   },
   wninja: {
-    name:'바람 닌자', color:'#3f9d4a', outline:'#1f5e2a', dot:'#e6eef2', hp:120, weight:100, size:10, speed:55, regen:12,
+    name:'바람 닌자', color:'#3f9d4a', outline:'#1f5e2a', dot:'#e6eef2', hp:110, weight:100, size:10, speed:55, regen:12,
     counts:[6,1,1],
     skills:[
       {kind:'wSlash', name:'바람 검술', icon:'wSlash', r:30, angle:120, dmg:10, every:3, tr:12, tspeed:120, tdist:100, tdmg:8, air:1, cd:0.8, bar:SK1,
@@ -997,7 +997,7 @@ const CHARS = {
     ]
   },
   mel: {
-    name:'바다 여왕', color:'#3ea6c9', outline:'#f2d27a', dot:'#ffffff', hp:90, weight:80, size:10, speed:50, regen:10,
+    name:'바다 여왕', color:'#3ea6c9', outline:'#f2d27a', dot:'#ffffff', hp:95, weight:80, size:10, speed:50, regen:10,
     counts:[6,1,1],
     skills:[
       {kind:'mBubble', name:'물방울', icon:'mBubble', range:100, speed:160, size:7, dmg:12, splash:6, sr:15, cd:0.9, bar:SK1,
