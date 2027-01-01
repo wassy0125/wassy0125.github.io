@@ -481,7 +481,7 @@ body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 1.2-e</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 1.2-f</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -2887,7 +2887,7 @@ function drawTSGround(sx,sy,hid){
 function dirStar(x,y,r,col,al){ ctx.fillStyle=`rgba(${col},${al})`; ctx.beginPath(); ctx.moveTo(x,y-r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.quadraticCurveTo(x,y,x,y+r); ctx.quadraticCurveTo(x,y,x-r,y); ctx.quadraticCurveTo(x,y,x,y-r); ctx.fill(); }
 // 강화 캐릭터 오오라 (로봇·일렉트로·봉술사·모래자객): top=false 몸 뒤, true 몸 앞
 function drawEvoAura(sx,sy,hid,now,top){
-  for(const u of G.fighters){ const K=u.key; if(K!=='robotS'&&K!=='robotR'&&K!=='electroS'&&K!=='genovaS'&&K!=='sandS'&&K!=='ghostS') continue; if(u.dead||hid(u)||u.gInvis) continue;
+  for(const u of G.fighters){ const K=u.key; if(K!=='robotS'&&K!=='robotR'&&K!=='electroS'&&K!=='genovaS'&&K!=='sandS'&&K!=='ghostS'&&K!=='gasserS') continue; if(u.dead||hid(u)||u.gInvis) continue;
     const r=u.r*S, X=sx(u.x), YG=sy(u.y)+r*0.95, Y=YG-(u.z||0)*S, A=(inBush(u)||u.stealthT>0||u.ghostOn)?0.4:1, sd=(u.id&&u.id.charCodeAt?u.id.charCodeAt(u.id.length-1):0)*0.7; ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round';
     if(K==='robotS' && !top){ const RX=r*2.15, RY=r*0.92, pt=(a,m)=>[X+Math.cos(a)*RX*m,YG+Math.sin(a)*RY*m];   // 발밑의 회로 고리
       ctx.lineWidth=Math.max(1,r*0.11); for(let i=0;i<3;i++){ const a0=now*0.55+sd+i*Math.PI*2/3; ctx.strokeStyle=`rgba(120,222,255,${0.6*A})`; ctx.beginPath(); ctx.ellipse(X,YG,RX,RY,0,a0,a0+1.45); ctx.stroke();
@@ -2902,6 +2902,8 @@ function drawEvoAura(sx,sy,hid,now,top){
         if(tk%7<2){ const a=rn()*Math.PI*2, L=r*(1.5+rn()); bolt(X,Y-H*0.45,X+Math.cos(a)*L*1.2,Y-H*0.45+Math.sin(a)*L,tk%2?'110,170,255':'255,240,170',Math.max(1.2,r*0.13),0.85); } } }   // 가끔 튀는 전기
     else if(K==='genovaS'){ ctx.lineCap='butt'; for(let b=0;b<2;b++){ const ph=now*2.4+b*Math.PI+sd, N=26; for(let j=0;j<N;j++){ const t0=j/N, a0=ph+t0*Math.PI*2.1, a1=ph+(j+1)/N*Math.PI*2.1, md=Math.sin((a0+a1)/2); if((md>=0)!==top) continue;   // 몸을 감고 도는 바람 두 줄기
           const q=(t,a)=>{ const R2=r*(1.95-0.55*t); return [X+Math.cos(a)*R2,Y-r*0.2-t*r*4.3+Math.sin(a)*R2*0.34]; }, p0=q(t0,a0), p1=q((j+1)/N,a1), al=Math.sin(Math.min(1,(j+0.5)/N)*Math.PI)*0.6*A; ctx.strokeStyle=`rgba(${b?'215,240,255':'140,208,255'},${al})`; ctx.lineWidth=Math.max(1,r*(0.1+0.16*Math.sin((j+0.5)/N*Math.PI))); ctx.beginPath(); ctx.moveTo(p0[0],p0[1]); ctx.lineTo(p1[0],p1[1]); ctx.stroke(); } } }
+    else if(K==='gasserS'){ if(!top){ for(let i=0;i<8;i++){ const a=i*0.785+now*0.28*(i%2?1:-1)+sd, q=0.55+0.45*((i*0.37)%1), px=X+Math.cos(a)*r*1.7*q, py=YG+Math.sin(a)*r*0.7*q, rr=r*(0.85+0.15*Math.sin(now*1.6+i)); const g=ctx.createRadialGradient(px,py,0,px,py,rr); g.addColorStop(0,`rgba(${i%3===2?'120,76,160':'112,196,70'},${0.24*A})`); g.addColorStop(1,'rgba(112,196,70,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(px,py,rr,rr*0.6,0,0,Math.PI*2); ctx.fill(); } }   // 발밑의 옅은 초록 안개
+      for(let i=0;i<7;i++){ if((i%2===1)!==top) continue; const T=now*(0.42+0.05*(i%3))+i*0.29+sd, c=Math.floor(T), ph=T-c, b=sRnd(c*37+i*211)(), al=Math.sin(ph*Math.PI)*A, br=r*(0.11+0.09*((i*0.61)%1)), px=X+(b-0.5)*r*3+Math.sin(ph*7+i)*r*0.14, py=YG-ph*r*2.6; ctx.fillStyle=`rgba(170,240,110,${0.28*al})`; ctx.strokeStyle=`rgba(214,255,160,${0.85*al})`; ctx.lineWidth=Math.max(0.8,r*0.06); ctx.beginPath(); ctx.arc(px,py,br,0,Math.PI*2); ctx.fill(); ctx.stroke(); } }   // 떠오르는 거품
     else if(K==='ghostS'){ for(let i=0;i<3;i++){ const a=now*0.85+sd+i*Math.PI*2/3, dp=Math.sin(a); if((dp>=0)!==top) continue; const px=X+Math.cos(a)*r*2.3, py=Y-r*1.2+dp*r*0.8+Math.sin(now*2.2+i*2)*r*0.18, h=r*(1.15+0.14*dp);   // 몸 주위를 도는 도깨비불 3개
         const g=ctx.createRadialGradient(px,py-h*0.4,0,px,py-h*0.4,h*0.95); g.addColorStop(0,`rgba(150,92,240,${0.26*A})`); g.addColorStop(1,'rgba(150,92,240,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(px,py-h*0.4,h*0.95,0,Math.PI*2); ctx.fill(); wisp(px,py,h,now+i*2.1,A); } }
     else if(K==='sandS' && !top){ ctx.lineCap='butt'; for(let b=0;b<3;b++){ const N=16, a=-now*2.6+b*Math.PI*2/3+sd; for(let j=0;j<N;j++){ const f=j/N, a0=a+f*2.3, a1=a+(j+1)/N*2.3, R0=r*(2.25-1.25*f), R1=r*(2.25-1.25*(j+1)/N); ctx.strokeStyle=`rgba(${b===1?'250,222,160':'170,112,48'},${0.72*(1-f)*Math.min(1,f*5+0.25)*A})`; ctx.lineWidth=Math.max(1,r*0.24*(1-f*0.6));   // 발밑을 도는 모래 회오리
@@ -5472,12 +5474,19 @@ function render(){
     ctx.strokeStyle=`rgba(90,168,58,${0.8*k})`; ctx.lineWidth=2.5; ctx.setLineDash([7,5]); ctx.beginPath(); ctx.arc(X,Y,R,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
     ctx.strokeStyle=`rgba(255,255,255,${0.6*k})`; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(X,Y,R+3,-Math.PI/2,-Math.PI/2+Math.PI*2*(z.t/z.max)); ctx.stroke(); }
   for(const P2 of (G.gasSprays||[])){ const sk=P2.sk, end=sk.range/sk.speed+sk.linger, al=Math.min(1,(end-P2.t)/0.25), tn=performance.now()/1000;
+    const gS=P2.u&&P2.u.key==='gasserS';
     for(const c of P2.clouds){ const X=sx(c.x), Y=sy(c.y), R=c.r*S;
+      if(gS){ for(let i=0;i<5;i++){ const a=i*1.257+tn*1.5+c.ang, off=R*0.38; ctx.fillStyle=i%2?`rgba(124,62,176,${0.36*al})`:`rgba(62,150,44,${0.44*al})`; ctx.beginPath(); ctx.arc(X+Math.cos(a)*off,Y+Math.sin(a)*off*0.8,R*0.66,0,Math.PI*2); ctx.fill(); }   // Super: 진한 초록 + 보라 + 거품
+        ctx.fillStyle=`rgba(168,240,96,${0.34*al})`; ctx.beginPath(); ctx.arc(X,Y-R*0.1,R*0.45,0,Math.PI*2); ctx.fill();
+        for(let i=0;i<5;i++){ const ph=(tn*1.3+i*0.37+c.ang)%1, p2=ph<0?ph+1:ph, bx=X+Math.sin(i*2.4+tn*2)*R*0.55, by=Y+R*(0.5-1.1*p2), br=R*(0.07+0.05*(i%3)); ctx.strokeStyle=`rgba(226,255,180,${0.85*al*Math.sin(p2*Math.PI)})`; ctx.fillStyle=`rgba(190,255,120,${0.25*al*Math.sin(p2*Math.PI)})`; ctx.lineWidth=1.2; ctx.beginPath(); ctx.arc(bx,by,br,0,Math.PI*2); ctx.fill(); ctx.stroke(); } continue; }
       ctx.fillStyle=`rgba(130,210,80,${0.42*al})`; for(let i=0;i<4;i++){ const a=i*1.7+tn*1.5+c.ang, off=R*0.38; ctx.beginPath(); ctx.arc(X+Math.cos(a)*off,Y+Math.sin(a)*off*0.8,R*0.68,0,Math.PI*2); ctx.fill(); }
       ctx.fillStyle=`rgba(190,250,140,${0.35*al})`; ctx.beginPath(); ctx.arc(X,Y-R*0.1,R*0.5,0,Math.PI*2); ctx.fill(); } }
   const ropeL=(x1,y1,x2,y2,col)=>{ const mx=(x1+x2)/2, my=(y1+y2)/2+Math.min(14,Math.hypot(x2-x1,y2-y1)*0.12); ctx.strokeStyle='rgba(20,30,15,0.55)'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(x1,y1); ctx.quadraticCurveTo(mx,my,x2,y2); ctx.stroke(); ctx.strokeStyle=col; ctx.lineWidth=2.2; ctx.setLineDash([5,3]); ctx.lineDashOffset=-performance.now()/40; ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset=0; };
-  for(const S3 of (G.gasShots||[])){ const u=S3.u; if(!u) continue; ropeL(sx(u.x),sy(u.y)-(u.z||0)*S,sx(S3.x),sy(S3.y),'rgba(170,235,110,0.95)'); ctx.fillStyle='#cfe8c0'; ctx.beginPath(); ctx.arc(sx(S3.x),sy(S3.y),2.5,0,Math.PI*2); ctx.fill(); }
-  for(const L of (G.gasLinks||[])){ const u=L.u, t=L.t; if(!u||!t) continue; ropeL(sx(u.x),sy(u.y)-(u.z||0)*S,sx(t.x),sy(t.y)-(t.z||0)*S, L.foe?'rgba(150,230,70,0.95)':'rgba(140,255,190,0.95)');
+  const ropeS=(x1,y1,x2,y2,foe)=>{ const D=Math.hypot(x2-x1,y2-y1), mx=(x1+x2)/2, my=(y1+y2)/2+Math.min(14,D*0.12), tn=performance.now()/1000, pt=q=>[(1-q)*(1-q)*x1+2*q*(1-q)*mx+q*q*x2,(1-q)*(1-q)*y1+2*q*(1-q)*my+q*q*y2]; ctx.save(); ctx.lineCap='round';   // Super: 독이 흐르는 호스
+    for(const [c,w] of [['rgba(24,34,16,0.8)',6.5],['rgba(86,54,120,0.95)',4.6],[foe?'rgba(150,240,70,0.9)':'rgba(130,255,190,0.9)',2]]){ ctx.strokeStyle=c; ctx.lineWidth=w; ctx.beginPath(); ctx.moveTo(x1,y1); ctx.quadraticCurveTo(mx,my,x2,y2); ctx.stroke(); }
+    const n=Math.max(2,Math.round(D/18)); for(let i=0;i<n;i++){ const q=((i/n+tn*0.9)%1), [px,py]=pt(q); ctx.fillStyle=foe?'rgba(186,255,90,0.95)':'rgba(176,255,214,0.95)'; ctx.beginPath(); ctx.arc(px,py,3.3+0.6*Math.sin(tn*9+i),0,Math.PI*2); ctx.fill(); ctx.fillStyle='rgba(255,255,255,0.75)'; ctx.beginPath(); ctx.arc(px-0.9,py-0.9,1,0,Math.PI*2); ctx.fill(); } ctx.restore(); };
+  for(const S3 of (G.gasShots||[])){ const u=S3.u; if(!u) continue; if(u.key==='gasserS') ropeS(sx(u.x),sy(u.y)-(u.z||0)*S,sx(S3.x),sy(S3.y),true); else ropeL(sx(u.x),sy(u.y)-(u.z||0)*S,sx(S3.x),sy(S3.y),'rgba(170,235,110,0.95)'); ctx.fillStyle='#cfe8c0'; ctx.beginPath(); ctx.arc(sx(S3.x),sy(S3.y),2.5,0,Math.PI*2); ctx.fill(); }
+  for(const L of (G.gasLinks||[])){ const u=L.u, t=L.t; if(!u||!t) continue; if(u.key==='gasserS') ropeS(sx(u.x),sy(u.y)-(u.z||0)*S,sx(t.x),sy(t.y)-(t.z||0)*S,L.foe); else ropeL(sx(u.x),sy(u.y)-(u.z||0)*S,sx(t.x),sy(t.y)-(t.z||0)*S, L.foe?'rgba(150,230,70,0.95)':'rgba(140,255,190,0.95)');
     ctx.strokeStyle=L.foe?'rgba(150,230,70,0.8)':'rgba(140,255,190,0.8)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(sx(t.x),sy(t.y)-(t.z||0)*S,t.r*S+3,0,Math.PI*2); ctx.stroke(); }
   // 나무 정령 숲의 장막
   for(const f of (G.forests||[])){ const k=Math.min(1,f.t/0.4), X=sx(f.x), Y=sy(f.y), R=f.r*S;
@@ -6537,7 +6546,7 @@ STICK_STYLE.robotS=Object.assign({},STICK_STYLE.robot,{seam:'130,225,255', armor
 STICK_STYLE.robotR=Object.assign({},STICK_STYLE.robot,{ink:'#eef1f6', inkEdge:'#5b6470', headFill:'#dfe4eb', seam:'255,150,60', armor:{col:'#f7f9fc', dk:'#5b6470', full:true}, modGlow:'#ffa04a', barH:2.2});   // 흰 장갑 + 주황 빛
 STICK_STYLE.electroS=Object.assign({},STICK_STYLE.electro,{hairLong:false, spiky:true, spikeLen:0.72, boltMark:'#2f7bff', boltDk:'#123c8c', bands:{L:[[0.25,'#2f7bff'],[1.1,'#2f7bff'],[1.8,'#2f7bff']], R:[[0.25,'#2f7bff'],[1.1,'#2f7bff'],[1.8,'#2f7bff']], leg:[[1.05,'#2f7bff'],[1.72,'#2f7bff']]}, barH:2.35});   // 위로 솟은 머리 + 파란 번개 무늬
 STICK_STYLE.genovaS=Object.assign({},STICK_STYLE.genova,{staffTips:'#f2c230', staffTipsDk:'#8a5f0a', belt:'#8fd0ff', beltDk:'#2f78c0', sash:'#8fd0ff', sashDk:'#2f78c0'});   // 금장식 봉 + 하늘색 허리띠
-STICK_STYLE.gasserS=STICK_STYLE.gasser;
+STICK_STYLE.gasserS=Object.assign({},STICK_STYLE.gasser,{gasMask:{plate:'#3d423c', rim:'#1b1d1a', lens:'#c4ff4e', filter:'#5a6058'}, eyeGlow:'204,255,92', backTanks:{col:'#55723a', hi:'#8fb45a', dk:'#1f2a16', glow:'150,255,80'}, barH:2.25});   // 등에 큰 가스통 2개 + 연두색으로 빛나는 방독면 눈
 STICK_STYLE.ghostS=Object.assign({},STICK_STYLE.ghost,{sup:true, barH:2.75});   // 도깨비불 왕관 + 길게 갈라진 끝자락
 STICK_STYLE.sandS=Object.assign({},STICK_STYLE.sand,{cape:'#b02320', capeDk:'#5a0f10', eyeGlow:'255,150,50'});   // 짧은 붉은 망토 + 주황 눈빛
 STICK_STYLE.ninjaS=STICK_STYLE.ninja;   // Super 닌자: 모습은 그대로, 붉은 오오라만 더함
@@ -6868,6 +6877,7 @@ function drawStick(u,x,y,r,face,hit){
     segs.push({halo:hp, z:P(hc).z-0.006}); }
   if(ST.ruff){ const rc={a:sh.a-0.02,b:0,c:sh.c+0.06}, puffs=[]; for(let i=0;i<12;i++){ const t=i/12*Math.PI*2, q=P({a:rc.a+Math.cos(t)*0.22,b:Math.sin(t)*0.27,c:rc.c+0.03*Math.sin(t*3)}); puffs.push(q); }   // 광대 주름 깃
     puffs.sort((A2,B2)=>A2.z-B2.z); segs.push({ruff:puffs, z:segs.find(g=>g.head).z+0.001}); }
+  if(ST.backTanks) for(const sg of [-1,1]){ const t0=P({a:hipC.a-0.34,b:sg*0.21,c:hipC.c+0.06}), t1=P({a:sh.a-0.36,b:sg*0.21,c:sh.c+0.16}); segs.push({gtank:[t0,t1], z:P({a:(hipC.a+sh.a)/2-0.35,b:sg*0.21,c:0}).z}); }   // 등에 멘 가스통 2개
   if(ST.topKnot){ const kn=add(head,{a:-0.42,b:0,c:0.28},1); segs.push({knot:P(kn), z:P(kn).z-0.004}); }   // 묶은 머리 매듭
   if(ST.hairLong){ // 장발: 뒤통수에서 등 가운데까지
     const bk={a:-1,b:0,c:0}, sw=Math.sin(ph)*0.04*w+(dash?-0.15:0);
@@ -6973,6 +6983,9 @@ function drawStick(u,x,y,r,face,hit){
       if(M.poly){ ctx.fillStyle=M.fill; ctx.beginPath(); M.poly.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.closePath(); ctx.fill(); ctx.stroke(); }
       if(M.ring){ for(const [c,wd] of [['#4a525e',lw*0.75],[mc('#9fd0ff'),lw*0.35]]){ ctx.strokeStyle=c; ctx.lineWidth=wd; ctx.beginPath(); M.ring.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.closePath(); ctx.stroke(); } }
       for(const [q,r0,c,rim] of M.dots){ ctx.fillStyle=mc(c); ctx.beginPath(); ctx.arc(q.x,q.y,r0*d,0,Math.PI*2); ctx.fill(); if(rim){ ctx.strokeStyle=mc('#8fdcff'); ctx.stroke(); } } continue; }
+    if(g.gtank){ const [t0,t1]=g.gtank, T=ST.backTanks, dx=t1.x-t0.x, dy=t1.y-t0.y, L=Math.hypot(dx,dy)||1, w2=d*0.34, at=q=>[t0.x+dx*q,t0.y+dy*q], ln=(a,b,c,wd)=>{ ctx.strokeStyle=c; ctx.lineWidth=wd; ctx.beginPath(); ctx.moveTo(...at(a)); ctx.lineTo(...at(b)); ctx.stroke(); }; ctx.lineCap='round';
+      ln(0,1,T.dk,w2+lw*0.7); ln(0,1,T.col,w2); ctx.lineCap='butt'; const gp=0.5+0.15*Math.sin(now*3); ln(0.2,0.78,`rgba(${T.glow},${hit>0?0.2:gp})`,w2*0.5); ln(0.2,0.2+0.58*(0.5+0.08*Math.sin(now*2)),'rgba(226,255,190,0.55)',w2*0.26); ln(0.05,0.14,T.dk,w2); ln(0.84,0.93,T.dk,w2);   // 초록 액체가 보이는 창 + 띠
+      const c1=at(1.0+0.16*d/L); ctx.fillStyle=T.hi; ctx.strokeStyle=T.dk; ctx.lineWidth=Math.max(1,lw*0.35); ctx.beginPath(); ctx.arc(c1[0],c1[1],d*0.085,0,Math.PI*2); ctx.fill(); ctx.stroke(); continue; }
     if(g.sash){ ctx.lineCap='round'; ctx.lineJoin='round'; for(const pts of g.sash) for(const [c,wd] of [[ST.sashDk,lw*1.25],[ST.sash,lw*0.8]]){ ctx.strokeStyle=c; ctx.lineWidth=wd; ctx.beginPath(); pts.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.stroke(); } continue; }   // 허리에서 날리는 띠
     if(g.ruff){ for(const q of g.ruff){ ctx.fillStyle=ST.ruff; ctx.strokeStyle=ST.ruffDk; ctx.lineWidth=Math.max(1,lw*0.35); ctx.beginPath(); ctx.arc(q.x,q.y,d*0.12,0,Math.PI*2); ctx.fill(); ctx.stroke(); } continue; }
     if(g.knot){ ctx.fillStyle=ST.hair; ctx.strokeStyle=ST.hairDk; ctx.lineWidth=Math.max(1,lw*0.45); ctx.beginPath(); ctx.arc(g.knot.x,g.knot.y,d*0.17,0,Math.PI*2); ctx.fill(); ctx.stroke(); continue; }
