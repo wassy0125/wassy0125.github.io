@@ -477,7 +477,7 @@ body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 1.1-k</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 1.1-l</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -6245,7 +6245,7 @@ const STICK_STYLE={
   sandream:{nemes:true, hair:'#e2b86b', hairDk:'#8a6a2a', stripe:'#2f6fd6', capOff:[0.36,0.3], robe:'#dcb76e', robeDk:'#8a6a2a', obi:'#2f6fd6', robeTop:'#e8c886', robeTopDk:'#8a6a2a', collar:'#2f6fd6', sleeve:'#dcb76e', sleeveDk:'#8a6a2a', sleeveFull:true, armW:2.0,
     bands:{L:[[1.75,'#2f6fd6']], R:[[1.75,'#2f6fd6']]}, sandDust:true, weapon:'staff', staffShaft:'#c9a25a', staffShaftDk:'#6e5320', staffStripe:'#2f6fd6', orb:'#e2b86b', orbHi:'#fff2cc', orbGlow:'240,200,110', orbSand:true, barH:2.7,
     point:{sSpear:1, sSoldier:1}, raise:{sTornado:1}, poses:{sSpear:1, sSoldier:1, sTornado:1}, animMax:{sSpear:0.32, sSoldier:0.35, sTornado:0.45}},
-  ghost:{ghostForm:true, eye:'#43337e', animMax:{gOrb:0.34,gFear:0.7,gForm:0.35}},
+  ghost:{ghostForm:true, animMax:{gOrb:0.34,gFear:0.7,gForm:0.35}},
   raito:{ink:'#cdd3db', inkEdge:'#5f6670', hair:'#8f959e', hairDk:'#555b64', glasses:'#2f6fd6', weapon:'crescent', swing:'lSword', trailCol:'140,200,255',
     noFist:{lSword:1, lMeteor:1, lDash:1}, poses:{lSword:1, lMeteor:1, lDash:1}, animMax:{lSword:0.28, lMeteor:1.15, lDash:0.3}},
   electro:{hair:'#ffd23a', hairDk:'#b8901a', hairLong:true, hairLen:0.35, shirt:'#f7f8fa', shirtDk:'#b9c0ca', sleeve:'#f7f8fa', sleeveDk:'#b9c0ca', shorts:'#f7f8fa', shortsDk:'#b9c0ca', sleeveFrac:2, legFrac:1.8, armW:1.9, legW:2.1, slim:1.0,
@@ -7011,7 +7011,7 @@ function drawGhostForm(u,x,y,r,face,hit){   // 고스트: 하얀색·연보라�
   for(const [o,l] of [[-0.3,0.62],[0.05,0.78],[0.34,0.66]]){ const i0=5, i1=Math.round(14*l), m=i=>[L[i][0]+(Q[i][0]-L[i][0])*(0.5+o*0.9),L[i][1]]; ctx.strokeStyle=`rgba(${edge},0.28)`; ctx.lineWidth=lw*0.6; ctx.beginPath(); ctx.moveTo(...m(i0)); ctx.lineTo(...m(i1)); ctx.stroke(); }   // 옷자락 주름
   // 머리
   const hg=ctx.createRadialGradient(hd.x-HR*0.25,hd.y-HR*0.3,HR*0.1,hd.x,hd.y,HR); hg.addColorStop(0,white); hg.addColorStop(0.7,red?'#ffe3e3':'#f7f3ff'); hg.addColorStop(1,red?'#ffd0d0':'#e9dfff'); ctx.fillStyle=hg; ctx.strokeStyle=`rgba(${edge},1)`; ctx.lineWidth=lw; for(const q of tips){ q(); ctx.stroke(); } ctx.beginPath(); ctx.arc(hd.x,hd.y,HR,0,Math.PI*2); ctx.stroke(); ctx.fillStyle=red?'#ffe3e3':'#f3edff'; for(const q of tips){ q(); ctx.fill(); } ctx.fillStyle=hg; ctx.beginPath(); ctx.arc(hd.x,hd.y,HR,0,Math.PI*2); ctx.fill();
-  const fx=hd.x+cf*HR*0.42, fy=hd.y+sf*HR*0.26+HR*0.06; if(sf>-0.55){ ctx.save(); ctx.beginPath(); ctx.arc(hd.x,hd.y,HR*0.97,0,Math.PI*2); ctx.clip(); wraithFace(fx,fy,HR*0.92,Math.max(0.18+0.06*Math.sin(now*2),scare,shoot*0.6),0.96); ctx.restore(); }
+  // 얼굴은 비워 둠 (눈·입 없음)
   arm(near);
   ctx.restore(); }
 function convexHull(ps){ const p2=ps.slice().sort((A,B)=>A.x-B.x||A.y-B.y), cr=(o,a,b)=>(a.x-o.x)*(b.y-o.y)-(a.y-o.y)*(b.x-o.x), lo=[], up=[];
