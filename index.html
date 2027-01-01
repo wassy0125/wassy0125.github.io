@@ -477,7 +477,7 @@ body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 1.1-q</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 1.1-r</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -903,10 +903,10 @@ const CHARS = {
       {kind:'sWind', name:'모래 바람', icon:'sWind', w:50, speed:150, range:100, dmg:9, cd:1, bar:SK1,
        short:'조준 방향으로 너비 {w} 모래 바람(속도 {speed}, 거리 {range}): 닿는 모든 적 {dmg} 피해',
        desc:'조준 방향으로 너비 {w}의 모래 바람을 속도 {speed}로 {range}만큼 날려요. 닿는 모든 적에게 {dmg}의 피해를 줘요.'},
-      {kind:'sSoldier', name:'모래병사 소환', icon:'sSoldier', n:2, front:20, gap:30, dur:8, size:10, weight:100, hp:80, speed:65, cd:15, bar:'#e2b86b',
+      {kind:'sSoldier', name:'모래병사 소환', icon:'sSoldier', n:1, front:20, gap:30, dur:8, size:10, weight:100, hp:80, speed:65, cd:15, bar:'#e2b86b',
        spear:{kind:'sSpear', name:'모래병사 조종', icon:'sSpear', w:10, h:35, dmg:9, cd:1, bar:'#e2b86b'},
-       short:'조준 방향 {front} 앞에 모래병사 {n}명(사이 {gap}, 체력 {hp}, {dur}초) · 병사가 있는 동안 이 버튼을 끌면 그 방향으로 함께 이동(속도 {speed}), 떼면 함께 창 찌르기(가로 {spear.w} × 세로 {spear.h}, {spear.dmg} 피해, {spear.cd}초마다)',
-       desc:'조준 방향으로 {front} 앞을 가운데로 해서 모래병사 {n}명이 양옆에 나란히 나타나요(둘 사이 {gap}). 병사는 크기 {size}, 무게 {weight}, 체력 {hp}이고, {dur}초가 지나면 저절로 사라져요. 적에게 맞을 수 있고, 기절이나 둔화 같은 상태이상에도 걸려요. 병사가 있는 동안 이 버튼은 조종 버튼이 돼요. 누른 채 끌면 그 방향으로 병사들이 함께 속도 {speed}로 움직이고, 떼는 순간 함께 그 방향으로 창을 찔러 가로 {spear.w} × 세로 {spear.h} 안의 모든 적에게 {spear.dmg}의 피해를 줘요(병사마다 따로 맞아요). 창은 {spear.cd}초마다 찌를 수 있어요. 끌지 않고 짧게 누르면 병사들에게서 가장 가까운 적 쪽으로 찔러요.'},
+       short:'조준 방향 {front} 앞에 모래병사 {n}명(체력 {hp}, {dur}초) · 병사가 있는 동안 이 버튼을 끌면 그 방향으로 이동(속도 {speed}), 떼면 창 찌르기(가로 {spear.w} × 세로 {spear.h}, {spear.dmg} 피해, {spear.cd}초마다)',
+       desc:'조준 방향으로 {front} 앞에 모래병사 {n}명이 나타나요. 병사는 크기 {size}, 무게 {weight}, 체력 {hp}이고, {dur}초가 지나면 저절로 사라져요. 적에게 맞을 수 있고, 기절이나 둔화 같은 상태이상에도 걸려요. 병사가 있는 동안 이 버튼은 조종 버튼이 돼요. 누른 채 끌면 그 방향으로 병사가 속도 {speed}로 움직이고, 떼는 순간 그 방향으로 창을 찔러 가로 {spear.w} × 세로 {spear.h} 안의 모든 적에게 {spear.dmg}의 피해를 줘요. 창은 {spear.cd}초마다 찌를 수 있어요. 끌지 않고 짧게 누르면 병사에게서 가장 가까운 적 쪽으로 찔러요.'},
       {kind:'sTornado', name:'토네이도', icon:'sTornado', range:80, r:60, dps:5, dur:2, eye:0.3, pullSpd:30, cd:14, bar:'#c9a25a',
        short:'조준 지점(최대 {range})에 모래폭풍의 눈 → {eye}초 뒤 반지름 {r} 토네이도 {dur}초: 안의 적 1초마다 {dps} 피해 + 가운데로 끌어당김(가벼울수록 빨리)',
        desc:'조준 지점(최대 거리 {range})에 모래폭풍의 눈이 생기고, {eye}초 뒤 반지름 {r}의 토네이도가 일어나 {dur}초 동안 이어져요. 안에 있는 모든 적에게 1초마다 {dps}의 피해를 주고 가운데로 끌어당겨요. 끌려가는 속도는 무게 100 기준 초당 {pullSpd}이라 가장자리에서 가운데까지 딱 {dur}초가 걸려요. 가벼울수록 빠르고, 무거우면 가운데까지 안 끌려갈 수 있어요(무게에 반비례).'}
