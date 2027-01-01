@@ -477,7 +477,7 @@ body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 1.1-l</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 1.1-m</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -625,18 +625,18 @@ const CHARS = {
   aqua: {
     name:'수중전사', color:'#7cc6ea', hp:130, weight:120, size:10, speed:55, regen:14, weapon:'glaive',
     counts:[8,1,1],
-    passive:{kind:'fluid', name:'유체화', icon:'fluid', dur:4, spd:0.2, red:0.15,
+    passive:{kind:'fluid', name:'유체화', icon:'fluid', dur:2, spd:0.2, red:0.15,
      short:'스킬을 쓰면 그 즉시부터 {dur}초간 유체화: 이동속도 +{spd*100}%, 받는 피해 -{red*100}%',
      desc:'어떤 스킬이든 쓰는 순간부터 {dur}초 동안 유체화 상태가 돼요. 유체화 중에는 이동속도가 {spd*100}% 빨라지고 받는 피해가 {red*100}% 줄어요. 유체화 중에 스킬을 또 쓰면 시간이 다시 {dur}초로 채워져요.'},
     skills:[
-      {kind:'fan', name:'언월도 공격', icon:'waterSlash', dmg:12, r:32, angle:150, cd:0.8, fx:'water', bar:SK1,
+      {kind:'fan', name:'언월도 공격', icon:'waterSlash', dmg:14, r:32, angle:150, cd:1, fx:'water', bar:SK1,
        short:'반지름 {r}, {angle}° 부채꼴, {dmg} 피해',
        desc:'언월도를 휘둘러 앞쪽 반지름 {r}, 중심각 {angle}°의 부채꼴 안 모든 적에게 {dmg}의 피해를 줘요.'},
-      {kind:'aChain', name:'사슬과 낫', icon:'aChain', range:70, speed:200, size:6, len:10, dmg:12, window:1, cd:14, bar:'#4fb3ff',
+      {kind:'aChain', name:'사슬과 낫', icon:'aChain', range:100, speed:200, size:6, len:10, dmg:10, window:3, cd:14, bar:'#4fb3ff',
        recast:{kind:'aPull', name:'사슬과 낫 (끌어오기)', icon:'aChain', speed:140, cd:0, bar:'#4fb3ff'},
        short:'사슬 달린 낫을 {range}까지 던짐(속도 {speed}), 처음 맞은 적 {dmg} 피해 · {window}초 안에 다시 쓰면 그 적을 나에게 끌어옴(속도 {recast.speed})',
        desc:'사슬 달린 낫을 조준 방향으로 속도 {speed}로 {range}만큼 던져요. 처음 맞은 적에게 {dmg}의 피해를 줘요. 맞힌 뒤 {window}초 안에 한 번 더 쓰면(쿨타임 없음) 그 적을 속도 {recast.speed}로 내 앞까지 끌어와요.'},
-      {kind:'aRage', name:'바다의 분노', icon:'aRage', dist:80, T:1, wr:40, tick:0.25, tdmg:4, pull:30, br:20, bdmg:14, cd:18, bar:'#2f7fd1',
+      {kind:'aRage', name:'바다의 분노', icon:'aRage', dist:100, T:1, wr:50, tick:0.25, tdmg:4, pull:30, br:30, bdmg:12, cd:18, bar:'#2f7fd1',
        short:'조준 방향으로 {dist} 이동({T}초, 소용돌이 아래로 무적) · 중간 지점에 지름 {wr*2} 소용돌이: {T}초 동안 끌어당기며 {tick}초마다 {tdmg} 피해(4번) → 끝나면 중심 {br} 안 번개 {bdmg} 피해',
        desc:'조준 방향으로 {dist}만큼 {T}초 동안 이동해요. 가는 길의 중간 지점에 지름 {wr*2}의 파도 소용돌이가 생겨, {T}초 동안 안의 적을 천천히 가운데로 끌어당기며 {tick}초마다 {tdmg}의 피해를 줘요(모두 4번). {T}초가 지나면 소용돌이 중심에서 {br} 안의 적에게 번개가 내리쳐 {bdmg}의 피해를 줘요. 이동하는 {T}초 동안 수중전사는 소용돌이 아래로 잠겨 무적이고, 벽도 지나가요.'}
     ]
@@ -949,10 +949,10 @@ const CHARS = {
     name:'독가스 분사자', color:'#3f6b3a', outline:'#6b4a2a', dot:'#b6ff7a', hp:115, weight:110, size:10, speed:50, regen:12,
     counts:[6,1,1],
     skills:[
-      {kind:'psSpray', name:'독가스 분사', icon:'psSpray', n:3, spread:45, speed:75, range:60, r0:6, r1:20, linger:0.4, dmg:11, heal:6, tick:0.5, cd:1.2, bar:SK1,
+      {kind:'psSpray', name:'독가스 분사', icon:'psSpray', n:3, spread:45, speed:75, range:60, r0:6, r1:20, linger:0.4, dmg:10, heal:6, tick:0.5, cd:1.2, bar:SK1,
        short:'구름 {n}개를 중심각 {spread}° 부채꼴로 뿜음(속도 {speed}, 거리 {range}, 반지름 {r0}→{r1}, 끝에서 {linger}초 머묾, 벽에 막힘) · 닿은 적 {tick}초마다 {dmg} 피해, 아군 {heal} 회복',
        desc:'기계에서 독가스 구름 {n}개를 중심각 {spread}°의 부채꼴로 나란히 뿜어요. 구름은 속도 {speed}로 {range}만큼 나아가며 반지름 {r0}에서 {r1}로 점점 커지고, 다 나아간 뒤 {linger}초 머물다 사라져요. 구름은 각각 벽에 막혀요. 한 번 뿜은 구름에 닿은 적은 {tick}초마다 {dmg}의 피해를 입고(구름 여러 개에 닿아도 한 번), 아군은 {heal}씩 회복해요.'},
-      {kind:'psLink', name:'연결', icon:'psLink', speed:200, range:80, hitDmg:6, dps:4, hps:4, dur:8, cd:12, bar:'#7bd34a',
+      {kind:'psLink', name:'연결', icon:'psLink', speed:200, range:120, hitDmg:3, dps:3, hps:4, dur:8, cd:12, bar:'#7bd34a',
        short:'줄을 {range}까지 속도 {speed}로 쏘아 처음 닿은 아군·적과 연결(적은 {hitDmg} 피해) · 아군 초당 {hps} 회복 / 적 초당 {dps} 피해 · 최대 {dur}초, {range}보다 멀어지면 끊김',
        desc:'줄을 조준 방향으로 속도 {speed}로 {range}까지 쏴요. 처음 닿은 아군이나 적과 줄로 연결돼요(적이면 닿을 때 {hitDmg}의 피해). 연결된 아군은 초당 {hps}씩 회복하고, 연결된 적은 초당 {dps}의 피해를 입어요. 연결은 최대 {dur}초 동안 이어지고, 서로 {range}보다 멀어지면 끊어져요.'},
       {kind:'psZone', name:'분사', icon:'psZone', r:80, dur:10, dps:3, hps:3, amp:0.2, cd:20, bar:'#5aa83a',
@@ -964,13 +964,13 @@ const CHARS = {
     name:'바람 닌자', color:'#3f9d4a', outline:'#1f5e2a', dot:'#e6eef2', hp:110, weight:100, size:10, speed:55, regen:12,
     counts:[6,1,1],
     skills:[
-      {kind:'wSlash', name:'바람 검술', icon:'wSlash', r:30, angle:120, dmg:10, every:3, tr:12, tspeed:120, tdist:100, tdmg:8, air:1, cd:0.8, bar:SK1,
+      {kind:'wSlash', name:'바람 검술', icon:'wSlash', r:30, angle:120, dmg:9, every:4, tr:12, tspeed:120, tdist:100, tdmg:9, air:0.5, cd:0.8, bar:SK1,
        short:'반지름 {r} {angle}° 부채꼴 안 모든 적 {dmg} 피해 · {every}번째마다 토네이도도 날림(반지름 {tr}, 속도 {tspeed}, 거리 {tdist}, 관통, 벽에 막힘, {tdmg} 피해 + {air}초 에어본)',
        desc:'검을 한 손으로 휘둘러 바라보는 방향 반지름 {r}, 중심각 {angle}°의 부채꼴 안의 모든 적에게 {dmg}의 피해를 줘요. {every}번째로 쓸 때마다 강화되어, 베면서 같은 방향으로 반지름 {tr}의 토네이도를 날려요. 토네이도는 속도 {tspeed}로 {tdist}만큼 날아가며 적을 관통하고 벽에 막혀요. 토네이도에 닿은 적은 {tdmg}의 피해를 입고 {air}초 동안 에어본돼요(한 적은 한 번만 맞음).'},
-      {kind:'wBolt', name:'번개 이동', icon:'wBolt', range:100, lr:15, ldmg:10, shock:0.4, sr:20, sdmg:10, delay:0.2, cd:14, bar:'#9fd8ff',
+      {kind:'wBolt', name:'번개 이동', icon:'wBolt', range:80, lr:15, ldmg:10, shock:0.2, sr:20, sdmg:10, delay:0.2, cd:14, bar:'#9fd8ff',
        short:'조준 방향 최대 {range}로 낙뢰와 함께 순간이동(벽 너머 가능) · 도착 지점 {lr} 안 적 {ldmg} 피해 + 감전 · {delay}초 뒤 360° 베기로 {sr} 안 적 {sdmg} 피해',
-       desc:'조준 방향으로 최대 {range}만큼 낙뢰와 함께 순간이동해요. 벽 너머로도 갈 수 있고, 벽 위를 고르면 가장 가까운 빈자리로 가요. 도착 지점 {lr} 안의 적은 낙뢰에 맞아 {ldmg}의 피해를 입고 감전돼요(0.4초 기절 + 시전 중인 스킬 끊김). {delay}초 뒤 도착 지점에서 검을 360° 휘둘러 {sr} 안의 적에게 {sdmg}의 피해를 줘요.'},
-      {kind:'wJudge', name:'바람의 심판', icon:'wJudge', range:140, behind:10, dmg:15, r:20, rdmg:10, lift:0.5, fall:0.2, cd:10, bar:'#c6f0ff',
+       desc:'조준 방향으로 최대 {range}만큼 낙뢰와 함께 순간이동해요. 벽 너머로도 갈 수 있고, 벽 위를 고르면 가장 가까운 빈자리로 가요. 도착 지점 {lr} 안의 적은 낙뢰에 맞아 {ldmg}의 피해를 입고 감전돼요({shock}초 기절 + 시전 중인 스킬 끊김). {delay}초 뒤 도착 지점에서 검을 360° 휘둘러 {sr} 안의 적에게 {sdmg}의 피해를 줘요.'},
+      {kind:'wJudge', name:'바람의 심판', icon:'wJudge', range:140, behind:10, dmg:15, r:20, rdmg:10, lift:0.5, fall:0.2, cd:14, bar:'#c6f0ff',
        short:'나에게서 {range} 안의 에어본된 적 중 가장 가까운 적에게 씀(없으면 못 씀) · 대상 뒤 {behind}로 순간이동해 함께 떠 있다가 {lift}초 뒤 같이 착지(마지막 {fall}초에 내려오며 벰) · 착지할 때 대상 {dmg} 피해 + 대상 주변 {r} 안 적(대상 포함) {rdmg} 피해',
        desc:'나에게서 {range} 안에 있는 에어본된 적 중 가장 가까운 적에게 자동으로 써요(없으면 쓸 수 없어요). 대상 뒤로 {behind}만큼 떨어진 곳에 순간이동해 함께 떠 있어요. 대상의 에어본이 얼마나 남았든 {lift}초 뒤에 닌자와 대상이 같이 착지해요. 두 손으로 검을 치켜든 채 떠 있다가 마지막 {fall}초에 대상과 같이 내려오며 내려쳐서, 땅에 닿는 순간 대상에게 {dmg}의 피해를 주고 대상 주변 {r} 안의 적(대상 포함)에게 {rdmg}의 피해를 줘요.'}
     ]
@@ -982,13 +982,13 @@ const CHARS = {
      short:'{still}초 동안 움직이지 않으면 뿌리를 내림: 받는 피해 -{red*100}%, 넉백 면역 (움직이면 풀림)',
      desc:'{still}초 동안 움직이지 않으면 뿌리를 내려요. 뿌리를 내린 동안 받는 피해가 {red*100}% 줄고 넉백되지 않아요. 걷거나 돌진·넉백 등으로 자리가 바뀌면 바로 풀려요(스킬은 써도 풀리지 않아요).'},
     skills:[
-      {kind:'dSlam', name:'가지 후려치기', icon:'dSlam', w:24, h:60, dmg:12, cd:1, bar:SK1,
+      {kind:'dSlam', name:'가지 후려치기', icon:'dSlam', w:24, h:60, dmg:8, cd:1, bar:SK1,
        short:'가로 {w} × 세로 {h} 안 모든 적 {dmg} 피해',
        desc:'굵은 가지로 바라보는 방향 가로 {w} × 세로 {h}의 직사각형 안의 모든 적을 후려쳐 {dmg}의 피해를 줘요.'},
       {kind:'dVine', name:'휘감는 덩굴', icon:'dVine', range:60, r:20, dur:2, cd:14, bar:'#3f7a3a',
        short:'조준 지점(최대 {range}) 반지름 {r} 안 모든 적을 {dur}초 동안 묶음(이동 불가)',
        desc:'조준 지점(최대 거리 {range})에서 덩굴이 솟아 반지름 {r} 안의 모든 적을 {dur}초 동안 묶어요. 묶인 적은 걸어서 움직일 수 없어요(스킬은 쓸 수 있어요).'},
-      {kind:'dForest', name:'숲의 장막', icon:'dForest', r:60, dur:5, heal:4, slow:0.3, cd:16, bar:'#7cc26a',
+      {kind:'dForest', name:'숲의 장막', icon:'dForest', r:75, dur:5, heal:4, slow:0.3, cd:16, bar:'#7cc26a',
        short:'{dur}초 동안 쓴 자리에 반지름 {r} 숲: 안의 아군(나 포함) 초당 {heal} 회복 + 수풀처럼 숨음 · 적 이동속도 -{slow*100}%',
        desc:'{dur}초 동안 지금 자리에 반지름 {r}의 숲을 펼쳐요(움직이지 않아요). 숲 안에 있는 아군(나 포함)은 초당 {heal}씩 회복하고 수풀에 들어간 것처럼 적에게 보이지 않아요(스킬을 쓰거나 맞으면 0.3초 동안, 적 캐릭터가 30 안에 오면 드러나요). 숲 안의 적은 숨을 수 없고 이동속도가 {slow*100}% 느려져요.'}
     ]
@@ -997,10 +997,10 @@ const CHARS = {
     name:'바다 여왕', color:'#3ea6c9', outline:'#f2d27a', dot:'#ffffff', hp:95, weight:80, size:10, speed:50, regen:10,
     counts:[6,1,1],
     skills:[
-      {kind:'mBubble', name:'물방울', icon:'mBubble', range:100, speed:160, size:7, dmg:12, splash:6, sr:15, cd:0.9, bar:SK1,
+      {kind:'mBubble', name:'물방울', icon:'mBubble', range:100, speed:160, size:7, dmg:12, splash:6, sr:15, cd:1, bar:SK1,
        short:'사거리 {range}, 속도 {speed} 물방울, 처음 맞은 적 {dmg} 피해 · 터지며 반지름 {sr} 안 다른 적 {splash} 피해',
        desc:'물방울을 사거리 {range}, 속도 {speed}로 쏴요. 처음 맞은 적에게 {dmg}의 피해를 주고, 터지면서 반지름 {sr} 안의 다른 적에게도 {splash}의 피해가 튀어요.'},
-      {kind:'mSword', name:'바다의 호위', icon:'mSword', range:60, pick:30, cdUp:0.1, red:0.1, cd:1, bar:'#f2d27a',
+      {kind:'mSword', name:'바다의 호위', icon:'mSword', range:80, pick:30, cdUp:0.1, red:0.2, cd:1, bar:'#f2d27a',
        short:'바다의 검을 나에게서 {range} 안의 지정한 아군(나 포함)에게 넘김 · 검을 가진 이는 쿨타임 -{cdUp*100}%, 받는 피해 -{red*100}%',
        desc:'바다 여왕은 바다의 검을 가지고 시작해요. 검을 가진 이는 쿨타임이 {cdUp*100}% 짧아지고 받는 피해가 {red*100}% 줄어요. 떼는 순간 포인터에서 {pick} 안의 가장 가까운 아군(나 포함, 나에게서 {range} 안)에게 검을 넘겨요. 검을 가진 아군이 쓰러지면 검은 바다 여왕에게 돌아와요.'},
       {kind:'mTide', name:'해일', icon:'mTide', w:60, range:120, speed:120, dmg:16, cd:16, bar:'#2f7fd1',
