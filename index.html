@@ -481,7 +481,7 @@ body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 1.2-h</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 1.2-i</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -980,8 +980,8 @@ const CHARS = {
     ]
   },
   drongk: {
-    name:'나무 정령', color:'#6b4f2a', outline:'#3f7a3a', dot:'#b8f28c', hp:150, weight:160, size:10, speed:50, regen:12,
-    counts:[6,1,1],
+    name:'나무 정령', color:'#6b4f2a', outline:'#3f7a3a', dot:'#b8f28c', hp:150, weight:160, size:10, speed:50, regen:12, upKey:'drongkS',
+    counts:[6,1],
     passive:{kind:'rooted', name:'뿌리내림', icon:'rooted', still:0.5, red:0.3,
      short:'{still}초 동안 움직이지 않으면 뿌리를 내림: 받는 피해 -{red*100}%, 넉백 면역 (움직이면 풀림)',
      desc:'{still}초 동안 움직이지 않으면 뿌리를 내려요. 뿌리를 내린 동안 받는 피해가 {red*100}% 줄고 넉백되지 않아요. 걷거나 돌진·넉백 등으로 자리가 바뀌면 바로 풀려요(스킬은 써도 풀리지 않아요).'},
@@ -989,9 +989,6 @@ const CHARS = {
       {kind:'dSlam', name:'가지 후려치기', icon:'dSlam', w:24, h:60, dmg:8, cd:1, bar:SK1,
        short:'가로 {w} × 세로 {h} 안 모든 적 {dmg} 피해',
        desc:'굵은 가지로 바라보는 방향 가로 {w} × 세로 {h}의 직사각형 안의 모든 적을 후려쳐 {dmg}의 피해를 줘요.'},
-      {kind:'dVine', name:'휘감는 덩굴', icon:'dVine', range:60, r:20, dur:2, cd:14, bar:'#3f7a3a',
-       short:'조준 지점(최대 {range}) 반지름 {r} 안 모든 적을 {dur}초 동안 묶음(이동 불가)',
-       desc:'조준 지점(최대 거리 {range})에서 덩굴이 솟아 반지름 {r} 안의 모든 적을 {dur}초 동안 묶어요. 묶인 적은 걸어서 움직일 수 없어요(스킬은 쓸 수 있어요).'},
       {kind:'dForest', name:'숲의 장막', icon:'dForest', r:75, dur:5, heal:4, slow:0.3, cd:16, bar:'#7cc26a',
        short:'{dur}초 동안 쓴 자리에 반지름 {r} 숲: 안의 아군(나 포함) 초당 {heal} 회복 + 수풀처럼 숨음 · 적 이동속도 -{slow*100}%',
        desc:'{dur}초 동안 지금 자리에 반지름 {r}의 숲을 펼쳐요(움직이지 않아요). 숲 안에 있는 아군(나 포함)은 초당 {heal}씩 회복하고 수풀에 들어간 것처럼 적에게 보이지 않아요(스킬을 쓰거나 맞으면 0.3초 동안, 적 캐릭터가 30 안에 오면 드러나요). 숲 안의 적은 숨을 수 없고 이동속도가 {slow*100}% 느려져요.'}
@@ -1209,6 +1206,24 @@ const CHARS = {
        desc:'나에게서 {range} 안에 있는 에어본된 적 중 가장 가까운 적에게 자동으로 써요(없으면 쓸 수 없어요). 대상 뒤로 {behind}만큼 떨어진 곳에 순간이동해 함께 떠 있어요. 대상의 에어본이 얼마나 남았든 {lift}초 뒤에 닌자와 대상이 같이 착지해요. 두 손으로 검을 치켜든 채 떠 있다가 마지막 {fall}초에 대상과 같이 내려오며 내려쳐서, 땅에 닿는 순간 대상에게 {dmg}의 피해를 주고 대상 주변 {r} 안의 적(대상 포함)에게 {rdmg}의 피해를 줘요.'}
     ]
   },
+  drongkS: {
+    name:'Super 나무 정령', color:'#6b4f2a', outline:'#3f7a3a', dot:'#b8f28c', hp:150, weight:160, size:10, speed:50, regen:12, base:'drongk', hidden:true,
+    counts:[6,1,1],
+    passive:{kind:'rooted', name:'뿌리내림', icon:'rooted', still:0.5, red:0.3,
+     short:'{still}초 동안 움직이지 않으면 뿌리를 내림: 받는 피해 -{red*100}%, 넉백 면역 (움직이면 풀림)',
+     desc:'{still}초 동안 움직이지 않으면 뿌리를 내려요. 뿌리를 내린 동안 받는 피해가 {red*100}% 줄고 넉백되지 않아요. 걷거나 돌진·넉백 등으로 자리가 바뀌면 바로 풀려요(스킬은 써도 풀리지 않아요).'},
+    skills:[
+      {kind:'dSlam', name:'가지 후려치기', icon:'dSlam', w:24, h:60, dmg:10, cd:1, bar:SK1,
+       short:'가로 {w} × 세로 {h} 안 모든 적 {dmg} 피해',
+       desc:'굵은 가지로 바라보는 방향 가로 {w} × 세로 {h}의 직사각형 안의 모든 적을 후려쳐 {dmg}의 피해를 줘요.'},
+      {kind:'dVine', name:'휘감는 덩굴', icon:'dVine', range:60, r:20, dur:2, cd:14, bar:'#3f7a3a',
+       short:'조준 지점(최대 {range}) 반지름 {r} 안 모든 적을 {dur}초 동안 묶음(이동 불가)',
+       desc:'조준 지점(최대 거리 {range})에서 덩굴이 솟아 반지름 {r} 안의 모든 적을 {dur}초 동안 묶어요. 묶인 적은 걸어서 움직일 수 없어요(스킬은 쓸 수 있어요).'},
+      {kind:'dForest', name:'숲의 장막', icon:'dForest', r:75, dur:5, heal:4, slow:0.3, cd:14, bar:'#7cc26a',
+       short:'{dur}초 동안 쓴 자리에 반지름 {r} 숲: 안의 아군(나 포함) 초당 {heal} 회복 + 수풀처럼 숨음 · 적 이동속도 -{slow*100}%',
+       desc:'{dur}초 동안 지금 자리에 반지름 {r}의 숲을 펼쳐요(움직이지 않아요). 숲 안에 있는 아군(나 포함)은 초당 {heal}씩 회복하고 수풀에 들어간 것처럼 적에게 보이지 않아요(스킬을 쓰거나 맞으면 0.3초 동안, 적 캐릭터가 30 안에 오면 드러나요). 숲 안의 적은 숨을 수 없고 이동속도가 {slow*100}% 느려져요.'}
+    ]
+  },
   ninjaS: {
     name:'Super 닌자', color:'#e03a3a', outline:'#5a0d12', hp:110, weight:95, size:10, speed:55, regen:11, weapon:'dagger', base:'ninja', hidden:true,
     counts:[3,3], rule:'ninja',
@@ -1237,7 +1252,7 @@ function fillTpl(tpl, sk){
 }
 // 에테르: 판 시작 때 한 사람에게 400, 캐릭터마다 비용 (남는 에테르는 나중에 장비·강화에 씀)
 const ENERGY_START=400;
-const CHAR_ENERGY={wninjaS:200, gasserS:200, ghostS:200, sandS:200, genovaS:150, electroS:150, robotR:200, robotS:150, ninjaS:200, spaceS:250, assassinS:250, chrono:250, scale:250, wninja:150, gasser:150, boil4:200, boil6:200, mel:150, drongk:150, genova:100, hostess:250, sandream:200, ghost:150, raito:200, electro:100, void:250, zombie:200, snow:200, assassin:200, soul:200, magician:200, berserker:200, archer:200, aqua:200, scientist:200, healer:200, robot:100, ninja:100, sand:150, space:100};
+const CHAR_ENERGY={drongkS:200, wninjaS:200, gasserS:200, ghostS:200, sandS:200, genovaS:150, electroS:150, robotR:200, robotS:150, ninjaS:200, spaceS:250, assassinS:250, chrono:250, scale:250, wninja:150, gasser:150, boil4:200, boil6:200, mel:150, drongk:150, genova:100, hostess:250, sandream:200, ghost:150, raito:200, electro:100, void:250, zombie:200, snow:200, assassin:200, soul:200, magician:200, berserker:200, archer:200, aqua:200, scientist:200, healer:200, robot:100, ninja:100, sand:150, space:100};
 for(const k in CHAR_ENERGY) if(CHARS[k]) CHARS[k].energy=CHAR_ENERGY[k];
 // 장전 = 누르고 있는 시간. 궁수 화살처럼 오래 누를수록 강해지는 스킬에만 쓰임(화살 maxT 등). 그 외 스킬은 누르자마자 떼도 바로 나감
 const skShort=sk=>fillTpl(sk.short,sk), skDesc=sk=>fillTpl(sk.desc,sk);
@@ -1553,7 +1568,7 @@ const GRADES={Common:'#7f8897', Rare:'#2f7fe0', Epic:'#9b4ddb', Star:'#d29200', 
 const CHAR_GRADE={chrono:'God', scale:'God', void:'Star', hostess:'Star',
   assassin:'Epic', snow:'Epic', aqua:'Epic', raito:'Epic', berserker:'Epic', sandream:'Epic', healer:'Epic', zombie:'Epic', magician:'Epic', boil4:'Epic', scientist:'Epic', boil6:'Epic', soul:'Epic', archer:'Epic',
   drongk:'Rare', mel:'Rare', ghost:'Rare', gasser:'Rare', sand:'Rare', wninja:'Rare',
-  space:'Common', ninja:'Common', genova:'Common', electro:'Common', robot:'Common', spaceS:'Star', ninjaS:'Epic', robotS:'Rare', robotR:'Epic', electroS:'Rare', genovaS:'Rare', sandS:'Epic', ghostS:'Epic', gasserS:'Epic', wninjaS:'Epic'};
+  space:'Common', ninja:'Common', genova:'Common', electro:'Common', robot:'Common', spaceS:'Star', ninjaS:'Epic', robotS:'Rare', robotR:'Epic', electroS:'Rare', genovaS:'Rare', sandS:'Epic', ghostS:'Epic', gasserS:'Epic', wninjaS:'Epic', drongkS:'Epic'};
 const gradeOf=k=>{ if(CHAR_GRADE[k]) return CHAR_GRADE[k]; const g=CHAR_GRADE[baseKeyOf(k)]; return baseKeyOf(k)===k ? g : ({Common:'Rare',Rare:'Epic',Epic:'Star'})[g]||g; };
 function gradeTile(t,key){ const g=gradeOf(key); if(!g) return; t.style.setProperty('--gr',GRADES[g]); const e=document.createElement('div'); e.className='tGrade'; e.textContent=g; t.appendChild(e); }
 // 캐릭터 선택 창 순서: 에테르 낮은 순 (같으면 CHAR_ENERGY에 적힌 순서의 반대)
@@ -2305,7 +2320,7 @@ function copyChar(key, pat){
 // 카피 버튼: 가장 가까운(끌면 그 방향) 캐릭터의 대표 스킬 + 패시브를 가져옴. 최대 2명, 원래 쿨타임으로 계속 씀
 // 숫자 = 스킬 번호, 'P' = 패시브만(좀비)
 const CP_REP={assassin:1, assassinS:2, aqua:2, snow:2, healer:2, archer:0, ninja:1, ninjaS:1, sand:1, sandS:2, void:2, soul:2, space:1, spaceS:1, robot:'M', robotS:'M', robotR:'M', magician:2, scientist:2, berserker:2, zombie:'P', electro:1, electroS:1, raito:0,
-  ghost:1, ghostS:2, sandream:2, hostess:2, genova:1, genovaS:2, gasser:1, gasserS:2, wninja:0, wninjaS:1, drongk:2, mel:2, boil4:2, boil6:1, chrono:2, scale:2};
+  ghost:1, ghostS:2, sandream:2, hostess:2, genova:1, genovaS:2, gasser:1, gasserS:2, wninja:0, wninjaS:1, drongk:1, drongkS:2, mel:2, boil4:2, boil6:1, chrono:2, scale:2};
 const cpClone=(o,key)=>Object.assign(JSON.parse(JSON.stringify(o)),{copied:true, from:key});
 function cpRepOf(key,mod){ const ch=CHARS[key], r=CP_REP[key]; if(!ch || r==null) return null; if(r==='M') return cpClone(ch.mods.find(m=>m.kind===mod)||ch.mods[0],key);   // 그 캐릭터의 대표 스킬 (새로 복사한 것)
   if(r==='P'){ const q=ch.passive; return Object.assign(cpClone(q,key),{kind:'none', passiveCard:true, bar:'#e2d9ff', cd:0}); }
@@ -6500,7 +6515,7 @@ function drawTerrain(sx,sy){
   for(const [x,y,k] of [[P.x0-R/2,P.y0-R/2,0],[P.x1+R/2,P.y0-R/2,1],[P.x0-R/2,P.y1+R/2,2],[P.x1+R/2,P.y1+R/2,3]]) if(vis(x,y)) drawBrazier(sx(x),sy(y),s,tNow,k*1.9);
 }
 // ===== 졸라맨 (시험: 카피 전사만) · 머리:몸통:다리 = 1:1:1 · 머리는 흰색 =====
-const STICK_KEYS={wninjaS:true, gasserS:true, ghostS:true, sandS:true, genovaS:true, electroS:true, robotR:true, robotS:true, ninjaS:true, spaceS:true, assassinS:true, chrono:true, scale:true, space:true, aqua:true, snow:true, healer:true, archer:true, ninja:true, sand:true, void:true, soul:true, robot:true, magician:true, scientist:true, berserker:true, zombie:true, assassin:true, electro:true, raito:true, ghost:true, sandream:true, hostess:true, genova:true, drongk:true, mel:true, boil4:true, boil6:true, gasser:true, wninja:true, sandSoldier:true};
+const STICK_KEYS={drongkS:true, wninjaS:true, gasserS:true, ghostS:true, sandS:true, genovaS:true, electroS:true, robotR:true, robotS:true, ninjaS:true, spaceS:true, assassinS:true, chrono:true, scale:true, space:true, aqua:true, snow:true, healer:true, archer:true, ninja:true, sand:true, void:true, soul:true, robot:true, magician:true, scientist:true, berserker:true, zombie:true, assassin:true, electro:true, raito:true, ghost:true, sandream:true, hostess:true, genova:true, drongk:true, mel:true, boil4:true, boil6:true, gasser:true, wninja:true, sandSoldier:true};
 // 캐릭터별 졸라맨 꾸밈 (표준 = 카피 전사: 흰 머리 · 검은 선) · 규칙: 옷(소매)이 덮는 곳은 팔·몸 선을 그리지 않음
 const STICK_STYLE={
   chrono:{hair:'#f6edd2', hairDk:'#b9a67a', hairLong:true, hairLen:0.35, hat:{brim:'#16171c', crown:'#1d1f26', band:'#e3b23c'}, robe:'#f7f3e6', robeDk:'#b9a36a', robeLong:true, robeTop:'#e3b23c', robeTopDk:'#8a6a1a', collar:'#2f5fbf',
@@ -6567,6 +6582,7 @@ STICK_STYLE.robotS=Object.assign({},STICK_STYLE.robot,{seam:'130,225,255', armor
 STICK_STYLE.robotR=Object.assign({},STICK_STYLE.robot,{ink:'#eef1f6', inkEdge:'#5b6470', headFill:'#dfe4eb', seam:'255,150,60', armor:{col:'#f7f9fc', dk:'#5b6470', full:true}, modGlow:'#ffa04a', barH:2.2});   // 흰 장갑 + 주황 빛
 STICK_STYLE.electroS=Object.assign({},STICK_STYLE.electro,{hairLong:false, spiky:true, spikeLen:0.72, boltMark:'#2f7bff', boltDk:'#123c8c', bands:{L:[[0.25,'#2f7bff'],[1.1,'#2f7bff'],[1.8,'#2f7bff']], R:[[0.25,'#2f7bff'],[1.1,'#2f7bff'],[1.8,'#2f7bff']], leg:[[1.05,'#2f7bff'],[1.72,'#2f7bff']]}, barH:2.35});   // 위로 솟은 머리 + 파란 번개 무늬
 STICK_STYLE.genovaS=Object.assign({},STICK_STYLE.genova,{staffTips:'#f2c230', staffTipsDk:'#8a5f0a', belt:'#8fd0ff', beltDk:'#2f78c0', sash:'#8fd0ff', sashDk:'#2f78c0'});   // 금장식 봉 + 하늘색 허리띠
+STICK_STYLE.drongkS=STICK_STYLE.drongk;
 STICK_STYLE.wninjaS=Object.assign({},STICK_STYLE.wninja,{swordCol:'40,226,208', bladeFill:'#b9fbf0', bladeEdge:'#149a90', bladeGlow:true, scarf:'#f7fafc', scarfDk:'#9fb0bb', scarfLen:1.7, trail:'60,226,208'});   // 청록 검날 + 길게 날리는 흰 스카프
 STICK_STYLE.gasserS=Object.assign({},STICK_STYLE.gasser,{gasMask:{plate:'#3d423c', rim:'#1b1d1a', lens:'#c4ff4e', filter:'#5a6058'}, eyeGlow:'204,255,92', backTanks:{col:'#55723a', hi:'#8fb45a', dk:'#1f2a16', glow:'150,255,80'}, barH:2.25});   // 등에 큰 가스통 2개 + 연두색으로 빛나는 방독면 눈
 STICK_STYLE.ghostS=Object.assign({},STICK_STYLE.ghost,{sup:true, barH:2.75});   // 도깨비불 왕관 + 길게 갈라진 끝자락
