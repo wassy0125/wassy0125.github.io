@@ -481,7 +481,7 @@ body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 1.1-y</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 1.1-z</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -708,20 +708,15 @@ const CHARS = {
     ]
   },
   sand: {
-    name:'모래자객', color:'#b3122e', outline:'#ff8a1f', dot:'#ffd0a0', hp:85, weight:90, size:10, speed:50, regen:8,
-    counts:[5,1,1], rule:'sand',
-    ruleText:'은신(3) 바로 다음 칸에는 반드시 모래 단검(1)이 와야 해요.',
+    name:'모래자객', color:'#b3122e', outline:'#ff8a1f', dot:'#ffd0a0', hp:85, weight:90, size:10, speed:50, regen:8, upKey:'sandS',
+    counts:[5,1],
     skills:[
       {kind:'knife', name:'모래 단검', icon:'sandKnife', dmg:12, range:90, speed:180, w:4, len:10, cd:0.25, ammo:6, ammoStart:2, reload:1.5, bar:SK1,
        short:'사거리 {range}, 속도 {speed}, 가로 {w} × 세로 {len}, {dmg} 피해 · 탄환 최대 {ammo}개(하나당 충전 {reload}초, 판 시작 때 {ammoStart}개), 발사 간격 {cd}초',
        desc:'단검을 던져요(사거리 {range}, 속도 {speed}, 가로 {w} × 세로 {len}, 맞은 적 하나에 {dmg}). 탄환을 최대 {ammo}개까지 장전해 두고 한 발씩 쏴요. 판 시작 때는 {ammoStart}개만 들어 있어요. 탄환은 하나당 {reload}초마다 하나씩 다시 차고, 한 발 쏜 뒤 다음 발까지는 {cd}초를 기다려요.'},
       {kind:'poisonFan', name:'독 단검', icon:'poisonKnife', n:3, spread:25, hit:7, dot:3, dotTicks:3, range:90, speed:180, w:4, len:10, cd:12, bar:'#7be08a',
        short:'{spread}° 간격 {n}개, 개당 {hit} + {dotTicks}초간 초당 {dot} 독',
-       desc:'독 단검 {n}개를 {spread}° 간격으로 동시에 던져요(사거리 {range}, 속도 {speed}). 맞으면 {hit}의 피해 후 {dotTicks}초 동안 1초마다 {dot}의 독 피해를 줘요.'},
-      {kind:'stealth', name:'은신', icon:'stealth', dur:3, speed:60, mult:1.5, range:70, pick:30, cd:14, bar:'#c9a6ff',
-       copyNote:'카피 전사가 복사하면: 은신 뒤 첫 공격(어떤 스킬이든) 피해 1.5배',
-       short:'포인터 {pick} 안 가장 가까운 아군(나에게서 {range} 안, 없으면 나)을 {dur}초 은신(이동속도 {speed}, 공격 시 해제) · 나에게 쓰면 다음 모래 단검 피해 {mult}배',
-       desc:'떼는 순간 포인터에서 {pick} 안의 가장 가까운 아군(나에게서 {range} 안)을 {dur}초 동안 은신시켜요. 해당하는 아군이 없으면 나에게 써요. 은신 중에는 이동속도가 {speed}까지 빨라지고 상대에게 보이지 않으며, 공격하면 풀려요. 나에게 쓴 경우에만 다음 모래 단검이 강화돼요(피해 {mult}배).'}
+       desc:'독 단검 {n}개를 {spread}° 간격으로 동시에 던져요(사거리 {range}, 속도 {speed}). 맞으면 {hit}의 피해 후 {dotTicks}초 동안 1초마다 {dot}의 독 피해를 줘요.'}
     ]
   },
   void: {
@@ -1161,6 +1156,23 @@ const CHARS = {
        desc:'떼는 순간 포인터에서 {pick} 안의 가장 가까운 아군(나에게서 {range} 안)에게 기운을 불어넣어요. 해당하는 아군이 없으면 나에게 써요. 대상은 즉시 {heal} 회복하고, {dur}초 동안 받는 피해가 {red*100}% 줄어요.'}
     ]
   },
+  sandS: {
+    name:'Super 모래자객', color:'#b3122e', outline:'#ff8a1f', dot:'#ffd0a0', hp:90, weight:90, size:10, speed:55, regen:8, base:'sand', hidden:true,
+    counts:[5,1,1], rule:'sand',
+    ruleText:'은신(3) 바로 다음 칸에는 반드시 모래 단검(1)이 와야 해요.',
+    skills:[
+      {kind:'knife', name:'모래 단검', icon:'sandKnife', dmg:12, range:90, speed:180, w:4, len:10, cd:0.25, ammo:6, ammoStart:2, reload:1.25, bar:SK1,
+       short:'사거리 {range}, 속도 {speed}, 가로 {w} × 세로 {len}, {dmg} 피해 · 탄환 최대 {ammo}개(하나당 충전 {reload}초, 판 시작 때 {ammoStart}개), 발사 간격 {cd}초',
+       desc:'단검을 던져요(사거리 {range}, 속도 {speed}, 가로 {w} × 세로 {len}, 맞은 적 하나에 {dmg}). 탄환을 최대 {ammo}개까지 장전해 두고 한 발씩 쏴요. 판 시작 때는 {ammoStart}개만 들어 있어요. 탄환은 하나당 {reload}초마다 하나씩 다시 차고, 한 발 쏜 뒤 다음 발까지는 {cd}초를 기다려요.'},
+      {kind:'poisonFan', name:'독 단검', icon:'poisonKnife', n:3, spread:25, hit:7, dot:3, dotTicks:3, range:90, speed:180, w:4, len:10, cd:12, bar:'#7be08a',
+       short:'{spread}° 간격 {n}개, 개당 {hit} + {dotTicks}초간 초당 {dot} 독',
+       desc:'독 단검 {n}개를 {spread}° 간격으로 동시에 던져요(사거리 {range}, 속도 {speed}). 맞으면 {hit}의 피해 후 {dotTicks}초 동안 1초마다 {dot}의 독 피해를 줘요.'},
+      {kind:'stealth', name:'은신', icon:'stealth', dur:3, speed:60, mult:1.5, range:70, pick:30, cd:14, bar:'#c9a6ff',
+       copyNote:'카피 전사가 복사하면: 은신 뒤 첫 공격(어떤 스킬이든) 피해 1.5배',
+       short:'포인터 {pick} 안 가장 가까운 아군(나에게서 {range} 안, 없으면 나)을 {dur}초 은신(이동속도 {speed}, 공격 시 해제) · 나에게 쓰면 다음 모래 단검 피해 {mult}배',
+       desc:'떼는 순간 포인터에서 {pick} 안의 가장 가까운 아군(나에게서 {range} 안)을 {dur}초 동안 은신시켜요. 해당하는 아군이 없으면 나에게 써요. 은신 중에는 이동속도가 {speed}까지 빨라지고 상대에게 보이지 않으며, 공격하면 풀려요. 나에게 쓴 경우에만 다음 모래 단검이 강화돼요(피해 {mult}배).'}
+    ]
+  },
   ninjaS: {
     name:'Super 닌자', color:'#e03a3a', outline:'#5a0d12', hp:110, weight:95, size:10, speed:55, regen:11, weapon:'dagger', base:'ninja', hidden:true,
     counts:[3,3], rule:'ninja',
@@ -1189,7 +1201,7 @@ function fillTpl(tpl, sk){
 }
 // 에테르: 판 시작 때 한 사람에게 400, 캐릭터마다 비용 (남는 에테르는 나중에 장비·강화에 씀)
 const ENERGY_START=400;
-const CHAR_ENERGY={genovaS:150, electroS:150, robotR:200, robotS:150, ninjaS:200, spaceS:250, assassinS:250, chrono:250, scale:250, wninja:150, gasser:150, boil4:200, boil6:200, mel:150, drongk:150, genova:100, hostess:250, sandream:200, ghost:150, raito:200, electro:100, void:250, zombie:200, snow:200, assassin:200, soul:200, magician:200, berserker:200, archer:200, aqua:200, scientist:200, healer:200, robot:100, ninja:100, sand:150, space:100};
+const CHAR_ENERGY={sandS:200, genovaS:150, electroS:150, robotR:200, robotS:150, ninjaS:200, spaceS:250, assassinS:250, chrono:250, scale:250, wninja:150, gasser:150, boil4:200, boil6:200, mel:150, drongk:150, genova:100, hostess:250, sandream:200, ghost:150, raito:200, electro:100, void:250, zombie:200, snow:200, assassin:200, soul:200, magician:200, berserker:200, archer:200, aqua:200, scientist:200, healer:200, robot:100, ninja:100, sand:150, space:100};
 for(const k in CHAR_ENERGY) if(CHARS[k]) CHARS[k].energy=CHAR_ENERGY[k];
 // 장전 = 누르고 있는 시간. 궁수 화살처럼 오래 누를수록 강해지는 스킬에만 쓰임(화살 maxT 등). 그 외 스킬은 누르자마자 떼도 바로 나감
 const skShort=sk=>fillTpl(sk.short,sk), skDesc=sk=>fillTpl(sk.desc,sk);
@@ -1505,7 +1517,7 @@ const GRADES={Common:'#7f8897', Rare:'#2f7fe0', Epic:'#9b4ddb', Star:'#d29200', 
 const CHAR_GRADE={chrono:'God', scale:'God', void:'Star', hostess:'Star',
   assassin:'Epic', snow:'Epic', aqua:'Epic', raito:'Epic', berserker:'Epic', sandream:'Epic', healer:'Epic', zombie:'Epic', magician:'Epic', boil4:'Epic', scientist:'Epic', boil6:'Epic', soul:'Epic', archer:'Epic',
   drongk:'Rare', mel:'Rare', ghost:'Rare', gasser:'Rare', sand:'Rare', wninja:'Rare',
-  space:'Common', ninja:'Common', genova:'Common', electro:'Common', robot:'Common', spaceS:'Star', ninjaS:'Epic', robotS:'Rare', robotR:'Epic', electroS:'Rare', genovaS:'Rare'};
+  space:'Common', ninja:'Common', genova:'Common', electro:'Common', robot:'Common', spaceS:'Star', ninjaS:'Epic', robotS:'Rare', robotR:'Epic', electroS:'Rare', genovaS:'Rare', sandS:'Epic'};
 const gradeOf=k=>{ if(CHAR_GRADE[k]) return CHAR_GRADE[k]; const g=CHAR_GRADE[baseKeyOf(k)]; return baseKeyOf(k)===k ? g : ({Common:'Rare',Rare:'Epic',Epic:'Star'})[g]||g; };
 function gradeTile(t,key){ const g=gradeOf(key); if(!g) return; t.style.setProperty('--gr',GRADES[g]); const e=document.createElement('div'); e.className='tGrade'; e.textContent=g; t.appendChild(e); }
 // 캐릭터 선택 창 순서: 에테르 낮은 순 (같으면 CHAR_ENERGY에 적힌 순서의 반대)
@@ -2256,7 +2268,7 @@ function copyChar(key, pat){
 // ===== 카피 전사 카피 (대표 스킬 방식) =====
 // 카피 버튼: 가장 가까운(끌면 그 방향) 캐릭터의 대표 스킬 + 패시브를 가져옴. 최대 2명, 원래 쿨타임으로 계속 씀
 // 숫자 = 스킬 번호, 'P' = 패시브만(좀비)
-const CP_REP={assassin:1, assassinS:2, aqua:2, snow:2, healer:2, archer:0, ninja:1, ninjaS:1, sand:2, void:2, soul:2, space:1, spaceS:1, robot:'M', robotS:'M', robotR:'M', magician:2, scientist:2, berserker:2, zombie:'P', electro:1, electroS:1, raito:0,
+const CP_REP={assassin:1, assassinS:2, aqua:2, snow:2, healer:2, archer:0, ninja:1, ninjaS:1, sand:1, sandS:2, void:2, soul:2, space:1, spaceS:1, robot:'M', robotS:'M', robotR:'M', magician:2, scientist:2, berserker:2, zombie:'P', electro:1, electroS:1, raito:0,
   ghost:2, sandream:2, hostess:2, genova:1, genovaS:2, gasser:2, wninja:1, drongk:2, mel:2, boil4:2, boil6:1, chrono:2, scale:2};
 const cpClone=(o,key)=>Object.assign(JSON.parse(JSON.stringify(o)),{copied:true, from:key});
 function cpRepOf(key,mod){ const ch=CHARS[key], r=CP_REP[key]; if(!ch || r==null) return null; if(r==='M') return cpClone(ch.mods.find(m=>m.kind===mod)||ch.mods[0],key);   // 그 캐릭터의 대표 스킬 (새로 복사한 것)
@@ -6395,7 +6407,7 @@ function drawTerrain(sx,sy){
   for(const [x,y,k] of [[P.x0-R/2,P.y0-R/2,0],[P.x1+R/2,P.y0-R/2,1],[P.x0-R/2,P.y1+R/2,2],[P.x1+R/2,P.y1+R/2,3]]) if(vis(x,y)) drawBrazier(sx(x),sy(y),s,tNow,k*1.9);
 }
 // ===== 졸라맨 (시험: 카피 전사만) · 머리:몸통:다리 = 1:1:1 · 머리는 흰색 =====
-const STICK_KEYS={genovaS:true, electroS:true, robotR:true, robotS:true, ninjaS:true, spaceS:true, assassinS:true, chrono:true, scale:true, space:true, aqua:true, snow:true, healer:true, archer:true, ninja:true, sand:true, void:true, soul:true, robot:true, magician:true, scientist:true, berserker:true, zombie:true, assassin:true, electro:true, raito:true, ghost:true, sandream:true, hostess:true, genova:true, drongk:true, mel:true, boil4:true, boil6:true, gasser:true, wninja:true, sandSoldier:true};
+const STICK_KEYS={sandS:true, genovaS:true, electroS:true, robotR:true, robotS:true, ninjaS:true, spaceS:true, assassinS:true, chrono:true, scale:true, space:true, aqua:true, snow:true, healer:true, archer:true, ninja:true, sand:true, void:true, soul:true, robot:true, magician:true, scientist:true, berserker:true, zombie:true, assassin:true, electro:true, raito:true, ghost:true, sandream:true, hostess:true, genova:true, drongk:true, mel:true, boil4:true, boil6:true, gasser:true, wninja:true, sandSoldier:true};
 // 캐릭터별 졸라맨 꾸밈 (표준 = 카피 전사: 흰 머리 · 검은 선) · 규칙: 옷(소매)이 덮는 곳은 팔·몸 선을 그리지 않음
 const STICK_STYLE={
   chrono:{hair:'#f6edd2', hairDk:'#b9a67a', hairLong:true, hairLen:0.35, hat:{brim:'#16171c', crown:'#1d1f26', band:'#e3b23c'}, robe:'#f7f3e6', robeDk:'#b9a36a', robeLong:true, robeTop:'#e3b23c', robeTopDk:'#8a6a1a', collar:'#2f5fbf',
@@ -6459,7 +6471,7 @@ const STICK_STYLE={
 };
 STICK_STYLE.spaceS=STICK_STYLE.space;
 STICK_STYLE.robotS=Object.assign({},STICK_STYLE.robot,{seam:'130,225,255'});   // Super 로봇: 눈과 이음새에 옅은 하늘색 빛
-STICK_STYLE.robotR=STICK_STYLE.robotS; STICK_STYLE.electroS=STICK_STYLE.electro; STICK_STYLE.genovaS=STICK_STYLE.genova;
+STICK_STYLE.robotR=STICK_STYLE.robotS; STICK_STYLE.electroS=STICK_STYLE.electro; STICK_STYLE.genovaS=STICK_STYLE.genova; STICK_STYLE.sandS=STICK_STYLE.sand;
 STICK_STYLE.ninjaS=STICK_STYLE.ninja;   // Super 닌자: 모습은 그대로, 붉은 오오라만 더함
 STICK_STYLE.assassinS=STICK_STYLE.assassin;   // Super 암살자: 모습은 그대로 (강화 외형은 따로 정해지면 바꿈)
 const isStick=u=>!!(u && STICK_KEYS[u.key]);
