@@ -481,7 +481,7 @@ body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 1.2-d</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 1.2-e</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -956,15 +956,12 @@ const CHARS = {
     ]
   },
   gasser: {
-    name:'독가스 분사자', color:'#3f6b3a', outline:'#6b4a2a', dot:'#b6ff7a', hp:115, weight:110, size:10, speed:50, regen:12,
-    counts:[6,1,1],
+    name:'독가스 분사자', color:'#3f6b3a', outline:'#6b4a2a', dot:'#b6ff7a', hp:115, weight:110, size:10, speed:50, regen:12, upKey:'gasserS',
+    counts:[6,1],
     skills:[
       {kind:'psSpray', name:'독가스 분사', icon:'psSpray', n:3, spread:45, speed:75, range:60, r0:6, r1:20, linger:0.4, dmg:10, heal:6, tick:0.5, cd:1.2, bar:SK1,
-       short:'구름 {n}개를 중심각 {spread}° 부채꼴로 뿜음(속도 {speed}, 거리 {range}, 반지름 {r0}→{r1}, 끝에서 {linger}초 머묾, 벽에 막힘) · 닿은 적 {tick}초마다 {dmg} 피해, 아군 {heal} 회복',
-       desc:'기계에서 독가스 구름 {n}개를 중심각 {spread}°의 부채꼴로 나란히 뿜어요. 구름은 속도 {speed}로 {range}만큼 나아가며 반지름 {r0}에서 {r1}로 점점 커지고, 다 나아간 뒤 {linger}초 머물다 사라져요. 구름은 각각 벽에 막혀요. 한 번 뿜은 구름에 닿은 적은 {tick}초마다 {dmg}의 피해를 입고(구름 여러 개에 닿아도 한 번), 아군은 {heal}씩 회복해요.'},
-      {kind:'psLink', name:'연결', icon:'psLink', speed:200, range:120, hitDmg:3, dps:3, hps:4, dur:8, cd:12, bar:'#7bd34a',
-       short:'줄을 {range}까지 속도 {speed}로 쏘아 처음 닿은 아군·적과 연결(적은 {hitDmg} 피해) · 아군 초당 {hps} 회복 / 적 초당 {dps} 피해 · 최대 {dur}초, {range}보다 멀어지면 끊김',
-       desc:'줄을 조준 방향으로 속도 {speed}로 {range}까지 쏴요. 처음 닿은 아군이나 적과 줄로 연결돼요(적이면 닿을 때 {hitDmg}의 피해). 연결된 아군은 초당 {hps}씩 회복하고, 연결된 적은 초당 {dps}의 피해를 입어요. 연결은 최대 {dur}초 동안 이어지고, 서로 {range}보다 멀어지면 끊어져요.'},
+       short:'구름 {n}개를 중심각 {spread}° 부채꼴로 뿜음(속도 {speed}, 거리 {range}, 반지름 {r0}→{r1}, 끝에서 {linger}초 머묾, 벽에 막힘) · 닿은 적 {dmg} 피해, 아군 {heal} 회복 (한 번 뿜을 때 대상마다 1번)',
+       desc:'기계에서 독가스 구름 {n}개를 중심각 {spread}°의 부채꼴로 나란히 뿜어요. 구름은 속도 {speed}로 {range}만큼 나아가며 반지름 {r0}에서 {r1}로 점점 커지고, 다 나아간 뒤 {linger}초 머물다 사라져요. 구름은 각각 벽에 막혀요. 구름에 닿은 적은 {dmg}의 피해를 입고, 아군은 {heal} 회복해요. 한 번 뿜을 때 대상마다 한 번만 맞아요(구름 여러 개에 닿거나 계속 머물러도 한 번).'},
       {kind:'psZone', name:'분사', icon:'psZone', r:80, dur:10, dps:3, hps:3, amp:0.2, cd:20, bar:'#5aa83a',
        short:'{dur}초 동안 나를 따라다니는 반지름 {r} 독가스 영역 · 적: 초당 {dps} 피해, 해로운 효과 지속 시간 +{amp*100}% · 아군(나 포함): 초당 {hps} 회복, 이로운 효과 지속 시간 +{amp*100}%',
        desc:'{dur}초 동안 나를 중심으로 반지름 {r}의 독가스 영역을 만들어요(나를 따라다녀요). 영역 안의 적은 초당 {dps}의 피해를 입고, 새로 걸리는 해로운 효과(기절·묶임·공포·봉인·둔화·저주·독·화상 등)의 지속 시간이 {amp*100}% 길어져요. 영역 안의 아군(나 포함)은 초당 {hps}씩 회복하고, 새로 받는 이로운 효과의 지속 시간이 {amp*100}% 길어져요.'}
@@ -1185,6 +1182,21 @@ const CHARS = {
        desc:'지정 방향으로 속도 {speed}로 {dist}만큼 이동하며 유령이 돼요. 유령화는 최대 {dur}초 이어져요. 그동안 적에게 보이지 않고(공격을 맞으면 {show}초 동안 보여요), 벽과 물과 다른 캐릭터를 그대로 통과하며, 입는 피해가 {red*100}% 줄어요. 버튼을 끌지 않고 톡 누르면 걷던 방향으로 이동해요. 스킬을 쓰면 바로 풀려요. 벽 속에서 풀리면 가장 가까운 빈자리로 나와요. 공허에게 봉인되어도 풀려요.'}
     ]
   },
+  gasserS: {
+    name:'Super 독가스 분사자', color:'#3f6b3a', outline:'#6b4a2a', dot:'#b6ff7a', hp:120, weight:110, size:10, speed:50, regen:12, base:'gasser', hidden:true,
+    counts:[6,1,1],
+    skills:[
+      {kind:'psSpray', name:'독가스 분사', icon:'psSpray', n:3, spread:45, speed:75, range:60, r0:6, r1:20, linger:0.4, dmg:12, heal:6, tick:0.5, cd:1.2, bar:SK1,
+       short:'구름 {n}개를 중심각 {spread}° 부채꼴로 뿜음(속도 {speed}, 거리 {range}, 반지름 {r0}→{r1}, 끝에서 {linger}초 머묾, 벽에 막힘) · 닿은 적 {dmg} 피해, 아군 {heal} 회복 (한 번 뿜을 때 대상마다 1번)',
+       desc:'기계에서 독가스 구름 {n}개를 중심각 {spread}°의 부채꼴로 나란히 뿜어요. 구름은 속도 {speed}로 {range}만큼 나아가며 반지름 {r0}에서 {r1}로 점점 커지고, 다 나아간 뒤 {linger}초 머물다 사라져요. 구름은 각각 벽에 막혀요. 구름에 닿은 적은 {dmg}의 피해를 입고, 아군은 {heal} 회복해요. 한 번 뿜을 때 대상마다 한 번만 맞아요(구름 여러 개에 닿거나 계속 머물러도 한 번).'},
+      {kind:'psLink', name:'연결', icon:'psLink', speed:200, range:120, hitDmg:3, dps:3, hps:4, dur:8, cd:12, bar:'#7bd34a',
+       short:'줄을 {range}까지 속도 {speed}로 쏘아 처음 닿은 아군·적과 연결(적은 {hitDmg} 피해) · 아군 초당 {hps} 회복 / 적 초당 {dps} 피해 · 최대 {dur}초, {range}보다 멀어지면 끊김',
+       desc:'줄을 조준 방향으로 속도 {speed}로 {range}까지 쏴요. 처음 닿은 아군이나 적과 줄로 연결돼요(적이면 닿을 때 {hitDmg}의 피해). 연결된 아군은 초당 {hps}씩 회복하고, 연결된 적은 초당 {dps}의 피해를 입어요. 연결은 최대 {dur}초 동안 이어지고, 서로 {range}보다 멀어지면 끊어져요.'},
+      {kind:'psZone', name:'분사', icon:'psZone', r:80, dur:10, dps:3, hps:3, amp:0.2, cd:20, bar:'#5aa83a',
+       short:'{dur}초 동안 나를 따라다니는 반지름 {r} 독가스 영역 · 적: 초당 {dps} 피해, 해로운 효과 지속 시간 +{amp*100}% · 아군(나 포함): 초당 {hps} 회복, 이로운 효과 지속 시간 +{amp*100}%',
+       desc:'{dur}초 동안 나를 중심으로 반지름 {r}의 독가스 영역을 만들어요(나를 따라다녀요). 영역 안의 적은 초당 {dps}의 피해를 입고, 새로 걸리는 해로운 효과(기절·묶임·공포·봉인·둔화·저주·독·화상 등)의 지속 시간이 {amp*100}% 길어져요. 영역 안의 아군(나 포함)은 초당 {hps}씩 회복하고, 새로 받는 이로운 효과의 지속 시간이 {amp*100}% 길어져요.'}
+    ]
+  },
   ninjaS: {
     name:'Super 닌자', color:'#e03a3a', outline:'#5a0d12', hp:110, weight:95, size:10, speed:55, regen:11, weapon:'dagger', base:'ninja', hidden:true,
     counts:[3,3], rule:'ninja',
@@ -1213,7 +1225,7 @@ function fillTpl(tpl, sk){
 }
 // 에테르: 판 시작 때 한 사람에게 400, 캐릭터마다 비용 (남는 에테르는 나중에 장비·강화에 씀)
 const ENERGY_START=400;
-const CHAR_ENERGY={ghostS:200, sandS:200, genovaS:150, electroS:150, robotR:200, robotS:150, ninjaS:200, spaceS:250, assassinS:250, chrono:250, scale:250, wninja:150, gasser:150, boil4:200, boil6:200, mel:150, drongk:150, genova:100, hostess:250, sandream:200, ghost:150, raito:200, electro:100, void:250, zombie:200, snow:200, assassin:200, soul:200, magician:200, berserker:200, archer:200, aqua:200, scientist:200, healer:200, robot:100, ninja:100, sand:150, space:100};
+const CHAR_ENERGY={gasserS:200, ghostS:200, sandS:200, genovaS:150, electroS:150, robotR:200, robotS:150, ninjaS:200, spaceS:250, assassinS:250, chrono:250, scale:250, wninja:150, gasser:150, boil4:200, boil6:200, mel:150, drongk:150, genova:100, hostess:250, sandream:200, ghost:150, raito:200, electro:100, void:250, zombie:200, snow:200, assassin:200, soul:200, magician:200, berserker:200, archer:200, aqua:200, scientist:200, healer:200, robot:100, ninja:100, sand:150, space:100};
 for(const k in CHAR_ENERGY) if(CHARS[k]) CHARS[k].energy=CHAR_ENERGY[k];
 // 장전 = 누르고 있는 시간. 궁수 화살처럼 오래 누를수록 강해지는 스킬에만 쓰임(화살 maxT 등). 그 외 스킬은 누르자마자 떼도 바로 나감
 const skShort=sk=>fillTpl(sk.short,sk), skDesc=sk=>fillTpl(sk.desc,sk);
@@ -1529,7 +1541,7 @@ const GRADES={Common:'#7f8897', Rare:'#2f7fe0', Epic:'#9b4ddb', Star:'#d29200', 
 const CHAR_GRADE={chrono:'God', scale:'God', void:'Star', hostess:'Star',
   assassin:'Epic', snow:'Epic', aqua:'Epic', raito:'Epic', berserker:'Epic', sandream:'Epic', healer:'Epic', zombie:'Epic', magician:'Epic', boil4:'Epic', scientist:'Epic', boil6:'Epic', soul:'Epic', archer:'Epic',
   drongk:'Rare', mel:'Rare', ghost:'Rare', gasser:'Rare', sand:'Rare', wninja:'Rare',
-  space:'Common', ninja:'Common', genova:'Common', electro:'Common', robot:'Common', spaceS:'Star', ninjaS:'Epic', robotS:'Rare', robotR:'Epic', electroS:'Rare', genovaS:'Rare', sandS:'Epic', ghostS:'Epic'};
+  space:'Common', ninja:'Common', genova:'Common', electro:'Common', robot:'Common', spaceS:'Star', ninjaS:'Epic', robotS:'Rare', robotR:'Epic', electroS:'Rare', genovaS:'Rare', sandS:'Epic', ghostS:'Epic', gasserS:'Epic'};
 const gradeOf=k=>{ if(CHAR_GRADE[k]) return CHAR_GRADE[k]; const g=CHAR_GRADE[baseKeyOf(k)]; return baseKeyOf(k)===k ? g : ({Common:'Rare',Rare:'Epic',Epic:'Star'})[g]||g; };
 function gradeTile(t,key){ const g=gradeOf(key); if(!g) return; t.style.setProperty('--gr',GRADES[g]); const e=document.createElement('div'); e.className='tGrade'; e.textContent=g; t.appendChild(e); }
 // 캐릭터 선택 창 순서: 에테르 낮은 순 (같으면 CHAR_ENERGY에 적힌 순서의 반대)
@@ -2281,7 +2293,7 @@ function copyChar(key, pat){
 // 카피 버튼: 가장 가까운(끌면 그 방향) 캐릭터의 대표 스킬 + 패시브를 가져옴. 최대 2명, 원래 쿨타임으로 계속 씀
 // 숫자 = 스킬 번호, 'P' = 패시브만(좀비)
 const CP_REP={assassin:1, assassinS:2, aqua:2, snow:2, healer:2, archer:0, ninja:1, ninjaS:1, sand:1, sandS:2, void:2, soul:2, space:1, spaceS:1, robot:'M', robotS:'M', robotR:'M', magician:2, scientist:2, berserker:2, zombie:'P', electro:1, electroS:1, raito:0,
-  ghost:1, ghostS:2, sandream:2, hostess:2, genova:1, genovaS:2, gasser:2, wninja:1, drongk:2, mel:2, boil4:2, boil6:1, chrono:2, scale:2};
+  ghost:1, ghostS:2, sandream:2, hostess:2, genova:1, genovaS:2, gasser:1, gasserS:2, wninja:1, drongk:2, mel:2, boil4:2, boil6:1, chrono:2, scale:2};
 const cpClone=(o,key)=>Object.assign(JSON.parse(JSON.stringify(o)),{copied:true, from:key});
 function cpRepOf(key,mod){ const ch=CHARS[key], r=CP_REP[key]; if(!ch || r==null) return null; if(r==='M') return cpClone(ch.mods.find(m=>m.kind===mod)||ch.mods[0],key);   // 그 캐릭터의 대표 스킬 (새로 복사한 것)
   if(r==='P'){ const q=ch.passive; return Object.assign(cpClone(q,key),{kind:'none', passiveCard:true, bar:'#e2d9ff', cd:0}); }
@@ -6458,7 +6470,7 @@ function drawTerrain(sx,sy){
   for(const [x,y,k] of [[P.x0-R/2,P.y0-R/2,0],[P.x1+R/2,P.y0-R/2,1],[P.x0-R/2,P.y1+R/2,2],[P.x1+R/2,P.y1+R/2,3]]) if(vis(x,y)) drawBrazier(sx(x),sy(y),s,tNow,k*1.9);
 }
 // ===== 졸라맨 (시험: 카피 전사만) · 머리:몸통:다리 = 1:1:1 · 머리는 흰색 =====
-const STICK_KEYS={ghostS:true, sandS:true, genovaS:true, electroS:true, robotR:true, robotS:true, ninjaS:true, spaceS:true, assassinS:true, chrono:true, scale:true, space:true, aqua:true, snow:true, healer:true, archer:true, ninja:true, sand:true, void:true, soul:true, robot:true, magician:true, scientist:true, berserker:true, zombie:true, assassin:true, electro:true, raito:true, ghost:true, sandream:true, hostess:true, genova:true, drongk:true, mel:true, boil4:true, boil6:true, gasser:true, wninja:true, sandSoldier:true};
+const STICK_KEYS={gasserS:true, ghostS:true, sandS:true, genovaS:true, electroS:true, robotR:true, robotS:true, ninjaS:true, spaceS:true, assassinS:true, chrono:true, scale:true, space:true, aqua:true, snow:true, healer:true, archer:true, ninja:true, sand:true, void:true, soul:true, robot:true, magician:true, scientist:true, berserker:true, zombie:true, assassin:true, electro:true, raito:true, ghost:true, sandream:true, hostess:true, genova:true, drongk:true, mel:true, boil4:true, boil6:true, gasser:true, wninja:true, sandSoldier:true};
 // 캐릭터별 졸라맨 꾸밈 (표준 = 카피 전사: 흰 머리 · 검은 선) · 규칙: 옷(소매)이 덮는 곳은 팔·몸 선을 그리지 않음
 const STICK_STYLE={
   chrono:{hair:'#f6edd2', hairDk:'#b9a67a', hairLong:true, hairLen:0.35, hat:{brim:'#16171c', crown:'#1d1f26', band:'#e3b23c'}, robe:'#f7f3e6', robeDk:'#b9a36a', robeLong:true, robeTop:'#e3b23c', robeTopDk:'#8a6a1a', collar:'#2f5fbf',
@@ -6525,6 +6537,7 @@ STICK_STYLE.robotS=Object.assign({},STICK_STYLE.robot,{seam:'130,225,255', armor
 STICK_STYLE.robotR=Object.assign({},STICK_STYLE.robot,{ink:'#eef1f6', inkEdge:'#5b6470', headFill:'#dfe4eb', seam:'255,150,60', armor:{col:'#f7f9fc', dk:'#5b6470', full:true}, modGlow:'#ffa04a', barH:2.2});   // 흰 장갑 + 주황 빛
 STICK_STYLE.electroS=Object.assign({},STICK_STYLE.electro,{hairLong:false, spiky:true, spikeLen:0.72, boltMark:'#2f7bff', boltDk:'#123c8c', bands:{L:[[0.25,'#2f7bff'],[1.1,'#2f7bff'],[1.8,'#2f7bff']], R:[[0.25,'#2f7bff'],[1.1,'#2f7bff'],[1.8,'#2f7bff']], leg:[[1.05,'#2f7bff'],[1.72,'#2f7bff']]}, barH:2.35});   // 위로 솟은 머리 + 파란 번개 무늬
 STICK_STYLE.genovaS=Object.assign({},STICK_STYLE.genova,{staffTips:'#f2c230', staffTipsDk:'#8a5f0a', belt:'#8fd0ff', beltDk:'#2f78c0', sash:'#8fd0ff', sashDk:'#2f78c0'});   // 금장식 봉 + 하늘색 허리띠
+STICK_STYLE.gasserS=STICK_STYLE.gasser;
 STICK_STYLE.ghostS=Object.assign({},STICK_STYLE.ghost,{sup:true, barH:2.75});   // 도깨비불 왕관 + 길게 갈라진 끝자락
 STICK_STYLE.sandS=Object.assign({},STICK_STYLE.sand,{cape:'#b02320', capeDk:'#5a0f10', eyeGlow:'255,150,50'});   // 짧은 붉은 망토 + 주황 눈빛
 STICK_STYLE.ninjaS=STICK_STYLE.ninja;   // Super 닌자: 모습은 그대로, 붉은 오오라만 더함
