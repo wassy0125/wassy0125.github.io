@@ -477,7 +477,7 @@ body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 1.1-i</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 1.1-j</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -2174,7 +2174,7 @@ function copyChar(key, pat){
 // 카피 버튼: 가장 가까운(끌면 그 방향) 캐릭터의 대표 스킬 + 패시브를 가져옴. 최대 2명, 원래 쿨타임으로 계속 씀
 // 숫자 = 스킬 번호, 'P' = 패시브만(좀비)
 const CP_REP={assassin:1, assassinS:2, aqua:2, snow:2, healer:2, archer:0, ninja:1, ninjaS:1, sand:2, void:2, soul:2, space:1, spaceS:1, robot:2, magician:2, scientist:2, berserker:2, zombie:'P', electro:1, raito:0,
-  ghost:1, sandream:2, hostess:2, genova:2, gasser:2, wninja:1, drongk:2, mel:2, boil4:2, boil6:1, chrono:2, scale:2};
+  ghost:2, sandream:2, hostess:2, genova:2, gasser:2, wninja:1, drongk:2, mel:2, boil4:2, boil6:1, chrono:2, scale:2};
 const cpClone=(o,key)=>Object.assign(JSON.parse(JSON.stringify(o)),{copied:true, from:key});
 function cpRepOf(key){ const ch=CHARS[key], r=CP_REP[key]; if(!ch || r==null) return null;   // 그 캐릭터의 대표 스킬 (새로 복사한 것)
   if(r==='P'){ const q=ch.passive; return Object.assign(cpClone(q,key),{kind:'none', passiveCard:true, bar:'#e2d9ff', cd:0}); }
@@ -2199,7 +2199,7 @@ function copyTarget(u,sk,near){   // near: 가장 가까운 캐릭터 / 아니�
 const cpAimNear=u=>u.ai ? true : (u===G.p && MOBILE) ? (u.held ? (!AIM.on || Math.hypot(AIM.x-AIM.ox,AIM.y-AIM.oy)<AIM.dead) : !!u.tapRel) : false;   // 누르는 중: 아직 안 끌었는지 / 뗐을 때: 톡 눌렀는지
 function copyRelease(u,sk){ const t=copyTarget(u,sk,cpAimNear(u));
   if(!t){ if(u===G.p) G.texts.push({x:u.x,y:u.y-u.r-8,label:'카피할 대상 없음',color:'#c9d1dd',t:0.6,max:0.6}); return; }
-  const k=selK(u); if(!cpTake(u,t.key,null,t)) return; advance(u,k); }
+  const k=selK(u); if(!cpTake(u,t.key,null,t)) return; ghostOff(u); advance(u,k); }   // 카피도 스킬이라 유령화가 풀림
 function cpTake(u,key,slot,t){ const rep=cpRepOf(key), at=(u.c0||u.c).cpAt; if(!rep || at==null) return false;
   if(!u.c0) u.c0=u.c; const n=u.c0.skills.find(q=>q.kind==='copy').keep||2, H=u.cpH||(u.cpH=Array(n).fill(null));
   let i=slot; if(i==null){ i=H.findIndex(h=>!h); if(i<0){ i=0; for(let q=1;q<n;q++) if(H[q].seq<H[i].seq) i=q; } }   // 빈 칸 먼저, 없으면 가장 오래된 칸
