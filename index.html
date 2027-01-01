@@ -481,7 +481,7 @@ body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 1.2-b</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 1.2-c</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -2875,8 +2875,8 @@ function drawTSGround(sx,sy,hid){
 function dirStar(x,y,r,col,al){ ctx.fillStyle=`rgba(${col},${al})`; ctx.beginPath(); ctx.moveTo(x,y-r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.quadraticCurveTo(x,y,x,y+r); ctx.quadraticCurveTo(x,y,x-r,y); ctx.quadraticCurveTo(x,y,x,y-r); ctx.fill(); }
 // 강화 캐릭터 오오라 (로봇·일렉트로·봉술사·모래자객): top=false 몸 뒤, true 몸 앞
 function drawEvoAura(sx,sy,hid,now,top){
-  for(const u of G.fighters){ const K=u.key; if(K!=='robotS'&&K!=='robotR'&&K!=='electroS'&&K!=='genovaS'&&K!=='sandS') continue; if(u.dead||hid(u)||u.gInvis) continue;
-    const r=u.r*S, X=sx(u.x), YG=sy(u.y)+r*0.95, Y=YG-(u.z||0)*S, A=(inBush(u)||u.stealthT>0)?0.4:1, sd=(u.id&&u.id.charCodeAt?u.id.charCodeAt(u.id.length-1):0)*0.7; ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round';
+  for(const u of G.fighters){ const K=u.key; if(K!=='robotS'&&K!=='robotR'&&K!=='electroS'&&K!=='genovaS'&&K!=='sandS'&&K!=='ghostS') continue; if(u.dead||hid(u)||u.gInvis) continue;
+    const r=u.r*S, X=sx(u.x), YG=sy(u.y)+r*0.95, Y=YG-(u.z||0)*S, A=(inBush(u)||u.stealthT>0||u.ghostOn)?0.4:1, sd=(u.id&&u.id.charCodeAt?u.id.charCodeAt(u.id.length-1):0)*0.7; ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round';
     if(K==='robotS' && !top){ const RX=r*2.15, RY=r*0.92, pt=(a,m)=>[X+Math.cos(a)*RX*m,YG+Math.sin(a)*RY*m];   // 발밑의 회로 고리
       ctx.lineWidth=Math.max(1,r*0.11); for(let i=0;i<3;i++){ const a0=now*0.55+sd+i*Math.PI*2/3; ctx.strokeStyle=`rgba(120,222,255,${0.6*A})`; ctx.beginPath(); ctx.ellipse(X,YG,RX,RY,0,a0,a0+1.45); ctx.stroke();
         const a1=-now*0.4+sd+i*Math.PI*2/3; ctx.strokeStyle=`rgba(120,222,255,${0.38*A})`; ctx.beginPath(); ctx.ellipse(X,YG,RX*0.72,RY*0.72,0,a1,a1+1.1); ctx.stroke();
@@ -2890,6 +2890,8 @@ function drawEvoAura(sx,sy,hid,now,top){
         if(tk%7<2){ const a=rn()*Math.PI*2, L=r*(1.5+rn()); bolt(X,Y-H*0.45,X+Math.cos(a)*L*1.2,Y-H*0.45+Math.sin(a)*L,tk%2?'110,170,255':'255,240,170',Math.max(1.2,r*0.13),0.85); } } }   // 가끔 튀는 전기
     else if(K==='genovaS'){ ctx.lineCap='butt'; for(let b=0;b<2;b++){ const ph=now*2.4+b*Math.PI+sd, N=26; for(let j=0;j<N;j++){ const t0=j/N, a0=ph+t0*Math.PI*2.1, a1=ph+(j+1)/N*Math.PI*2.1, md=Math.sin((a0+a1)/2); if((md>=0)!==top) continue;   // 몸을 감고 도는 바람 두 줄기
           const q=(t,a)=>{ const R2=r*(1.95-0.55*t); return [X+Math.cos(a)*R2,Y-r*0.2-t*r*4.3+Math.sin(a)*R2*0.34]; }, p0=q(t0,a0), p1=q((j+1)/N,a1), al=Math.sin(Math.min(1,(j+0.5)/N)*Math.PI)*0.6*A; ctx.strokeStyle=`rgba(${b?'215,240,255':'140,208,255'},${al})`; ctx.lineWidth=Math.max(1,r*(0.1+0.16*Math.sin((j+0.5)/N*Math.PI))); ctx.beginPath(); ctx.moveTo(p0[0],p0[1]); ctx.lineTo(p1[0],p1[1]); ctx.stroke(); } } }
+    else if(K==='ghostS'){ for(let i=0;i<3;i++){ const a=now*0.85+sd+i*Math.PI*2/3, dp=Math.sin(a); if((dp>=0)!==top) continue; const px=X+Math.cos(a)*r*2.3, py=Y-r*1.2+dp*r*0.8+Math.sin(now*2.2+i*2)*r*0.18, h=r*(1.15+0.14*dp);   // 몸 주위를 도는 도깨비불 3개
+        const g=ctx.createRadialGradient(px,py-h*0.4,0,px,py-h*0.4,h*0.95); g.addColorStop(0,`rgba(150,92,240,${0.26*A})`); g.addColorStop(1,'rgba(150,92,240,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(px,py-h*0.4,h*0.95,0,Math.PI*2); ctx.fill(); wisp(px,py,h,now+i*2.1,A); } }
     else if(K==='sandS' && !top){ ctx.lineCap='butt'; for(let b=0;b<3;b++){ const N=16, a=-now*2.6+b*Math.PI*2/3+sd; for(let j=0;j<N;j++){ const f=j/N, a0=a+f*2.3, a1=a+(j+1)/N*2.3, R0=r*(2.25-1.25*f), R1=r*(2.25-1.25*(j+1)/N); ctx.strokeStyle=`rgba(${b===1?'250,222,160':'170,112,48'},${0.72*(1-f)*Math.min(1,f*5+0.25)*A})`; ctx.lineWidth=Math.max(1,r*0.24*(1-f*0.6));   // 발밑을 도는 모래 회오리
           ctx.beginPath(); ctx.moveTo(X+Math.cos(a0)*R0,YG+Math.sin(a0)*R0*0.42-f*r*0.35); ctx.lineTo(X+Math.cos(a1)*R1,YG+Math.sin(a1)*R1*0.42-f*r*0.35); ctx.stroke(); } }
       for(let i=0;i<9;i++){ const T=now*(0.8+0.09*(i%4))+i*0.37+sd, ph=T-Math.floor(T), a=-T*3.1+i*2.4, R0=r*(2.1-0.9*ph); ctx.fillStyle=`rgba(${i%2?'250,222,160':'164,106,44'},${Math.sin(ph*Math.PI)*0.9*A})`; ctx.beginPath(); ctx.arc(X+Math.cos(a)*R0,YG+Math.sin(a)*R0*0.42-ph*r*1.5,r*0.1,0,Math.PI*2); ctx.fill(); } }
@@ -3440,7 +3442,7 @@ function castInner(u, sk, h){
     const t=possTarget(u,sk); if(t) startPossess(u,t,sk);
   } else if(K==='gFear'){ // 고스트 공포: 주위 적 피해 + 공포
     for(const t of foes){ if(t.dead || t.air || t.building || Math.hypot(t.x-u.x,t.y-u.y)-t.r>sk.r) continue; dealDamage(t,sk.dmg); applyFear(t,u,sk); }
-    G.fx.push({type:'fearWave',x:u.x,y:u.y,r:sk.r,t:0.5,max:0.5});
+    G.fx.push({type:'fearWave',x:u.x,y:u.y,r:sk.r,sup:u.key==='ghostS',t:u.key==='ghostS'?0.7:0.5,max:u.key==='ghostS'?0.7:0.5});
   } else if(K==='gOrb'){ // 고스트 원혼 발사: 적·아군 모두 통과
     spawnProj(u.id,u.x,u.y,ang,{speed:sk.speed,size:sk.size,range:sk.range,dmg:sk.dmg,pierce:true}); const pr=G.projs[G.projs.length-1]; pr.gorb=sk; pr.sd=Math.random()*6; soulPuff(u.x+cs*8,u.y+sn*8,7,ang);
   } else if(K==='gForm'){ // 고스트 유령화: 벽을 넘어 짧게 이동 + 유령 상태
@@ -6523,7 +6525,7 @@ STICK_STYLE.robotS=Object.assign({},STICK_STYLE.robot,{seam:'130,225,255', armor
 STICK_STYLE.robotR=Object.assign({},STICK_STYLE.robot,{ink:'#eef1f6', inkEdge:'#5b6470', headFill:'#dfe4eb', seam:'255,150,60', armor:{col:'#f7f9fc', dk:'#5b6470', full:true}, modGlow:'#ffa04a', barH:2.2});   // 흰 장갑 + 주황 빛
 STICK_STYLE.electroS=Object.assign({},STICK_STYLE.electro,{hairLong:false, spiky:true, spikeLen:0.72, boltMark:'#2f7bff', boltDk:'#123c8c', bands:{L:[[0.25,'#2f7bff'],[1.1,'#2f7bff'],[1.8,'#2f7bff']], R:[[0.25,'#2f7bff'],[1.1,'#2f7bff'],[1.8,'#2f7bff']], leg:[[1.05,'#2f7bff'],[1.72,'#2f7bff']]}, barH:2.35});   // 위로 솟은 머리 + 파란 번개 무늬
 STICK_STYLE.genovaS=Object.assign({},STICK_STYLE.genova,{staffTips:'#f2c230', staffTipsDk:'#8a5f0a', belt:'#8fd0ff', beltDk:'#2f78c0', sash:'#8fd0ff', sashDk:'#2f78c0'});   // 금장식 봉 + 하늘색 허리띠
-STICK_STYLE.ghostS=STICK_STYLE.ghost;
+STICK_STYLE.ghostS=Object.assign({},STICK_STYLE.ghost,{sup:true, barH:2.75});   // 도깨비불 왕관 + 길게 갈라진 끝자락
 STICK_STYLE.sandS=Object.assign({},STICK_STYLE.sand,{cape:'#b02320', capeDk:'#5a0f10', eyeGlow:'255,150,50'});   // 짧은 붉은 망토 + 주황 눈빛
 STICK_STYLE.ninjaS=STICK_STYLE.ninja;   // Super 닌자: 모습은 그대로, 붉은 오오라만 더함
 STICK_STYLE.assassinS=STICK_STYLE.assassin;   // Super 암살자: 모습은 그대로 (강화 외형은 따로 정해지면 바꿈)
@@ -7243,6 +7245,8 @@ function wraithFace(x,y,h,open,a){ ctx.fillStyle=`rgba(67,51,126,${a})`; for(con
   ctx.beginPath(); ctx.ellipse(x,y+h*(0.45+0.08*open),h*(0.1+0.14*open),h*(0.07+0.3*open),0,0,Math.PI*2); ctx.fill(); }
 function drawGOrb(pr,sx,sy){ // 하얀 원혼 구체: 뒤로 흩날리는 연보라 꼬리
   const X=sx(pr.x), Y=sy(pr.y), R=pr.r*S, a=Math.atan2(pr.vy,pr.vx), now=performance.now()/1000+(pr.sd||0), L=Math.min(R*4.6,pr.trav*S+R); ctx.save(); ctx.translate(X,Y); ctx.rotate(a);
+  const sup=(byId(pr.owner)||{}).key==='ghostS'; if(sup){ const LL=Math.min(R*6.4,pr.trav*S+R); for(const [w,l,c,al] of [[1.45,1,'112,58,206',0.6],[1.0,0.78,'168,112,250',0.75]]) for(const o of [-0.55,0.55,0]){ const wv=Math.sin(now*13+o*5+w)*R*0.6, ll=LL*l*(o?0.75:1), g=ctx.createLinearGradient(R,0,-ll,0); g.addColorStop(0,`rgba(${c},${al})`); g.addColorStop(1,`rgba(${c},0)`); ctx.fillStyle=g; ctx.beginPath(); ctx.moveTo(R*0.5,(o-0.6*w)*R); ctx.quadraticCurveTo(-ll*0.4,(o*1.5-0.5*w)*R+wv,-ll,o*R*2+wv); ctx.quadraticCurveTo(-ll*0.35,(o*1.5+0.5*w)*R+wv,R*0.5,(o+0.6*w)*R); ctx.closePath(); ctx.fill(); }   // 강화: 보라색 불꽃 꼬리
+    if(Math.random()<0.5) G.drops.push({x:pr.x-pr.vx*0.03,y:pr.y-pr.vy*0.03,vx:(Math.random()-0.5)*26-pr.vx*0.1,vy:(Math.random()-0.5)*26-pr.vy*0.1,r:0.8,t:0.35,max:0.35,col:Math.random()<0.5?'168,112,250':'112,58,206'}); }
   for(const [o,w,l,c] of [[0,1,1,'201,184,255'],[0.45,0.5,0.75,'236,229,255'],[-0.45,0.5,0.8,'223,212,255']]){ const wv=Math.sin(now*11+o*6)*R*0.4, g=ctx.createLinearGradient(0,0,-L*l,0); g.addColorStop(0,`rgba(${c},0.85)`); g.addColorStop(1,`rgba(${c},0)`); ctx.fillStyle=g;
     ctx.beginPath(); ctx.moveTo(R*0.2,(o-w*0.95)*R); ctx.quadraticCurveTo(-L*l*0.5,(o-w*0.5)*R+wv,-L*l,o*R*1.2+wv*1.5); ctx.quadraticCurveTo(-L*l*0.45,(o+w*0.5)*R+wv,R*0.2,(o+w*0.95)*R); ctx.closePath(); ctx.fill(); }
   ctx.rotate(-a); const g=ctx.createRadialGradient(-R*0.2,-R*0.25,R*0.1,0,0,R*1.08); g.addColorStop(0,'#ffffff'); g.addColorStop(0.65,'#f6f1ff'); g.addColorStop(1,'#cdbcf7'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,R*1.05,0,Math.PI*2); ctx.fill();
@@ -7254,6 +7258,9 @@ function drawGhostFx(f,sx,sy){ const k=f.t/f.max, e=1-k, X=sx(f.x), Y=sy(f.y); c
   if(f.type==='fearWave'){ const R=f.r*S, q=Math.min(1,e*2.6), eq=1-Math.pow(1-q,3), a=Math.min(1,k*1.9);   // 귀신이 나타났다!: 커다란 원혼이 솟아오름
     const g=ctx.createRadialGradient(X,Y,R*0.15,X,Y,R*eq); g.addColorStop(0,`rgba(74,52,140,${0.34*a})`); g.addColorStop(0.8,`rgba(150,126,222,${0.24*a})`); g.addColorStop(1,`rgba(214,202,255,${0.1*a})`); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(X,Y,R*eq,0,Math.PI*2); ctx.fill();
     ctx.strokeStyle=`rgba(232,224,255,${0.95*a})`; ctx.lineWidth=3; ctx.beginPath(); for(let i=0;i<=72;i++){ const b=i/72*Math.PI*2, rr=R*eq-Math.abs(Math.sin(b*9+e*5))*R*0.05; ctx.lineTo(X+Math.cos(b)*rr,Y+Math.sin(b)*rr); } ctx.stroke();
+    if(f.sup) for(let i=0;i<6;i++){ const b=i*Math.PI/3+0.5, dd=R*(0.12+0.66*eq), fx=X+Math.cos(b)*dd, fy=Y+Math.sin(b)*dd, hh=R*(0.1+0.07*eq), al=0.8*a; ctx.save(); ctx.fillStyle=`rgba(58,24,120,${al})`; ctx.beginPath(); ctx.arc(fx,fy,hh,0,Math.PI*2); ctx.fill();   // 강화: 사방으로 퍼지는 유령 얼굴 그림자 (범위 안에서만)
+      const bx=X+Math.cos(b)*dd*0.3, by=Y+Math.sin(b)*dd*0.3, g3=ctx.createLinearGradient(fx,fy,bx,by); g3.addColorStop(0,`rgba(58,24,120,${al})`); g3.addColorStop(1,'rgba(112,58,206,0)'); ctx.fillStyle=g3; const nx=-Math.sin(b)*hh, ny=Math.cos(b)*hh; ctx.beginPath(); ctx.moveTo(fx+nx,fy+ny); ctx.lineTo(bx,by); ctx.lineTo(fx-nx,fy-ny); ctx.closePath(); ctx.fill();
+      ctx.fillStyle=`rgba(226,206,255,${al})`; for(const q of [-1,1]){ ctx.beginPath(); ctx.ellipse(fx+q*hh*0.38,fy-hh*0.15,hh*0.2,hh*0.3,0,0,Math.PI*2); ctx.fill(); } ctx.beginPath(); ctx.ellipse(fx,fy+hh*0.48,hh*0.2,hh*(0.16+0.14*eq),0,0,Math.PI*2); ctx.fill(); ctx.restore(); }
     const h=R*0.4*(0.5+0.5*eq), cy=Y-R*(0.3+0.38*eq), ga=0.85*a, wg=ctx.createLinearGradient(0,cy-h,0,cy+h*2.3); wg.addColorStop(0,`rgba(255,255,255,${ga})`); wg.addColorStop(0.45,`rgba(226,215,255,${ga*0.85})`); wg.addColorStop(1,'rgba(190,170,248,0)'); ctx.fillStyle=wg;
     ctx.beginPath(); ctx.moveTo(X-h,cy); ctx.arc(X,cy,h,Math.PI,0); ctx.quadraticCurveTo(X+h*1.25,cy+h*1.1,X+h*0.95+Math.sin(e*14)*h*0.15,cy+h*2.2); ctx.quadraticCurveTo(X+h*0.5,cy+h*1.5,X+Math.sin(e*11)*h*0.2,cy+h*2.4); ctx.quadraticCurveTo(X-h*0.5,cy+h*1.5,X-h*0.95+Math.sin(e*14)*h*0.15,cy+h*2.2); ctx.quadraticCurveTo(X-h*1.25,cy+h*1.1,X-h,cy); ctx.fill();
     wraithFace(X,cy+h*0.05,h*0.95,eq,ga);
@@ -7263,6 +7270,8 @@ function drawGhostFx(f,sx,sy){ const k=f.t/f.max, e=1-k, X=sx(f.x), Y=sy(f.y); c
     for(let i=0;i<6;i++){ const a=i*1.047+e*1.5, q=r*(0.75+0.35*e); ctx.fillStyle=`rgba(${i%2?'255,255,255':'201,184,255'},${0.85*k})`; ctx.beginPath(); ctx.arc(X+Math.cos(a)*q,Y+Math.sin(a)*q-e*e*f.r*S,f.r*S*0.2*k+0.5,0,Math.PI*2); ctx.fill(); } }
   else { for(let i=0;i<10;i++){ const a=i*0.628+(f.out?-1:1)*e*1.3, L=(f.r*0.5+(f.out?(1-e):e)*18)*S, rr=(1.5+2.6*k)*S*0.6; ctx.fillStyle=`rgba(${i%2?'250,247,255':'201,184,255'},${0.65*k})`; ctx.beginPath(); ctx.arc(X+Math.cos(a)*L,Y-f.r*S*0.6+Math.sin(a)*L*0.75-e*6*S*0.5,rr,0,Math.PI*2); ctx.fill(); } }
   ctx.restore(); }
+function wisp(x,y,h,t,al){ // 보라색 도깨비불 한 개 (x,y = 밑동)
+  const sw=Math.sin(t*5)*h*0.14; for(const [m,c,a] of [[1,'112,58,206',0.75],[0.66,'168,112,250',0.9],[0.34,'243,234,255',0.95]]){ const H=h*m*(1+0.08*Math.sin(t*7)), w=h*0.36*m; ctx.fillStyle=`rgba(${c},${a*al})`; ctx.beginPath(); ctx.moveTo(x+sw*m,y-H); ctx.bezierCurveTo(x+w*0.5,y-H*0.62,x+w*1.25,y-H*0.35,x+w*0.75,y-H*0.06); ctx.quadraticCurveTo(x,y+H*0.14,x-w*0.75,y-H*0.06); ctx.bezierCurveTo(x-w*1.25,y-H*0.35,x-w*0.35,y-H*0.55,x+sw*m,y-H); ctx.fill(); } }
 function drawGhostForm(u,x,y,r,face,hit){   // 고스트: 하얀색·연보라색 원혼. 팔을 늘어뜨린 상체, 허리 아래는 점점 희미해지며 사라짐
   const ST=STICK_STYLE[u.key]||STICK_STYLE.ghost, now=performance.now()/1000, dt=Math.min(0.05,now-(u._st||now)); u._st=now;
   const mvx=u._sx==null?0:u.x-u._sx, mvy=u._sy==null?0:u.y-u._sy, mv=Math.hypot(mvx,mvy); u._sx=u.x; u._sy=u.y;
@@ -7292,10 +7301,15 @@ function drawGhostForm(u,x,y,r,face,hit){   // 고스트: 하얀색·연보라�
   const L=[], Q=[]; for(let i=0;i<=14;i++){ const t=i/14, sw=Math.sin(now*3.3-t*5)*0.17*t, c=P(0.06-back*Math.pow(t,1.3)*1.25,sw,1.84+bob*(1-t)-2.0*t+0.3*back*t), wd=(t<0.16?0.3+0.2*Math.sin(t/0.16*Math.PI/2):0.5*Math.pow(1-(t-0.16)/0.84,0.55)*(1+0.06*Math.sin(now*5+i)))*d; L.push([c.x-wd,c.y]); Q.push([c.x+wd,c.y]); }
   ctx.beginPath(); ctx.moveTo(L[0][0],L[0][1]); for(const q of L) ctx.lineTo(q[0],q[1]); for(const q of Q.slice().reverse()) ctx.lineTo(q[0],q[1]); ctx.closePath(); ctx.fillStyle=body(1); ctx.fill(); ctx.strokeStyle=line; ctx.lineWidth=lw; ctx.stroke();
   for(const q of [-1,1]){ const c0=L[9], c1=Q[9], bx=q<0?c0[0]:c1[0], by=c0[1], tg=ctx.createLinearGradient(0,by,0,by+d*0.75); tg.addColorStop(0,red?'rgba(255,157,157,0.5)':'rgba(201,184,255,0.6)'); tg.addColorStop(1,'rgba(185,164,242,0)'); ctx.strokeStyle=tg; ctx.lineWidth=d*0.16; ctx.beginPath(); ctx.moveTo(bx,by-d*0.1); ctx.quadraticCurveTo(bx+q*d*0.12,by+d*0.25,bx+q*d*(0.05+0.14*Math.sin(now*3+q))-cf*back*d*0.5,by+d*0.7); ctx.stroke(); }   // 갈라져 흩어지는 끝자락
+  if(ST.sup) for(let i=0;i<5;i++){ const q=(i-2)/2, c0=L[8], c1=Q[8], bx=(c0[0]+c1[0])/2+(c1[0]-c0[0])*0.5*q, by=c0[1], len=d*(1.3-0.2*Math.abs(q)), tx=bx+q*d*0.42+Math.sin(now*3+i*1.4)*d*0.2-cf*back*d*0.95, ty=by+len, w2=d*0.11, tg=ctx.createLinearGradient(0,by-d*0.1,0,ty); tg.addColorStop(0,'rgba(190,164,248,0)'); tg.addColorStop(0.22,red?'rgba(255,157,157,0.7)':'rgba(176,144,246,0.75)'); tg.addColorStop(0.6,red?'rgba(255,157,157,0.45)':'rgba(138,92,222,0.5)'); tg.addColorStop(1,'rgba(112,58,206,0)'); ctx.fillStyle=tg;   // 강화: 더 길게 갈라져 흩날림
+    ctx.beginPath(); ctx.moveTo(bx-w2,by-d*0.1); ctx.quadraticCurveTo(bx-w2*1.5+q*d*0.28,by+len*0.5,tx,ty); ctx.quadraticCurveTo(bx+w2*1.5+q*d*0.28,by+len*0.5,bx+w2,by-d*0.1); ctx.closePath(); ctx.fill(); }
   for(const [o,l] of [[-0.3,0.62],[0.05,0.78],[0.34,0.66]]){ const i0=5, i1=Math.round(14*l), m=i=>[L[i][0]+(Q[i][0]-L[i][0])*(0.5+o*0.9),L[i][1]]; ctx.strokeStyle=`rgba(${edge},0.28)`; ctx.lineWidth=lw*0.6; ctx.beginPath(); ctx.moveTo(...m(i0)); ctx.lineTo(...m(i1)); ctx.stroke(); }   // 옷자락 주름
+  const crown=fr=>{ if(!ST.sup) return; for(let i=0;i<5;i++){ const a=yaw+i*Math.PI*2/5+0.3, s2=Math.sin(a); if((s2>=0)!==fr) continue; wisp(hd.x+Math.cos(a)*HR*0.82,hd.y-HR*0.98+s2*HR*0.26,d*(0.52+0.05*s2),now+i*1.3,fr?1:0.8); } };   // 강화: 머리 위의 도깨비불 왕관
+  crown(false);
   // 머리
   const hg=ctx.createRadialGradient(hd.x-HR*0.25,hd.y-HR*0.3,HR*0.1,hd.x,hd.y,HR); hg.addColorStop(0,white); hg.addColorStop(0.7,red?'#ffe3e3':'#f7f3ff'); hg.addColorStop(1,red?'#ffd0d0':'#e9dfff'); ctx.fillStyle=hg; ctx.strokeStyle=`rgba(${edge},1)`; ctx.lineWidth=lw; for(const q of tips){ q(); ctx.stroke(); } ctx.beginPath(); ctx.arc(hd.x,hd.y,HR,0,Math.PI*2); ctx.stroke(); ctx.fillStyle=red?'#ffe3e3':'#f3edff'; for(const q of tips){ q(); ctx.fill(); } ctx.fillStyle=hg; ctx.beginPath(); ctx.arc(hd.x,hd.y,HR,0,Math.PI*2); ctx.fill();
   // 얼굴은 비워 둠 (눈·입 없음)
+  crown(true);
   arm(near);
   ctx.restore(); }
 function convexHull(ps){ const p2=ps.slice().sort((A,B)=>A.x-B.x||A.y-B.y), cr=(o,a,b)=>(a.x-o.x)*(b.y-o.y)-(a.y-o.y)*(b.x-o.x), lo=[], up=[];
