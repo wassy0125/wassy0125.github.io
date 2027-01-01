@@ -481,7 +481,7 @@ body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 1.1-u</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 1.1-v</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -768,7 +768,7 @@ const CHARS = {
     ]
   },
   robot: {
-    name:'로봇', color:'#8d97a5', outline:'#4a525e', dot:'#46d9ff', hp:85, weight:85, size:10, speed:50, regen:6, upKey:'robotS', slots:1,
+    name:'로봇', color:'#8d97a5', outline:'#4a525e', dot:'#46d9ff', hp:85, weight:85, size:10, speed:50, regen:6, upKey:'robotS', upKey2:'robotR', slots:1,
     counts:[6],
     skills:[
       {kind:'rBurst', name:'에테르 탄환 발사', icon:'rBurst', dmg:7, w:5, len:8, speed:200, range:100, gap:0.2, cd:1.2, bar:SK1,
@@ -1133,6 +1133,10 @@ const CHARS = {
     name:'Super 로봇', color:'#8d97a5', outline:'#2f7fa0', dot:'#7fe6ff', hp:110, weight:95, size:10, speed:50, regen:10, base:'robot', hidden:true, slots:2,
     counts:[6], skills:[]   // 기본 공격·무기는 로봇과 같은 것을 씀 (아래에서 연결)
   },
+  robotR: {   // 로봇 특수 진화
+    name:'Super R.O.B.O.T', color:'#8d97a5', outline:'#2f7fa0', dot:'#7fe6ff', hp:110, weight:95, size:10, speed:50, regen:10, base:'robot', hidden:true, slots:3,
+    counts:[6], skills:[]
+  },
   ninjaS: {
     name:'Super 닌자', color:'#e03a3a', outline:'#5a0d12', hp:110, weight:95, size:10, speed:55, regen:11, weapon:'dagger', base:'ninja', hidden:true,
     counts:[3,3], rule:'ninja',
@@ -1161,11 +1165,11 @@ function fillTpl(tpl, sk){
 }
 // 에테르: 판 시작 때 한 사람에게 400, 캐릭터마다 비용 (남는 에테르는 나중에 장비·강화에 씀)
 const ENERGY_START=400;
-const CHAR_ENERGY={robotS:200, ninjaS:200, spaceS:250, assassinS:250, chrono:250, scale:250, wninja:150, gasser:150, boil4:200, boil6:200, mel:150, drongk:150, genova:100, hostess:250, sandream:200, ghost:150, raito:200, electro:100, void:250, zombie:200, snow:200, assassin:200, soul:200, magician:200, berserker:200, archer:200, aqua:200, scientist:200, healer:200, robot:100, ninja:100, sand:150, space:100};
+const CHAR_ENERGY={robotR:200, robotS:150, ninjaS:200, spaceS:250, assassinS:250, chrono:250, scale:250, wninja:150, gasser:150, boil4:200, boil6:200, mel:150, drongk:150, genova:100, hostess:250, sandream:200, ghost:150, raito:200, electro:100, void:250, zombie:200, snow:200, assassin:200, soul:200, magician:200, berserker:200, archer:200, aqua:200, scientist:200, healer:200, robot:100, ninja:100, sand:150, space:100};
 for(const k in CHAR_ENERGY) if(CHARS[k]) CHARS[k].energy=CHAR_ENERGY[k];
 // 장전 = 누르고 있는 시간. 궁수 화살처럼 오래 누를수록 강해지는 스킬에만 쓰임(화살 maxT 등). 그 외 스킬은 누르자마자 떼도 바로 나감
 const skShort=sk=>fillTpl(sk.short,sk), skDesc=sk=>fillTpl(sk.desc,sk);
-CHARS.robotS.skills=CHARS.robot.skills; CHARS.robotS.mods=CHARS.robot.mods;   // Super 로봇: 기본 공격·무기 수치는 로봇과 같음
+for(const k of ['robotS','robotR']){ CHARS[k].skills=CHARS.robot.skills; CHARS[k].mods=CHARS.robot.mods; }   // Super 로봇: 기본 공격·무기 수치는 로봇과 같음
 // ---------- 무기 고르기 (로봇) ----------
 function modsOf(key,sel){ const c=CHARS[key]; if(!c||!c.mods) return null; const K=c.mods.map(m=>m.kind), out=[];   // 고른 무기 확인 + 모자라면 앞에서부터 채움
   for(const k of Array.isArray(sel)?sel:[]) if(K.includes(k)&&!out.includes(k)&&out.length<c.slots) out.push(k);
@@ -1477,7 +1481,7 @@ const GRADES={Common:'#7f8897', Rare:'#2f7fe0', Epic:'#9b4ddb', Star:'#d29200', 
 const CHAR_GRADE={chrono:'God', scale:'God', void:'Star', hostess:'Star',
   assassin:'Epic', snow:'Epic', aqua:'Epic', raito:'Epic', berserker:'Epic', sandream:'Epic', healer:'Epic', zombie:'Epic', magician:'Epic', boil4:'Epic', scientist:'Epic', boil6:'Epic', soul:'Epic', archer:'Epic',
   drongk:'Rare', mel:'Rare', ghost:'Rare', gasser:'Rare', sand:'Rare', wninja:'Rare',
-  space:'Common', ninja:'Common', genova:'Common', electro:'Common', robot:'Common', spaceS:'Star', ninjaS:'Epic', robotS:'Epic'};
+  space:'Common', ninja:'Common', genova:'Common', electro:'Common', robot:'Common', spaceS:'Star', ninjaS:'Epic', robotS:'Rare', robotR:'Epic'};
 const gradeOf=k=>{ if(CHAR_GRADE[k]) return CHAR_GRADE[k]; const g=CHAR_GRADE[baseKeyOf(k)]; return baseKeyOf(k)===k ? g : ({Common:'Rare',Rare:'Epic',Epic:'Star'})[g]||g; };
 function gradeTile(t,key){ const g=gradeOf(key); if(!g) return; t.style.setProperty('--gr',GRADES[g]); const e=document.createElement('div'); e.className='tGrade'; e.textContent=g; t.appendChild(e); }
 // 캐릭터 선택 창 순서: 에테르 낮은 순 (같으면 CHAR_ENERGY에 적힌 순서의 반대)
@@ -1515,8 +1519,8 @@ function buildCards(){
 }
 let detailKey=null;
 function openCharDetail(key){ const c=CHARS[key]; detailKey=key;
-  { const bk=baseKeyOf(key), up=CHARS[bk]&&CHARS[bk].upKey, box=$('dUp'); box.innerHTML=''; box.classList.toggle('on',!!up);   // 강화 전 / 강화 후 (Super) 고르기
-    if(up) for(const [k2,lab] of [[bk,'강화 전 · '+(CHARS[bk].energy||0)],[up,'강화 후 Super · '+(CHARS[up].energy||0)]]){ const b=document.createElement('button'); b.textContent=lab+' 에테르'; if(k2===key) b.className='cur'; b.onclick=()=>openCharDetail(k2); box.appendChild(b); } }
+  { const bk=baseKeyOf(key), up=CHARS[bk]&&CHARS[bk].upKey, up2=CHARS[bk]&&CHARS[bk].upKey2, box=$('dUp'); box.innerHTML=''; box.classList.toggle('on',!!up);   // 강화 전 / 강화 후 (Super) 고르기
+    if(up) for(const [k2,lab] of [[bk,'강화 전 · '+(CHARS[bk].energy||0)],[up,'강화 후 Super · '+(CHARS[up].energy||0)],...(up2?[[up2,'특수 진화 · '+(CHARS[up2].energy||0)]]:[])]){ const b=document.createElement('button'); b.textContent=lab+' 에테르'; if(k2===key) b.className='cur'; b.onclick=()=>openCharDetail(k2); box.appendChild(b); } }
   $('dDot').style.background=avatarBg(key); $('dDot').style.boxShadow=STICK_KEYS[key]?`inset 0 0 0 3px ${c.color}, inset 0 -6px 0 rgba(0,0,0,.12)`:''; $('dName').textContent=c.name; $('dEnergy').textContent='에테르 '+(c.energy||0)+(key===selected?' · 사용 중':'');
   { const g=gradeOf(key); if(g){ const e=document.createElement('span'); e.className='dGrade'; e.style.setProperty('--gr',GRADES[g]); e.textContent=g; $('dEnergy').prepend(e); } }
   const st=$('dStats'); st.innerHTML='';
@@ -2228,7 +2232,7 @@ function copyChar(key, pat){
 // ===== 카피 전사 카피 (대표 스킬 방식) =====
 // 카피 버튼: 가장 가까운(끌면 그 방향) 캐릭터의 대표 스킬 + 패시브를 가져옴. 최대 2명, 원래 쿨타임으로 계속 씀
 // 숫자 = 스킬 번호, 'P' = 패시브만(좀비)
-const CP_REP={assassin:1, assassinS:2, aqua:2, snow:2, healer:2, archer:0, ninja:1, ninjaS:1, sand:2, void:2, soul:2, space:1, spaceS:1, robot:'M', robotS:'M', magician:2, scientist:2, berserker:2, zombie:'P', electro:1, raito:0,
+const CP_REP={assassin:1, assassinS:2, aqua:2, snow:2, healer:2, archer:0, ninja:1, ninjaS:1, sand:2, void:2, soul:2, space:1, spaceS:1, robot:'M', robotS:'M', robotR:'M', magician:2, scientist:2, berserker:2, zombie:'P', electro:1, raito:0,
   ghost:2, sandream:2, hostess:2, genova:2, gasser:2, wninja:1, drongk:2, mel:2, boil4:2, boil6:1, chrono:2, scale:2};
 const cpClone=(o,key)=>Object.assign(JSON.parse(JSON.stringify(o)),{copied:true, from:key});
 function cpRepOf(key,mod){ const ch=CHARS[key], r=CP_REP[key]; if(!ch || r==null) return null; if(r==='M') return cpClone(ch.mods.find(m=>m.kind===mod)||ch.mods[0],key);   // 그 캐릭터의 대표 스킬 (새로 복사한 것)
@@ -4805,7 +4809,7 @@ function aiUsable(u,i){ const s=u.c.skills[i]; if(!s || s.kind==='none') return 
 function aiPossTarget(u,sk){ const ok=t=>t && !t.dead && !t.decoy && !t.building && !t.air && !untouch(t) && Math.hypot(t.x-u.x,t.y-u.y)-t.r<=sk.range;
   const al=alliesOf(u).filter(t=>ok(t) && t.maxHp && t.hp<t.maxHp*0.75).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0]; if(al) return al;
   let best=null, bd=1e9; for(const t of foeUnits(u)){ if(!ok(t)) continue; const d=Math.hypot(t.x-u.x,t.y-u.y); if(d<bd){ bd=d; best=t; } } return best; }
-const AI_REPICK={robot:1, robotS:1, chrono:1, scale:1, healer:1, magician:1, sandream:1};   // 골라 둔 스킬을 지금 쓸 수 없으면 0.5초마다 다시 고름 (기본 공격을 쉬지 않게)
+const AI_REPICK={robot:1, robotS:1, robotR:1, chrono:1, scale:1, healer:1, magician:1, sandream:1};   // 골라 둔 스킬을 지금 쓸 수 없으면 0.5초마다 다시 고름 (기본 공격을 쉬지 않게)
 // 궁수: 화살을 당기고 있어도, 붙으면 바람 구르기 · 싸움이 시작되면 각성으로 바꿈
 function aiArcherSwitch(u,d){ if(effSkill(u).kind!=='arrow') return false; const rdy=k=>{ const i=u.c.skills.findIndex(q=>q.kind===k); return i>=0 && (u.cds[i]||0)<=0; };
   return (d<=55 && rdy('windRoll')) || (d<=170 && !u.wake && rdy('aWake')); }
@@ -6367,7 +6371,7 @@ function drawTerrain(sx,sy){
   for(const [x,y,k] of [[P.x0-R/2,P.y0-R/2,0],[P.x1+R/2,P.y0-R/2,1],[P.x0-R/2,P.y1+R/2,2],[P.x1+R/2,P.y1+R/2,3]]) if(vis(x,y)) drawBrazier(sx(x),sy(y),s,tNow,k*1.9);
 }
 // ===== 졸라맨 (시험: 카피 전사만) · 머리:몸통:다리 = 1:1:1 · 머리는 흰색 =====
-const STICK_KEYS={robotS:true, ninjaS:true, spaceS:true, assassinS:true, chrono:true, scale:true, space:true, aqua:true, snow:true, healer:true, archer:true, ninja:true, sand:true, void:true, soul:true, robot:true, magician:true, scientist:true, berserker:true, zombie:true, assassin:true, electro:true, raito:true, ghost:true, sandream:true, hostess:true, genova:true, drongk:true, mel:true, boil4:true, boil6:true, gasser:true, wninja:true, sandSoldier:true};
+const STICK_KEYS={robotR:true, robotS:true, ninjaS:true, spaceS:true, assassinS:true, chrono:true, scale:true, space:true, aqua:true, snow:true, healer:true, archer:true, ninja:true, sand:true, void:true, soul:true, robot:true, magician:true, scientist:true, berserker:true, zombie:true, assassin:true, electro:true, raito:true, ghost:true, sandream:true, hostess:true, genova:true, drongk:true, mel:true, boil4:true, boil6:true, gasser:true, wninja:true, sandSoldier:true};
 // 캐릭터별 졸라맨 꾸밈 (표준 = 카피 전사: 흰 머리 · 검은 선) · 규칙: 옷(소매)이 덮는 곳은 팔·몸 선을 그리지 않음
 const STICK_STYLE={
   chrono:{hair:'#f6edd2', hairDk:'#b9a67a', hairLong:true, hairLen:0.35, hat:{brim:'#16171c', crown:'#1d1f26', band:'#e3b23c'}, robe:'#f7f3e6', robeDk:'#b9a36a', robeLong:true, robeTop:'#e3b23c', robeTopDk:'#8a6a1a', collar:'#2f5fbf',
@@ -6431,6 +6435,7 @@ const STICK_STYLE={
 };
 STICK_STYLE.spaceS=STICK_STYLE.space;
 STICK_STYLE.robotS=Object.assign({},STICK_STYLE.robot,{seam:'130,225,255'});   // Super 로봇: 눈과 이음새에 옅은 하늘색 빛
+STICK_STYLE.robotR=STICK_STYLE.robotS;
 STICK_STYLE.ninjaS=STICK_STYLE.ninja;   // Super 닌자: 모습은 그대로, 붉은 오오라만 더함
 STICK_STYLE.assassinS=STICK_STYLE.assassin;   // Super 암살자: 모습은 그대로 (강화 외형은 따로 정해지면 바꿈)
 const isStick=u=>!!(u && STICK_KEYS[u.key]);
