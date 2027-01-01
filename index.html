@@ -477,7 +477,7 @@ body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 1.1-p</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 1.1-q</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -906,7 +906,7 @@ const CHARS = {
       {kind:'sSoldier', name:'모래병사 소환', icon:'sSoldier', n:2, front:20, gap:30, dur:8, size:10, weight:100, hp:80, speed:65, cd:15, bar:'#e2b86b',
        spear:{kind:'sSpear', name:'모래병사 조종', icon:'sSpear', w:10, h:35, dmg:9, cd:1, bar:'#e2b86b'},
        short:'조준 방향 {front} 앞에 모래병사 {n}명(사이 {gap}, 체력 {hp}, {dur}초) · 병사가 있는 동안 이 버튼을 끌면 그 방향으로 함께 이동(속도 {speed}), 떼면 함께 창 찌르기(가로 {spear.w} × 세로 {spear.h}, {spear.dmg} 피해, {spear.cd}초마다)',
-       desc:'조준 방향으로 {front} 앞을 가운데로 해서 모래병사 {n}명이 양옆에 나란히 나타나요(둘 사이 {gap}). 병사는 크기 {size}, 무게 {weight}, 체력 {hp}이고, {dur}초가 지나면 저절로 사라져요. 병사가 있는 동안 이 버튼은 조종 버튼이 돼요. 누른 채 끌면 그 방향으로 병사들이 함께 속도 {speed}로 움직이고, 떼는 순간 함께 그 방향으로 창을 찔러 가로 {spear.w} × 세로 {spear.h} 안의 모든 적에게 {spear.dmg}의 피해를 줘요(병사마다 따로 맞아요). 창은 {spear.cd}초마다 찌를 수 있어요. 끌지 않고 짧게 누르면 병사들에게서 가장 가까운 적 쪽으로 찔러요.'},
+       desc:'조준 방향으로 {front} 앞을 가운데로 해서 모래병사 {n}명이 양옆에 나란히 나타나요(둘 사이 {gap}). 병사는 크기 {size}, 무게 {weight}, 체력 {hp}이고, {dur}초가 지나면 저절로 사라져요. 적에게 맞을 수 있고, 기절이나 둔화 같은 상태이상에도 걸려요. 병사가 있는 동안 이 버튼은 조종 버튼이 돼요. 누른 채 끌면 그 방향으로 병사들이 함께 속도 {speed}로 움직이고, 떼는 순간 함께 그 방향으로 창을 찔러 가로 {spear.w} × 세로 {spear.h} 안의 모든 적에게 {spear.dmg}의 피해를 줘요(병사마다 따로 맞아요). 창은 {spear.cd}초마다 찌를 수 있어요. 끌지 않고 짧게 누르면 병사들에게서 가장 가까운 적 쪽으로 찔러요.'},
       {kind:'sTornado', name:'토네이도', icon:'sTornado', range:80, r:60, dps:5, dur:2, eye:0.3, pullSpd:30, cd:14, bar:'#c9a25a',
        short:'조준 지점(최대 {range})에 모래폭풍의 눈 → {eye}초 뒤 반지름 {r} 토네이도 {dur}초: 안의 적 1초마다 {dps} 피해 + 가운데로 끌어당김(가벼울수록 빨리)',
        desc:'조준 지점(최대 거리 {range})에 모래폭풍의 눈이 생기고, {eye}초 뒤 반지름 {r}의 토네이도가 일어나 {dur}초 동안 이어져요. 안에 있는 모든 적에게 1초마다 {dps}의 피해를 주고 가운데로 끌어당겨요. 끌려가는 속도는 무게 100 기준 초당 {pullSpd}이라 가장자리에서 가운데까지 딱 {dur}초가 걸려요. 가벼울수록 빠르고, 무거우면 가운데까지 안 끌려갈 수 있어요(무게에 반비례).'}
@@ -2354,7 +2354,7 @@ function nearestFoe(u,x,y,pred){ let best=null,bd=Infinity; for(const t of foeUn
 const curSkill=u=>u.c.skills[u.pat[u.pi]];
 const xOn=u=>!!(u.extra && u.extra.k===u.pat[u.pi]);   // 처치 보너스(extra)는 그 스킬 버튼을 눌렀을 때만 (다른 스킬은 평소대로)
 // 처치: 체력이 다 깎인 캐릭터·몬스터 (신전·분신 제외, 매드 매지션 연동은 처치 아님)
-const isKill=t=>!t.building && !t.decoy && (t.dead || t.hp<=0) && !t.linked;
+const isKill=t=>!t.building && !t.soldier && !t.decoy && (t.dead || t.hp<=0) && !t.linked;
 // 수중전사 도약 / 암살자 강화 돌진으로 처치: 그 스킬을 쿨타임 0.3초로 한 번 더 (보너스로 또 처치하면 또 한 번: 연쇄)
 function grantExtra(u,k,emp){ if(!u || u.dead || u.extra || G.ending) return; u.extra={k, cd:0, emp:!!emp}; /* 처치 보너스: 바로 한 번 더 (쿨타임 없음) */ G.texts.push({x:u.x,y:u.y-u.r-8,label:'한 번 더!',color:'#ffd23f',t:1,max:1}); }
 // 닌자: 단검이 손에 없으면 단검 휘두르기 → 맨손 치기
@@ -2456,7 +2456,7 @@ function onRelease(u){
   if(sk.kind==='mSword' && !seaTarget(u,sk)) return;   // 바다의 호위: 대상이 없으면 안 나감
   if(sk.kind==='tJudge' && !mindTarget(u,sk)){ if(u===G.p) G.texts.push({x:u.x,y:u.y-u.r-8,label:'대상 없음',color:'#c9d1dd',t:0.6,max:0.6}); return; }
   if(sk.kind==='wJudge' && !wjTarget(u,sk)){ if(u===G.p) G.texts.push({x:u.x,y:u.y-u.r-8,label:'에어본 대상 없음',color:'#c9d1dd',t:0.6,max:0.6}); return; }
-  if(sk.kind==='sSpear'){ if(!mySoldiers(u).length) return; const a=spearAng(u); u.aimX=u.x+Math.cos(a)*40; u.aimY=u.y+Math.sin(a)*40; }   // 끌지 않고 떼면 병사들에게서 가장 가까운 적 쪽
+  if(sk.kind==='sSpear'){ if(!mySoldiers(u).some(soldierOk)) return; const a=spearAng(u); u.aimX=u.x+Math.cos(a)*40; u.aimY=u.y+Math.sin(a)*40; }   // 끌지 않고 떼면 병사들에게서 가장 가까운 적 쪽
   if(sk.kind==='possess' && !possTarget(u,sk)){ if(u===G.p) G.texts.push({x:u.x,y:u.y-u.r-8,label:'대상 없음',color:'#c9d1dd',t:0.6,max:0.6}); return; }
   cast(u, sk, h);
 }
@@ -2490,7 +2490,7 @@ function timeMotes(x,y,n){ for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2
 function spaceMotes(x,y,n){ const C=['143,220,255','123,92,240','63,214,160','255,255,255']; for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, sp=15+Math.random()*50;
   G.drops.push({x:x+Math.cos(a)*4,y:y+Math.sin(a)*4,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:0.6+Math.random()*1.0,t:0.45,max:0.45,col:C[i%4],ts:true}); } }
 // 시간정지: 멈춘 동안 받은 피해는 모아 두었다가 풀릴 때 한꺼번에
-function applyTStop(t,dur){ if(G.ending||t.dead||t.air||t.building||t.struct||t.decoy||!t.c||!auth(t)||untouch(t)) return;
+function applyTStop(t,dur){ if(G.ending||t.dead||t.air||t.building||t.struct||t.decoy||(!t.c&&!t.soldier)||!auth(t)||untouch(t)) return;
   t.tStopT=Math.max(t.tStopT||0,dur); if(t.held) cancelHold(t); }
 function tsRelease(u){ const Q=u.tsQ; u.tsQ=null; G.fx.push({type:'tsRing',x:u.x,y:u.y,r:(u.r||10)+8,t:0.4,max:0.4,col:'255,216,107'});
   if(!Q || !Q.length) return; u._tsFlush=true;
@@ -2558,7 +2558,7 @@ function castTS(u,sk,K,ang,dist,foes){
   } else if(K==='sCompress'||K==='sExpand'){ // 공간 압축·팽창
     const inward=K==='sCompress', D=Math.min(dist,sk.range), cx=u.x+cs*D, cy=u.y+sn*D;
     const g={x:cx,y:cy,r:sk.r,out:sk.out||0,t:0,T:sk.time,inward,owner:u.id,dmg:sk.dmg,mult:CAST_MULT,tg:[],done:false};
-    for(const t of foes){ if(t.dead||t.air||t.building||t.struct||t.decoy||!t.c) continue;
+    for(const t of foes){ if(t.dead||t.air||t.building||t.struct||t.decoy||(!t.c&&!t.soldier)) continue;
       const dx=t.x-cx, dy=t.y-cy, d=Math.hypot(dx,dy); if(d-t.r>sk.r) continue;
       const ux=d>1e-3?dx/d:cs, uy=d>1e-3?dy/d:sn, L=inward?Math.min(d,t.r*0.5):sk.out;
       g.tg.push(t);
@@ -2653,7 +2653,7 @@ function updateTS(dt){
         G.impactT=Math.max(G.impactT,0.05); timeMotes(J.x,J.y,6); if(!QUIET) sfx('hit',J.x,J.y,0.8);
         if(J.n>=J.hits){ // 시간 폭탄: 붙자마자 터짐
           J.done=true; if(t.judgeT>0) t.judgeT=0;
-          for(const f of G.fighters){ if(!f || f.dead || f.air || f.decoy || !f.c || (J.team!=null && teamOf(f)===J.team) || f.id===J.by) continue; if(Math.hypot(f.x-J.x,f.y-J.y)-(f.r||0)>J.bombR) continue;
+          for(const f of [...G.fighters,...(G.soldiers||[])]){ if(!f || f.dead || f.air || f.decoy || (!f.c&&!f.soldier) || (J.team!=null && teamOf(f)===J.team) || f.id===J.by) continue; if(Math.hypot(f.x-J.x,f.y-J.y)-(f.r||0)>J.bombR) continue;
             SRC=byId(J.by); CAST_MULT=J.mult||1; try{ dealDamage(f,J.bomb); } finally{ CAST_MULT=1; }
             if(auth(f) && !f.dead){ applyTStop(f,J.stopDur||0); f.tSlow={t:J.slowDur, wait:(f.tStopT>0?0:(J.stopDur||0)), cdSlow:J.cdSlow, mv:J.mvSlow||0}; } }   // 시간정지(이 동안 효과 시간도 멈춤) → 풀리면 디버프
           const C=byId(J.by);
@@ -3022,7 +3022,7 @@ function castInner(u, sk, h){
     if(K==='soulBlink'){ const f=soulBlinkDest(u); ev.en=1; ev.tx=+f.x.toFixed(1); ev.ty=+f.y.toFixed(1); }
     if(K==='zLeap'||K==='aPull'){ ev.zl=1; const tg=u.extra&&u.extra.target; ev.tg = tg===G.o ? 'opp' : 'x'; }
     if(K==='aBlink'){ const D=Math.min(dist,sk.range); ev.tx=+(u.x+cs*D).toFixed(1); ev.ty=+(u.y+sn*D).toFixed(1); }
-    if(K==='sSpear') ev.sp=mySoldiers(u).map(so=>[+so.x.toFixed(1),+so.y.toFixed(1),so.sid]);   // 찌르는 순간 병사 위치
+    if(K==='sSpear') ev.sp=mySoldiers(u).filter(soldierOk).map(so=>[+so.x.toFixed(1),+so.y.toFixed(1),so.sid]);   // 찌르는 순간 병사 위치
     if(K==='research'){ const t=u._resT; ev.rs = (!t||t===u) ? 's' : t.owner ? 'm' : 'a'; }
     if(K==='mindAttack'){ const t=mindTarget(u,sk); if(t){ ev.tx=+t.x.toFixed(1); ev.ty=+t.y.toFixed(1); } }
     if(K==='possess'){ const t=possTarget(u,sk); if(t){ ev.tx=+t.x.toFixed(1); ev.ty=+t.y.toFixed(1); } }
@@ -3298,11 +3298,11 @@ function castInner(u, sk, h){
     G.waves.push({owner:u.id,x:u.x,y:u.y,ang,w:sk.w,u0:0,u1:sk.range,speed:sk.speed,dmg:sk.dmg,t:0,hit:new Set(),sand:true});
   } else if(K==='sSpear'){ // 모래병사 조종: 모든 병사가 함께 같은 방향으로 찌름
     adv=false; { const ca=teamPassive(u,'chronoAura'); u._spMx=sk.cd*(ca?1-ca.cdr:1)*chargeMul(u); u._spAt=G.time+u._spMx; }
-    for(const so of mySoldiers(u)) soldierStab(so,sk,ang,CAST_MULT);
+    for(const so of mySoldiers(u)) if(u.remote ? (!u._spS || u._spS.includes(so.sid)) : soldierOk(so)) soldierStab(so,sk,ang,CAST_MULT);
   } else if(K==='sSoldier'){ // 모래 군주 모래병사 소환: 조준 방향 앞 양옆에 나란히
     const own=ownerOf(u); u._spAt=0;
     for(let i=0;i<sk.n;i++){ const v=(i-(sk.n-1)/2)*sk.gap, sp=freeSpotNear(clamp(u.x+cs*sk.front-sn*v,4,MAP-4),clamp(u.y+sn*sk.front+cs*v,4,MAP-4),sk.size/2); u._sidN=(u._sidN||0)+1;
-      (G.soldiers||(G.soldiers=[])).push({owner:own, sid:u._sidN, soldier:true, building:true, hp:sk.hp, maxHp:sk.hp, weight:sk.weight, speed:sk.speed, hit:0, poisons:[], dead:false, z:0, x:sp.x, y:sp.y, r:sk.size/2, t:sk.dur, max:sk.dur, face:ang, stabT:0, born:G.time});
+      (G.soldiers||(G.soldiers=[])).push({owner:own, sid:u._sidN, soldier:true, hp:sk.hp, maxHp:sk.hp, weight:sk.weight, speed:sk.speed, hit:0, poisons:[], dead:false, z:0, x:sp.x, y:sp.y, r:sk.size/2, t:sk.dur, max:sk.dur, face:ang, stabT:0, born:G.time});
       G.fx.push({type:'sDust',x:sp.x,y:sp.y,t:0.4,max:0.4}); }
   } else if(K==='sTornado'){ // 모래 군주 토네이도: 눈 → 초당 피해 + 가운데로 끌어당김
     const D=Math.min(dist,sk.range), tx=clamp(u.x+cs*D,4,MAP-4), ty=clamp(u.y+sn*D,4,MAP-4);
@@ -3400,7 +3400,7 @@ function nearestIn(list,u,pred){ let best=null,bd=Infinity; for(const t of list)
 
 // ================= 피해·상태 =================
 // PVP: 피해·상태 이상은 맞는 사람 화면에서만 판정 (내 캐릭터와 내 신전만 여기서 계산)
-const auth=t=> G.mode!=='pvp' || t===G.p || ((t.building||t.minion||t.decoy) && t.owner==='p');
+const auth=t=> G.mode!=='pvp' || t===G.p || ((t.building||t.minion||t.decoy||t.soldier) && t.owner==='p');
 let QUIET=false;   // 미니언끼리 싸울 때는 피해 숫자 생략
 function dealDamage(t, v, noShare, pierce, fixed){ const s=SRC; try{ dealDamage0(t,v,noShare,pierce,fixed); } finally{ SRC=s; } }
 function dealDamage0(t, v, noShare, pierce, fixed){   // fixed: 피해 감소·증가 무시 (스케일 공간 절단)   // pierce: 보호막 무시 (화상)
@@ -3475,7 +3475,7 @@ function updateZones(dt){
   G.zones=G.zones.filter(z=>!z.dead);
 }
 function knock(t, ang, time=KB_TIME, base=KB_BASE){
-  if(G.ending || t.dead || t.air || (t.building && !t.soldier) || !auth(t) || untouch(t) || t.parry || t.carried || rootedOn(t) || passiveOf(t,'giantBody')) return;
+  if(G.ending || t.dead || t.air || t.building || !auth(t) || untouch(t) || t.parry || t.carried || rootedOn(t) || passiveOf(t,'giantBody')) return;
   if(t.dash && t.dash.through) return;   // 암살자 고속 이동: 돌진 중엔 밀려도 멈추지 않음
   const dist=base*100/t.weight, v=dist/time;
   t.kb={vx:Math.cos(ang)*v, vy:Math.sin(ang)*v, t:time}; t.dash=null;
@@ -3814,7 +3814,7 @@ function smallDeath(u){
 // ================= 매드 매지션 =================
 // 정신 공격 대상: 포인터에서 pick 안의 가장 가까운 적
 function mindTarget(u,sk){ return nearestFoe(u,u.aimX,u.aimY,t=>!t.air && Math.hypot(t.x-u.aimX,t.y-u.aimY)-t.r<=sk.pick && Math.hypot(t.x-u.x,t.y-u.y)-t.r<=sk.range); } // 내게서 최대 사거리 안
-function applyFear(t,src,sk){ if(G.ending || t.dead || t.air || t.building || t.decoy || t.struct || t.minion || !t.c || !auth(t) || untouch(t) || t.parry || hollowOn(t)) return;
+function applyFear(t,src,sk){ if(G.ending || t.dead || t.air || t.building || t.decoy || t.struct || t.minion || (!t.c&&!t.soldier) || !auth(t) || untouch(t) || t.parry || hollowOn(t)) return;
   const dur=sk.dur*possMul(t,false)*gasAmp(t,false); t.fear={x:src.x, y:src.y, t:Math.max(dur, t.fear?t.fear.t:0), spd:sk.spd}; t.dash=null; if(t.held!==undefined) cancelHold(t); }
 function applyStun(t,dur){ if(G.ending || t.dead || t.air || t.building || t.decoy || !auth(t) || untouch(t) || t.parry) return; dur*=possMul(t,false)*gasAmp(t,false); { const gb=passiveOf(t,'giantBody'); if(gb) dur*=gb.stunMul; } t.stun=Math.max(t.stun||0,dur); t.dash=null; if(t.held!==undefined) cancelHold(t); }
 // 에어본: 공중에 떠서 움직이거나 스킬을 쓸 수 없음 (시전 중인 스킬 끊김) · 다른 공격에는 맞음
@@ -3983,23 +3983,41 @@ function soldierStab(so,sk,a2,mul){ const own=byId(so.owner); if(!own || G.endin
   const o=CAST_MULT; CAST_MULT=mul||1; try{ for(const t of foesOf(own)) if(!t.air && circleInRect(t,cx,cy,a2,sk.h/2,sk.w/2)) dealDamage(t,sk.dmg); } finally{ CAST_MULT=o; }
   G.fx.push({type:'sStab',x:so.x,y:so.y,ang:a2,w:sk.w,h:sk.h,t:0.25,max:0.25}); }
 const mySoldiers=u=>{ const me=ownerOf(u); return (G.soldiers||[]).filter(s=>!s.dead && s.owner===me); };
-function soldierFoe(so,own){ let best=null, bd=1e9; for(const t of foesOf(own)){ if(!t || t.dead || t.air || t.building || t.stealthT>0) continue; const dd=Math.hypot(t.x-so.x,t.y-so.y); if(dd<bd){ bd=dd; best=t; } } return best; }   // 병사에게 가장 가까운 적
+function soldierFoe(so,own){ let best=null, bd=1e9; for(const t of foesOf(own)){ if(!t || t.dead || t.air || t.building || t.soldier || t.stealthT>0) continue; const dd=Math.hypot(t.x-so.x,t.y-so.y); if(dd<bd){ bd=dd; best=t; } } return best; }   // 병사에게 가장 가까운 적
 // 병사들의 가운데 · 그 가운데에서 가장 가까운 적
 function soldierMid(u){ const L=mySoldiers(u); if(!L.length) return null; let x=0,y=0; for(const q of L){ x+=q.x; y+=q.y; } return {x:x/L.length, y:y/L.length}; }
 function spearFoeAng(u){ const c=soldierMid(u), t=c&&soldierFoe(c,u); return t?Math.atan2(t.y-c.y,t.x-c.x):null; }
 const spearDrag=u=>Math.hypot(u.aimX-u.x,u.aimY-u.y)>1;   // 끄는 중 (휴대폰: 버튼을 끌었을 때)
 function spearAng(u){ if(spearDrag(u)) return Math.atan2(u.aimY-u.y,u.aimX-u.x); return spearFoeAng(u)??u.face; }
+const soldierOk=so=>!(so.stun>0) && !(so.silenceT>0) && !(so.tStopT>0) && !so.fear && !so.carried && !so.pulled && !so.gv && !so.air;   // 지금 움직이거나 찌를 수 있는지
+function soldierSpeed(so){ let v=so.speed; if(so.hex) v*=1-so.hex.slow; if(so.slowFx) v*=1-so.slowFx.amt; if(so.hauntD) v*=1-so.hauntD.slow; if(so.chill) v*=Math.max(0,1-so.chill.slow*so.chill.n);
+  const f=inEnemyForest(so); if(f) v*=1-f.slow; if(so.tSlow && so.tSlow.mv && !(so.tSlow.wait>0)) v*=1-so.tSlow.mv; return v; }
+function soldierStatus(so,dt){   // 상태이상 시간 (멈춰 있으면 true)
+  if(so.tStopT>0){ so.tStopT=Math.max(0,so.tStopT-dt); if(so.tStopT>0) return true; tsRelease(so); }
+  tickStatus(so,dt);
+  for(const k of ['zMark','chill','hauntD']) if(so[k]){ so[k].t-=dt; if(so[k].t<=0) so[k]=null; }
+  if(so.tSlow){ if(so.tSlow.wait>0) so.tSlow.wait-=dt; else { so.tSlow.t-=dt; if(so.tSlow.t<=0) so.tSlow=null; } }
+  if(so.rootT>0) so.rootT=Math.max(0,so.rootT-dt); if(so.airT>0) so.airT=Math.max(0,so.airT-dt);
+  if(!so.carried){ const zt=so.airT>0?10:0; so.z=(so.z||0)+(zt-(so.z||0))*Math.min(1,dt*10); if(so.z<0.05) so.z=0; }
+  return false; }
+function soldierForced(so,dt){   // 억지로 움직여지는 중이면 true (붙잡힘·끌려감·압축·밀려남·공포)
+  if(so.carried){ const c=so.carried.by; if(!c || c.dead || !c.leap){ releaseCarry(so); return true; } so.x=c.x+Math.cos(c.leap.ang)*so.carried.off; so.y=c.y+Math.sin(c.leap.ang)*so.carried.off; so.z=c.z; return true; }
+  if(so.gv){ moveGrav(so,dt); return true; }
+  if(so.pulled){ const P=so.pulled, c=P.by; P.t-=dt; if(!c || c.dead || P.t<=0){ so.pulled=null; return true; } const dx=c.x-so.x, dy=c.y-so.y, d=Math.hypot(dx,dy), stop=c.r+so.r+1; if(d<=stop) so.pulled=null; else { const st=Math.min(P.spd*dt,d-stop); so.x+=dx/d*st; so.y+=dy/d*st; } return true; }
+  if(so.kb){ applyKb(so,dt); return true; }
+  if(so.fear){ const F=so.fear; F.t-=dt; if(F.t<=0){ so.fear=null; return false; } if(!(so.stun>0) && !(so.rootT>0)){ const a=Math.atan2(so.y-F.y,so.x-F.x), v=soldierSpeed(so)*(F.spd||1); so.face=a; so.walkT=(so.walkT||0)+dt; so.x+=Math.cos(a)*v*dt; so.y+=Math.sin(a)*v*dt; } return true; }
+  return false; }
 function updateSand(dt){
   if(G.soldiers){ for(const so of G.soldiers){ so.t-=dt; if(so.stabT>0) so.stabT-=dt; if(so.hit>0) so.hit=Math.max(0,so.hit-dt);
       if(!so.dead && so.hp<=0){ so.dead=true; G.fx.push({type:'sDust',x:so.x,y:so.y,t:0.4,max:0.4}); continue; }   // 체력이 다하면 부서짐
-      const own=byId(so.owner);
+      const own=byId(so.owner), frozen=soldierStatus(so,dt); if(so.hp<=0) continue;
       if(own && own.remote){ if(so.rx!=null){ const k=Math.min(1,dt*14), dx=so.rx-so.x, dy=so.ry-so.y; if(Math.hypot(dx,dy)>0.3) so.walkT=(so.walkT||0)+dt; so.x+=dx*k; so.y+=dy*k; if(!(so.stabT>0) && so.rf!=null) so.face=so.rf; } }   // 상대 병사: 상대 화면 위치를 따라감
-      else { if(so.kb){ const K=so.kb, st=Math.min(dt,K.t); so.x+=K.vx*st; so.y+=K.vy*st; K.t-=dt; if(K.t<=0) so.kb=null; }   // 밀려남 (무게 100)
-        else if(own && !own.dead && own.held && !(own.silenceT>0) && !(so.stabT>0.1) && effSkill(own).kind==='sSpear'){   // 조종 버튼을 끄는 동안: 그 방향으로 함께 이동
+      else if(!frozen){ if(soldierForced(so,dt)){}
+        else if(own && !own.dead && own.held && !(own.silenceT>0) && !(so.stabT>0.1) && soldierOk(so) && !(so.rootT>0) && effSkill(own).kind==='sSpear'){   // 조종 버튼을 끄는 동안: 그 방향으로 함께 이동
           const a=own.ai ? spearFoeAng(own) : spearDrag(own) ? Math.atan2(own.aimY-own.y,own.aimX-own.x) : null;
           let go=a!=null; if(go && own.ai){ const t=soldierFoe(so,own); go=!t || Math.hypot(t.x-so.x,t.y-so.y)-t.r>effSkill(own).h*0.6; }
-          if(a!=null) so.face=a; if(go){ so.walkT=(so.walkT||0)+dt; so.x+=Math.cos(a)*so.speed*dt; so.y+=Math.sin(a)*so.speed*dt; } }
-        if(circleHitsTerrain(so.x,so.y,so.r)) pushOut(so); so.x=clamp(so.x,so.r,MAP-so.r); so.y=clamp(so.y,so.r,MAP-so.r); }
+          if(a!=null) so.face=a; if(go){ so.walkT=(so.walkT||0)+dt; const v=soldierSpeed(so); so.x+=Math.cos(a)*v*dt; so.y+=Math.sin(a)*v*dt; } }
+        if(!so.air && circleHitsTerrain(so.x,so.y,so.r)) pushOut(so); so.x=clamp(so.x,so.r,MAP-so.r); so.y=clamp(so.y,so.r,MAP-so.r); }
       if(so.t<=0 && !so.dead){ so.dead=true; G.fx.push({type:'sDust',x:so.x,y:so.y,t:0.4,max:0.4}); } }
     G.soldiers=G.soldiers.filter(s=>!s.dead);
     // 병사끼리 겹치지 않게 서로 밀어냄
@@ -4008,12 +4026,12 @@ function updateSand(dt){
         for(const q of [a,c]){ if(circleHitsTerrain(q.x,q.y,q.r)) pushOut(q); q.x=clamp(q.x,q.r,MAP-q.r); q.y=clamp(q.y,q.r,MAP-q.r); } } }
     // 몸 충돌: 캐릭터끼리처럼 서로 반씩 밀려남 (실체 없음·비행·돌진·도약 중엔 통과)
     for(const f of G.fighters){ if(!f || f.dead || f.remote || f.air || f.dash || f.leap || f.poss || phase(f)) continue;
-      for(const so of G.soldiers){ const dx=f.x-so.x, dy=f.y-so.y, d=Math.hypot(dx,dy), min=f.r+so.r; if(d<min && d>1e-6){ const own=byId(so.owner), q=(own&&own.remote)?(min-d):(min-d)/2; f.x+=dx/d*q; f.y+=dy/d*q; pushOut(f); if(q<min-d){ so.x-=dx/d*q; so.y-=dy/d*q; if(circleHitsTerrain(so.x,so.y,so.r)) pushOut(so); } } } } }
+      for(const so of G.soldiers){ if(so.air || so.carried) continue; const dx=f.x-so.x, dy=f.y-so.y, d=Math.hypot(dx,dy), min=f.r+so.r; if(d<min && d>1e-6){ const own=byId(so.owner), q=(own&&own.remote)?(min-d):(min-d)/2; f.x+=dx/d*q; f.y+=dy/d*q; pushOut(f); if(q<min-d){ so.x-=dx/d*q; so.y-=dy/d*q; if(circleHitsTerrain(so.x,so.y,so.r)) pushOut(so); } } } } }
   if(G.tornados){ for(const tn of G.tornados){ if(tn.eye>0){ tn.eye-=dt; continue; }   // 모래폭풍의 눈
       tn.t-=dt; const own=byId(tn.owner); if(!own) continue;
       const IN=foesOf(own).filter(t=>!t.dead && !t.air && Math.hypot(t.x-tn.x,t.y-tn.y)-t.r<=tn.r);
       if(!G.ending && tn.n<Math.round(tn.max) && tn.max-tn.t>=tn.n+1-1e-6){ tn.n++; const o=CAST_MULT; SRC=own; CAST_MULT=tn.mul||1; try{ for(const t of IN) dealDamage(t,tn.sk.dps); } finally{ CAST_MULT=o; } }   // 1초마다
-      for(const t of IN){ if((t.building && !t.soldier) || t.struct || t.dead || t.dash || t.leap || t.remote || !auth(t) || untouch(t) || t.linked) continue;
+      for(const t of IN){ if(t.building || t.struct || t.dead || t.dash || t.leap || t.remote || !auth(t) || untouch(t) || t.linked) continue;
         const dx=tn.x-t.x, dy=tn.y-t.y, d=Math.hypot(dx,dy); if(d<0.5) continue;
         const v=tn.sk.pullSpd*100/Math.max(20,t.weight||100), st=Math.min(v*dt,d); t.x+=dx/d*st; t.y+=dy/d*st;
         if(phase(t)){ t.x=clamp(t.x,t.r,MAP-t.r); t.y=clamp(t.y,t.r,MAP-t.r); } else { pushOut(t); pushOut(t); } }
@@ -4123,7 +4141,7 @@ function dotHit(t,dmg,ticks){ if(t.decoy) return; dealDamage(t,dmg);
 function thunderFx(x,y,r,small){ G.fx.push({type:'thunder',x,y,r,seed:Math.random()*99,t:small?0.3:0.45,max:small?0.3:0.45}); G.impactT=Math.max(G.impactT,small?0:0.08);
   for(let i=0;i<(small?8:16);i++){ const a=Math.random()*Math.PI*2, sp=30+Math.random()*90; G.drops.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:0.7+Math.random(),t:0.3,max:0.3,col:i%2?'255,225,74':'200,225,255'}); } }
 // 일렉트로 전기 연쇄: gap초마다 마지막 맞은 적에서 jump 안 가장 가까운 (안 맞은) 적에게 튐
-function shockHit(t,sk){ if(!sk.shock || t.dead || t.building || t.decoy || !t.c) return; const was=t.stun||0; applyStun(t,sk.shock);   // 감전: 짧은 기절 + 시전 중인 스킬 끊김
+function shockHit(t,sk){ if(!sk.shock || t.dead || t.building || t.decoy || (!t.c&&!t.soldier)) return; const was=t.stun||0; applyStun(t,sk.shock);   // 감전: 짧은 기절 + 시전 중인 스킬 끊김
   if((t.stun||0)>was) G.texts.push({x:t.x, y:t.y-t.r-10, label:'감전', color:'#ffe14a', t:0.6, max:0.6}); }
 function updateChains(dt){ if(!G.chains || !G.chains.length) return;
   for(const c of G.chains){ c.t-=dt; if(c.t>0) continue;
@@ -4513,7 +4531,7 @@ function update(dt){
       let hitNow;
       if(pr.laser){ const L=Math.min(pr.laser,pr.trav), t0=clamp((tgt.x-pr.x)*(-ux)+(tgt.y-pr.y)*(-uy),0,L); hitNow=Math.hypot(tgt.x-(pr.x-ux*t0),tgt.y-(pr.y-uy*t0))<tgt.r+pr.r; }
       else hitNow=Math.hypot(tgt.x-pr.x,tgt.y-pr.y)<tgt.r+pr.r;
-      if(hitNow && pr.bw && tgt.building) hitNow=false;   // 세뇌 구체는 신전·터렛은 지나감
+      if(hitNow && pr.bw && (tgt.building||tgt.soldier)) hitNow=false;   // 세뇌 구체는 신전·터렛은 지나감
       if(hitNow && pr.bubble){ dealDamage(tgt,pr.dmg); const own=byId(pr.owner), A=pr.bubble;   // 물방울: 터지며 주변에 튐
         if(own) for(const t of foesOf(own)) if(t!==tgt && !t.dead && !t.air && Math.hypot(t.x-tgt.x,t.y-tgt.y)-t.r<=A.sr) dealDamage(t,A.splash*(pr.mul||1));
         G.fx.push({type:'bubblePop',x:tgt.x,y:tgt.y,r:A.sr,t:0.35,max:0.35}); pr.dead=true; break; }
@@ -4527,7 +4545,7 @@ function update(dt){
       if(hitNow && (pr.hex||pr.bw||pr.syr)){ if(pr.syr) syringeHit(tgt,pr); else if(pr.hex) hexHit(tgt,pr); else brainwashHit(tgt,pr); pr.dead=true; break; }
       if(hitNow){
         dealDamage(tgt,pr.dmg);
-        if(pr.gorb){ const A=pr.gorb; if(tgt.c && !tgt.dead && !tgt.decoy && !untouch(tgt) && !tgt.parry && !hollowOn(tgt)) tgt.hauntD={t:A.dur*gasAmp(tgt,false),taken:A.taken,slow:A.slow}; G.fx.push({type:'gOrbHit',x:tgt.x,y:tgt.y,r:tgt.r,t:0.4,max:0.4}); }   // 고스트 원혼: 해로운 효과
+        if(pr.gorb){ const A=pr.gorb; if((tgt.c||tgt.soldier) && !tgt.dead && !tgt.decoy && !untouch(tgt) && !tgt.parry && !hollowOn(tgt)) tgt.hauntD={t:A.dur*gasAmp(tgt,false),taken:A.taken,slow:A.slow}; G.fx.push({type:'gOrbHit',x:tgt.x,y:tgt.y,r:tgt.r,t:0.4,max:0.4}); }   // 고스트 원혼: 해로운 효과
         if(pr.poison) applyPoison(tgt,pr.poison.dmg,pr.poison.ticks);
         if(pr.burn) applyBurn(tgt,pr.burn.dmg,pr.burn.ticks);
         if(pr.rockKb) knock(tgt,Math.atan2(pr.vy,pr.vx),pr.rockKb.t,pr.rockKb.b);
@@ -4649,7 +4667,7 @@ function aiPlan(u, sk, d){
     case 'hParry': return {lo:0, hi:25, fire:d<=35};
     case 'hSlam': return {lo:15, hi:sk.dist+5, fire:d>=8 && d<=sk.dist+8};
     case 'sWind':  return {lo:50, hi:90, fire:d<=sk.range-6, speed:sk.speed};
-    case 'sSpear': { const t=u.ai&&u.ai.t, a=spearFoeAng(u); const near=!!(t && a!=null && mySoldiers(u).some(so=>circleInRect(t,so.x+Math.cos(a)*sk.h/2,so.y+Math.sin(a)*sk.h/2,a,sk.h/2-2,sk.w/2))); return {lo:55, hi:95, fire:near}; }
+    case 'sSpear': { const t=u.ai&&u.ai.t, a=spearFoeAng(u); const near=!!(t && a!=null && mySoldiers(u).some(so=>soldierOk(so) && circleInRect(t,so.x+Math.cos(a)*sk.h/2,so.y+Math.sin(a)*sk.h/2,a,sk.h/2-2,sk.w/2))); return {lo:55, hi:95, fire:near}; }
     case 'sSoldier': return {lo:50, hi:95, fire:d<=100};
     case 'sTornado': return {lo:40, hi:100, fire:d<=sk.range+sk.r*0.6};
     case 'possess': return {lo:15, hi:45, fire:!!aiPossTarget(u,sk)};
@@ -5274,11 +5292,12 @@ function render(){
     ctx.fillStyle=`rgba(226,184,107,${0.12+0.12*k})`; ctx.beginPath(); ctx.arc(X,Y,R,0,Math.PI*2); ctx.fill();
     ctx.strokeStyle=`rgba(201,162,90,${0.5+0.4*k})`; ctx.lineWidth=2.5;
     for(let i=0;i<4;i++){ const rr=R*(0.25+i*0.22); ctx.beginPath(); ctx.arc(X,Y,rr,a0*(1+i*0.3)+i,a0*(1+i*0.3)+i+Math.PI*1.2); ctx.stroke(); } }
-  for(const so of (G.soldiers||[])){ const X=sx(so.x), Y=sy(so.y), R=(so.r||5)*S, k=so.t/so.max, mine=so.owner===ownerOf(p) || (G.team && sameTeam(byId(so.owner),p));
-    ctx.strokeStyle=mine?'rgba(110,200,110,0.75)':'rgba(220,80,70,0.8)'; ctx.lineWidth=2; ctx.beginPath(); ctx.ellipse(X,Y+R*0.3,R*1.1,R*0.45,0,0,Math.PI*2); ctx.stroke();   // 내 편/상대 편 발밑 표시
+  for(const so of (G.soldiers||[])){ const X=sx(so.x), Y0=sy(so.y), Y=Y0-(so.z||0)*S, R=(so.r||5)*S, k=so.t/so.max, mine=so.owner===ownerOf(p) || (G.team && sameTeam(byId(so.owner),p));
+    ctx.strokeStyle=mine?'rgba(110,200,110,0.75)':'rgba(220,80,70,0.8)'; ctx.lineWidth=2; ctx.beginPath(); ctx.ellipse(X,Y0+R*0.3,R*1.1,R*0.45,0,0,Math.PI*2); ctx.stroke();   // 내 편/상대 편 발밑 표시
     so.key='sandSoldier'; so._yaw=so.face; drawStick(so,X,Y,(so.r||5)*0.75*S,so.face,so.hit||0);   // 모래 병사: 작은 졸라맨 (캐릭터의 3/4 크기)
-    ctx.strokeStyle='rgba(255,244,214,0.85)'; ctx.lineWidth=2; ctx.beginPath(); ctx.ellipse(X,Y+R*0.3,R*1.1+3,R*0.45+3,0,-Math.PI/2,-Math.PI/2+Math.PI*2*k); ctx.stroke();
-        if(so.maxHp && so.hp<so.maxHp){ const bw=R*2.6, bh=3, bx=X-bw/2, by=Y-R*3.1; ctx.fillStyle='rgba(0,0,0,0.55)'; ctx.fillRect(bx-1,by-1,bw+2,bh+2); ctx.fillStyle=mine?'#6dd36d':'#e0564a'; ctx.fillRect(bx,by,bw*Math.max(0,so.hp/so.maxHp),bh); }   /* 병사 체력바 */ }
+    ctx.strokeStyle='rgba(255,244,214,0.85)'; ctx.lineWidth=2; ctx.beginPath(); ctx.ellipse(X,Y0+R*0.3,R*1.1+3,R*0.45+3,0,-Math.PI/2,-Math.PI/2+Math.PI*2*k); ctx.stroke();
+        if(so.maxHp && so.hp<so.maxHp){ const bw=R*2.6, bh=3, bx=X-bw/2, by=Y-R*3.1; ctx.fillStyle='rgba(0,0,0,0.55)'; ctx.fillRect(bx-1,by-1,bw+2,bh+2); ctx.fillStyle=mine?'#6dd36d':'#e0564a'; ctx.fillRect(bx,by,bw*Math.max(0,so.hp/so.maxHp),bh); }   /* 병사 체력바 */
+    drawMarks(so,X,Y-R*3.3); }   // 병사에게 걸린 상태이상
   // 에테르 폭파 예고
   for(const b of G.bolts){ const k=b.t/b.max, X=sx(b.x), Y=sy(b.y), R=b.sk.r*S;
     if(b.smash){ ctx.fillStyle=`rgba(192,57,43,${0.1+0.2*(1-k)})`; ctx.beginPath(); ctx.arc(X,Y,R,0,Math.PI*2); ctx.fill();   // 내려찍기 예고
@@ -5440,7 +5459,7 @@ function render(){
     ctx.strokeStyle=`rgba(90,230,120,${0.7*(1-ph)})`; ctx.lineWidth=2;
     ctx.beginPath(); ctx.arc(PX,PY,p.r*S*(1.2+ph*1.2),0,Math.PI*2); ctx.stroke();
   }
-  for(const u of [...G.fighters,...mobs]){ if(u.dead||hid(u)) continue; const X=sx(u.x), Y=sy(u.y)-(u.z||0)*S, t=performance.now()/1000;
+  for(const u of [...G.fighters,...mobs,...(G.soldiers||[])]){ if(u.dead||(!u.soldier&&hid(u))) continue; const X=sx(u.x), Y=sy(u.y)-(u.z||0)*S, t=performance.now()/1000;
     if(u.linked){ for(let i=0;i<2;i++){ const ph=(t*1.2+i*0.5)%1; ctx.strokeStyle=`rgba(155,92,255,${0.8*(1-ph)})`; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(X,Y,u.r*S*(1.1+ph*1.4),0,Math.PI*2); ctx.stroke(); } }
     if(u.zZone){ const R=u.zZone.sk.r*S, X=sx(u.zZone.x??u.x), Y=sy(u.zZone.y??u.y), Z=u.zZone, age=Z.sk.dur-Z.t, g=Math.min(1,age/0.45), fade=Math.min(1,Z.t/0.4);   /* 영역: 파괴살 나침처럼 바닥에 눈꽃 프랙탈 */
       ctx.save(); ctx.globalAlpha*=fade; ctx.fillStyle='rgba(40,90,170,0.13)'; ctx.beginPath(); ctx.arc(X,Y,R,0,Math.PI*2); ctx.fill();
@@ -7415,7 +7434,7 @@ function applyOppCast(ev){
   if(sk.kind==='tJudge'){ if(typeof ev.tx!=='number') return; o.aimX=ev.tx; o.aimY=ev.ty; }
   if(sk.kind==='wSlash') o._wsForce=ev.wt?1:0;
   if(sk.kind==='aBlink' && typeof ev.tx==='number'){ o.aimX=ev.tx; o.aimY=ev.ty; }
-  if(sk.kind==='sSpear' && Array.isArray(ev.sp)){ const ss=mySoldiers(o); ev.sp.forEach(q=>{ const so=ss.find(w=>w.sid===q[2]); if(so){ so.x=so.rx=q[0]; so.y=so.ry=q[1]; } }); }
+  if(sk.kind==='sSpear' && Array.isArray(ev.sp)){ const ss=mySoldiers(o); o._spS=ev.sp.map(q=>q[2]); ev.sp.forEach(q=>{ const so=ss.find(w=>w.sid===q[2]); if(so){ so.x=so.rx=q[0]; so.y=so.ry=q[1]; } }); }
   if(ev.b2){ fireBolt('o',ev.x,ev.y,ev.a,base); return; } // 로봇 두 번째 탄환
   if(sk.kind==='soulBlink'){ if(typeof ev.tx!=='number') return; o.aimX=ev.tx; o.aimY=ev.ty; }
   if(sk.kind==='research') o._resT = ev.rs==='m' ? (G.minions.find(m=>!m.dead && m.owner===ownerOf(o))||o) : o;   // 연구 대상: 상대 몬스터 또는 상대 자신
