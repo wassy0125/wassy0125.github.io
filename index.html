@@ -477,7 +477,7 @@ body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 1.1-e</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 1.1-f</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -1111,16 +1111,16 @@ const CHARS = {
   ninjaS: {
     name:'Super 닌자', color:'#e03a3a', outline:'#5a0d12', hp:110, weight:95, size:10, speed:55, regen:11, weapon:'dagger', base:'ninja', hidden:true,
     counts:[3,3], rule:'ninja',
-    ruleText:'떨어진 단검은 직접 걸어가 닿아도 주워요. 단검을 쥔 뒤 1초가 지나야 던질 수 있어요. 던지고 0.2초 뒤부터 같은 버튼을 짧게 누르면 그림자 이동, 길게 눌렀다 떼면 돌아오는 단검.',
+    ruleText:'떨어진 단검은 직접 걸어가 닿아도 주워요. 단검을 쥔 뒤 1초가 지나야 던질 수 있어요. 던지고 0.2초 뒤부터(날아가는 중에도) 같은 버튼을 짧게 누르면 그림자 이동, 길게 눌렀다 떼면 돌아오는 단검.',
     skills:[
       {kind:'fan', name:'단검 휘두르기', icon:'daggerSlash', superFx:true, dmg:12, r:25, angle:120, cd:0.8, fx:'ninja', bar:SK1, bare:{kind:'jab', name:'맨손 치기', icon:'fist', dmg:8, w:10, h:20},
        short:'반지름 {r}, {angle}° 부채꼴, {dmg} 피해 (단검 없으면 맨손 치기: 세로 {bare.h} × 가로 {bare.w}, 가장 가까운 적 {bare.dmg})',
        desc:'단검을 휘둘러 앞쪽 반지름 {r}, 중심각 {angle}°의 부채꼴 안 모든 적에게 {dmg}의 피해를 줘요. 단검을 던져 손에 없을 때는 맨손 치기가 돼서, 세로 {bare.h} × 가로 {bare.w} 범위에서 가장 가까운 적 하나에게 {bare.dmg}의 피해를 줘요.'},
-      {kind:'throw', name:'단검 던지기', icon:'throwDagger', superFx:true, pierce:true, dmg:16, range:120, speed:180, size:10, cd:0.2, pickCd:1, bar:'#ff4a4a',
+      {kind:'throw', name:'단검 던지기', icon:'throwDagger', superFx:true, pierce:true, airRecall:true, dmg:16, range:120, speed:180, size:10, cd:0.2, pickCd:1, bar:'#ff4a4a',
        step:{kind:'shadowStep', name:'그림자 이동', icon:'shadowStep', superFx:true, dmg:18, r:30, bar:'#ff4a4a'},
        ret:{kind:'daggerRet', name:'돌아오는 단검', icon:'daggerRet', superFx:true, dmg:15, speed:150, size:10, bar:'#ff4a4a'},
-       short:'최대 {range}, 속도 {speed}, 관통, 경로의 모든 적 {dmg} 피해 · 단검을 쥐고 {pickCd}초 뒤 던지기 가능 · 던지고 {cd}초 뒤: 짧게 = 그림자 이동(반지름 {step.r}, {step.dmg} 피해), 길게 = 돌아오는 단검(속도 {ret.speed}, 경로상 모든 적 {ret.dmg} 피해)',
-       desc:'최대 {range} 거리의 조준 지점으로 단검을 던져요(속도 {speed}, 판정 지름 {size}). 단검은 적을 꿰뚫고 지나가며 경로의 모든 적에게 {dmg}의 피해를 주고(한 적은 한 번만), 조준 지점에 떨어져요. 벽에 부딪히면 그 자리에 떨어져요. 단검을 손에 쥔 뒤(줍거나 불러와서) {pickCd}초가 지나야 다시 던질 수 있어요. 떨어진 단검은 직접 걸어가 닿으면 주워요. 던지고 {cd}초가 지나면 같은 버튼으로 단검을 불러올 수 있어요. 짧게 누르면 그림자 이동: 단검 위치로 순간이동해 단검을 줍고, 도착 지점 반지름 {step.r} 안의 모든 적에게 {step.dmg}의 피해를 줘요. 길게 눌렀다 떼면 돌아오는 단검: 단검이 속도 {ret.speed}로 닌자에게 날아오며 경로상의 모든 적에게 {ret.dmg}의 피해를 주고, 닌자에게 닿으면 손에 돌아와요.'}
+       short:'최대 {range}, 속도 {speed}, 관통, 경로의 모든 적 {dmg} 피해 · 단검을 쥐고 {pickCd}초 뒤 던지기 가능 · 던지고 {cd}초 뒤(날아가는 중에도): 짧게 = 그림자 이동(반지름 {step.r}, {step.dmg} 피해), 길게 = 돌아오는 단검(속도 {ret.speed}, 경로상 모든 적 {ret.dmg} 피해)',
+       desc:'최대 {range} 거리의 조준 지점으로 단검을 던져요(속도 {speed}, 판정 지름 {size}). 단검은 적을 꿰뚫고 지나가며 경로의 모든 적에게 {dmg}의 피해를 주고(한 적은 한 번만), 조준 지점에 떨어져요. 벽에 부딪히면 그 자리에 떨어져요. 단검을 손에 쥔 뒤(줍거나 불러와서) {pickCd}초가 지나야 다시 던질 수 있어요. 떨어진 단검은 직접 걸어가 닿으면 주워요. 던지고 {cd}초가 지나면 단검이 날아가는 중에도 같은 버튼으로 불러올 수 있어요. 짧게 누르면 그림자 이동: 단검 위치로 순간이동해 단검을 줍고, 도착 지점 반지름 {step.r} 안의 모든 적에게 {step.dmg}의 피해를 줘요. 길게 눌렀다 떼면 돌아오는 단검: 단검이 속도 {ret.speed}로 닌자에게 날아오며 경로상의 모든 적에게 {ret.dmg}의 피해를 주고, 닌자에게 닿으면 손에 돌아와요.'}
     ]
   }
 };
@@ -2356,9 +2356,11 @@ function grantExtra(u,k,emp){ if(!u || u.dead || u.extra || G.ending) return; u.
 // 닌자: 단검을 손에 쥔 순간부터 pickCd초 뒤에 다시 던질 수 있음
 function daggerInHand(u,id){ u.dagger={state:'hand',id}; const k=u.c.skills.findIndex(s=>s.step); if(k<0 || !u.cds) return;
   const c=u.c.skills[k].pickCd*chargeMul(u); u.cds[k]=c; (u.cdMax||(u.cdMax=[]))[k]=c; }
+// 단검을 부를 수 있는 상태: 땅에 떨어졌거나, airRecall이면 날아가는 중에도 (컴퓨터는 떨어진 뒤에만)
+const dagUp=u=>{ const d=u.dagger; if(!d) return false; if(d.state==='ground') return true; if(d.state!=='fly' || u.ai) return false; const A=u.c.skills.find(q=>q.kind==='throw'); return !!(A && A.step && A.airRecall); };
 const RET_HOLD=0.25;   // 닌자: 이만큼 이상 누르고 떼면 돌아오는 단검, 짧으면 그림자 이동
 function effSkill(u){ const sk=curSkill(u);
-  if(sk.step && u.dagger && u.dagger.state==='ground') return (sk.ret && !u.ai && u.held && u.holdT>=RET_HOLD) ? sk.ret : sk.step;   // 닌자: 떨어진 단검 불러오기
+  if(sk.step && dagUp(u)) return (sk.ret && !u.ai && u.held && u.holdT>=RET_HOLD) ? sk.ret : sk.step;   // 닌자: 떨어진 단검 불러오기
   if(sk.bare && u.dagger && u.dagger.state!=='hand') return sk.bare;
   if(sk.wind2 && u.wake) return sk.wind2;   // 궁수 각성 중: 화살 → 바람 화살
   if(sk.swap && u.vAwakeT>0) return sk.swap; // 카피 전사(공허 각성 복사): 각성 중 에테르 펀치 → 각성 방출
@@ -2440,7 +2442,7 @@ function onRelease(u){
   if(!xOn(u) && !ammoOk(u,selK(u))) return;  // 탄환이 없으면 아무 일도 없음
   if(sk.kind==='copy'){ copyRelease(u,sk); return; }   // 카피 전사 카피: 대상이 없으면 쿨타임도 안 씀
   if(h < chargeNeed(u)-1e-6) return;          // 장전이 덜 됐으면 아무 일도 없음
-  if((sk.kind==='shadowStep'||sk.kind==='daggerRet') && !(u.dagger && u.dagger.state==='ground')) return;
+  if((sk.kind==='shadowStep'||sk.kind==='daggerRet') && !dagUp(u)) return;
   if(sk.kind==='throw' && !(u.dagger && u.dagger.state==='hand')) return;
   if(sk.kind==='mindAttack' && !mindTarget(u,sk)) return;
   if(sk.kind==='mSword' && !seaTarget(u,sk)) return;   // 바다의 호위: 대상이 없으면 안 나감
@@ -3100,7 +3102,7 @@ function castInner(u, sk, h){
     u.dagger={state:'fly',id:(u.dagger.id||0)+1,x:u.x,y:u.y,ang,dist:D,trav:0,spin:0,hit:[]};
     if(sk.superFx){ redSparks(u.x+cs*8,u.y+sn*8,10,ang,0.5,60,150); }
   } else if(K==='daggerRet'){   // 돌아오는 단검: 떨어진 단검이 닌자에게 날아옴
-    const d=u.dagger; u.dagger={state:'ret',id:d.id,x:d.x,y:d.y,ang:Math.atan2(u.y-d.y,u.x-d.x),spin:d.landAng||0,hit:[]};
+    const d=u.dagger; u.dagger={state:'ret',id:d.id,x:d.x,y:d.y,ang:Math.atan2(u.y-d.y,u.x-d.x),spin:d.landAng??(d.spin||0),hit:[]};
     sparks(d.x,d.y,6,u.dagger.ang,1,20,70);
   } else if(K==='shadowStep'){
     const d=u.dagger, px0=u.x, py0=u.y; smoke(u.x,u.y,sk.superFx?'190,20,32':null);
@@ -5750,11 +5752,11 @@ function drawAimHint(p,PX,PY,sx,sy){
   else if(K==='stealth'||K==='voidAwake'||K==='awaken'||K==='aWake'){ ctx.setLineDash([4,4]); ctx.beginPath(); ctx.arc(0,0,p.r*S*1.8,0,Math.PI*2); ctx.stroke(); }
   else if(K==='throw'){ const L=Math.min(dist,atk.range)*S; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(L,0); ctx.stroke(); ctx.beginPath(); ctx.arc(L,0,atk.size/2*S,0,Math.PI*2); ctx.fill(); ctx.stroke(); }
   else if(K==='daggerRet'){
-    if(p.dagger && p.dagger.state==='ground'){ ctx.restore(); ctx.save(); ctx.lineWidth=atk.size*S; ctx.lineCap='round'; ctx.globalAlpha=0.35;
+    if(dagUp(p)){ ctx.restore(); ctx.save(); ctx.lineWidth=atk.size*S; ctx.lineCap='round'; ctx.globalAlpha=0.35;
       ctx.beginPath(); ctx.moveTo(sx(p.dagger.x),sy(p.dagger.y)); ctx.lineTo(PX,PY); ctx.stroke(); ctx.globalAlpha=1; }
   }
   else if(K==='shadowStep'){
-    if(p.dagger && p.dagger.state==='ground'){ ctx.restore(); ctx.save();
+    if(dagUp(p)){ ctx.restore(); ctx.save();
       ctx.beginPath(); ctx.moveTo(PX,PY); ctx.lineTo(sx(p.dagger.x),sy(p.dagger.y)); ctx.stroke();
       ctx.beginPath(); ctx.arc(sx(p.dagger.x),sy(p.dagger.y),atk.r*S,0,Math.PI*2); ctx.fill(); ctx.stroke(); }
   }
