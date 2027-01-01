@@ -477,7 +477,7 @@ body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 1.1-s</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 1.1-t</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -692,16 +692,15 @@ const CHARS = {
   ninja: {
     name:'닌자', color:'#e03a3a', outline:'#8f1d1d', hp:90, weight:90, size:10, speed:55, regen:10, weapon:'dagger', upKey:'ninjaS',
     counts:[3,3], rule:'ninja',
-    ruleText:'떨어진 단검은 직접 걸어가 닿아도 주워요. 단검을 쥔 뒤 2.5초가 지나야 던질 수 있어요. 던지고 1초 뒤부터 같은 버튼을 짧게 누르면 그림자 이동, 길게 눌렀다 떼면 돌아오는 단검.',
+    ruleText:'떨어진 단검은 직접 걸어가 닿아도 주워요. 단검을 쥔 뒤 2.5초가 지나야 던질 수 있어요. 던지고 1초 뒤부터 같은 버튼을 누르면 그림자 이동.',
     skills:[
       {kind:'fan', name:'단검 휘두르기', icon:'daggerSlash', dmg:10, r:20, angle:120, cd:0.8, fx:'ninja', bar:SK1, bare:{kind:'jab', name:'맨손 치기', icon:'fist', dmg:8, w:10, h:20},
        short:'반지름 {r}, {angle}° 부채꼴, {dmg} 피해 (단검 없으면 맨손 치기: 세로 {bare.h} × 가로 {bare.w}, 가장 가까운 적 {bare.dmg})',
        desc:'단검을 휘둘러 앞쪽 반지름 {r}, 중심각 {angle}°의 부채꼴 안 모든 적에게 {dmg}의 피해를 줘요. 단검을 던져 손에 없을 때는 맨손 치기가 돼서, 세로 {bare.h} × 가로 {bare.w} 범위에서 가장 가까운 적 하나에게 {bare.dmg}의 피해를 줘요.'},
       {kind:'throw', name:'단검 던지기', icon:'throwDagger', dmg:14, range:100, speed:180, size:10, cd:1, pickCd:2.5, bar:'#ffd23f',
        step:{kind:'shadowStep', name:'그림자 이동', icon:'shadowStep', dmg:15, r:30, bar:'#b07cff'},
-       ret:{kind:'daggerRet', name:'돌아오는 단검', icon:'daggerRet', dmg:12, speed:150, size:10, bar:'#ffd23f'},
-       short:'최대 {range}, 속도 {speed}, {dmg} 피해 · 단검을 쥐고 {pickCd}초 뒤 던지기 가능 · 던지고 {cd}초 뒤: 짧게 = 그림자 이동(반지름 {step.r}, {step.dmg} 피해), 길게 = 돌아오는 단검(속도 {ret.speed}, 경로상 모든 적 {ret.dmg} 피해)',
-       desc:'최대 {range} 거리의 조준 지점으로 단검을 던져요(속도 {speed}, 판정 지름 {size}). 적에게 맞으면 {dmg}의 피해를 주고 그 자리에 떨어지고, 안 맞으면 조준 지점에, 벽에 부딪히면 그 자리에 떨어져요. 단검을 손에 쥔 뒤(줍거나 불러와서) {pickCd}초가 지나야 다시 던질 수 있어요. 떨어진 단검은 직접 걸어가 닿으면 주워요. 던지고 {cd}초가 지나면 같은 버튼으로 단검을 불러올 수 있어요. 짧게 누르면 그림자 이동: 단검 위치로 순간이동해 단검을 줍고, 도착 지점 반지름 {step.r} 안의 모든 적에게 {step.dmg}의 피해를 줘요. 길게 눌렀다 떼면 돌아오는 단검: 단검이 속도 {ret.speed}로 닌자에게 날아오며 경로상의 모든 적에게 {ret.dmg}의 피해를 주고, 닌자에게 닿으면 손에 돌아와요.'}
+       short:'최대 {range}, 속도 {speed}, {dmg} 피해 · 단검을 쥐고 {pickCd}초 뒤 던지기 가능 · 던지고 {cd}초 뒤 다시 누르면 그림자 이동(반지름 {step.r}, {step.dmg} 피해)',
+       desc:'최대 {range} 거리의 조준 지점으로 단검을 던져요(속도 {speed}, 판정 지름 {size}). 적에게 맞으면 {dmg}의 피해를 주고 그 자리에 떨어지고, 안 맞으면 조준 지점에, 벽에 부딪히면 그 자리에 떨어져요. 단검을 손에 쥔 뒤 {pickCd}초가 지나야 다시 던질 수 있어요. 떨어진 단검은 직접 걸어가 닿아도 주워요. 던지고 {cd}초가 지나면 같은 버튼으로 그림자 이동을 쓸 수 있어요: 단검 위치로 순간이동해 단검을 줍고, 도착 지점 반지름 {step.r} 안의 모든 적에게 {step.dmg}의 피해를 줘요.'}
     ]
   },
   sand: {
@@ -4616,7 +4615,7 @@ function aiPlan(u, sk, d){
     case 'windRoll': return {lo:60, hi:130, fire:d<=55};                     // 붙으면 뒤로 구르기
     case 'throw':  return {lo:40, hi:85, fire:d<=sk.range-2, los:true, speed:sk.speed};
     case 'shadowStep': { const g=u.dagger; const near=g&&g.state==='ground'&&Math.hypot(g.x-u.ai.lx,g.y-u.ai.ly)<=sk.r+3;
-      let ret=false; if(g && g.state==='ground'){ const ex=u.ai.lx, ey=u.ai.ly, vx=u.x-g.x, vy=u.y-g.y, L2=vx*vx+vy*vy||1, tt=clamp(((ex-g.x)*vx+(ey-g.y)*vy)/L2,0,1);   // 적이 단검과 나 사이에 있으면 돌아오는 단검
+      let ret=false; if(g && g.state==='ground' && curSkill(u).ret){ const ex=u.ai.lx, ey=u.ai.ly, vx=u.x-g.x, vy=u.y-g.y, L2=vx*vx+vy*vy||1, tt=clamp(((ex-g.x)*vx+(ey-g.y)*vy)/L2,0,1);   // 적이 단검과 나 사이에 있으면 돌아오는 단검
         ret = !near && Math.hypot(ex-(g.x+vx*tt),ey-(g.y+vy*tt))<14; }
       u.ai.wantRet=ret; return {lo:20, hi:60, fire:ret || near || u.sinceAtk>1.5}; } // 단검 근처에 적이 있으면 바로, 아니면 잠깐 기다렸다가
     case 'knife': case 'poisonFan': return {lo:40, hi:74, fire:d<=sk.range-4, los:true, speed:sk.speed};
