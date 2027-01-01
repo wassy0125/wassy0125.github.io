@@ -477,7 +477,7 @@ body.mobile #skillPad .sk.slotsk.cur{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3
 <body>
 
 <section id="lobby" class="screen on">
-  <div class="title">프로토타입<span id="buildVer">버전 1.1-c</span></div>
+  <div class="title">프로토타입<span id="buildVer">버전 1.1-d</span></div>
   <button id="charBtn" aria-label="캐릭터 선택">
     <div class="avatar" id="lobbyAvatar"></div>
     <div class="name" id="lobbyName"></div>
@@ -1111,12 +1111,12 @@ const CHARS = {
   ninjaS: {
     name:'Super 닌자', color:'#e03a3a', outline:'#5a0d12', hp:110, weight:95, size:10, speed:55, regen:11, weapon:'dagger', base:'ninja', hidden:true,
     counts:[3,3], rule:'ninja',
-    ruleText:'떨어진 단검은 직접 걸어가 닿아도 주워요. 단검을 쥔 뒤 2초가 지나야 던질 수 있어요. 던지고 0.2초 뒤부터 같은 버튼을 짧게 누르면 그림자 이동, 길게 눌렀다 떼면 돌아오는 단검.',
+    ruleText:'떨어진 단검은 직접 걸어가 닿아도 주워요. 단검을 쥔 뒤 1초가 지나야 던질 수 있어요. 던지고 0.2초 뒤부터 같은 버튼을 짧게 누르면 그림자 이동, 길게 눌렀다 떼면 돌아오는 단검.',
     skills:[
       {kind:'fan', name:'단검 휘두르기', icon:'daggerSlash', superFx:true, dmg:12, r:25, angle:120, cd:0.8, fx:'ninja', bar:SK1, bare:{kind:'jab', name:'맨손 치기', icon:'fist', dmg:8, w:10, h:20},
        short:'반지름 {r}, {angle}° 부채꼴, {dmg} 피해 (단검 없으면 맨손 치기: 세로 {bare.h} × 가로 {bare.w}, 가장 가까운 적 {bare.dmg})',
        desc:'단검을 휘둘러 앞쪽 반지름 {r}, 중심각 {angle}°의 부채꼴 안 모든 적에게 {dmg}의 피해를 줘요. 단검을 던져 손에 없을 때는 맨손 치기가 돼서, 세로 {bare.h} × 가로 {bare.w} 범위에서 가장 가까운 적 하나에게 {bare.dmg}의 피해를 줘요.'},
-      {kind:'throw', name:'단검 던지기', icon:'throwDagger', superFx:true, pierce:true, dmg:16, range:120, speed:180, size:10, cd:0.2, pickCd:2, bar:'#ff4a4a',
+      {kind:'throw', name:'단검 던지기', icon:'throwDagger', superFx:true, pierce:true, dmg:16, range:120, speed:180, size:10, cd:0.2, pickCd:1, bar:'#ff4a4a',
        step:{kind:'shadowStep', name:'그림자 이동', icon:'shadowStep', superFx:true, dmg:18, r:30, bar:'#ff4a4a'},
        ret:{kind:'daggerRet', name:'돌아오는 단검', icon:'daggerRet', superFx:true, dmg:15, speed:150, size:10, bar:'#ff4a4a'},
        short:'최대 {range}, 속도 {speed}, 관통, 경로의 모든 적 {dmg} 피해 · 단검을 쥐고 {pickCd}초 뒤 던지기 가능 · 던지고 {cd}초 뒤: 짧게 = 그림자 이동(반지름 {step.r}, {step.dmg} 피해), 길게 = 돌아오는 단검(속도 {ret.speed}, 경로상 모든 적 {ret.dmg} 피해)',
